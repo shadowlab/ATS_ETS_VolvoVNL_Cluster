@@ -105,7 +105,7 @@ Nothing from MID 216 (lighting) with `55` or `FF`, nor the other ranges.
 
 ## To try
 
-- Turn signals and high beam: not from J1939 lighting PGNs (FE40, FE41, FDCC) or MID 216 PIDs (fills 55, FF). Next: proprietary CAN (FFxx, EF00) from every SA with the Tab5 camera watching; MID 216 PID 254 escape frames.
+- Turn signals and high beam: not from J1939 lighting PGNs (FE40, FE41, FDCC) or MID 216 PIDs (fills 55, FF). Next: proprietary B (FF00-FFFF) from SAs 00, 03, 0B, 11, 1E, 21, 27, 31, fills 55/AA/FF: `telltale_step.py --plan can_groups`; then other SAs, EF00, MID 216 PID 254 escape frames.
 - Battery lamp: on at 0 and 700 rpm with 13-14 V everywhere tried. Next: DM1/PID 194 alternator faults cleared, other MIDs' PIDs 167/168.
 - Not yet found: cruise, DEF lamp, diff lock lamps, seat belt (wired C:3), low air lamps (analog), high beam.
 - Group tests not yet run: MIDs 0x8E, 0x92 (climate), 0xDF; fills other than 55/FF on MIDs 216, 130.

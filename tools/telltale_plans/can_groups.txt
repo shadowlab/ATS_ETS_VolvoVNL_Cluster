@@ -1,0 +1,17 @@
+# Proprietary B PGNs (FF00-FFFF) from the likely senders at once: engine 00, transmission 03,
+# brakes 0B, VECU 11, 1E, body 21, 27, 31. 64 PGNs x 8 SAs a step, every 1 s, spread out.
+# FF01/FF02 from SA 00 are left out: they reboot the cluster.
+say: Watch turn arrows, high beam, battery, cruise, DEF, diff locks, the LCD. CAN lamps usually go off when sending stops.
+say: If the cluster reboots, type 'reboot' and carry on.
+FF00-FF3F fill 55 | C FF00,FF03-FF3F:00:55 55 55 55 55 55 55 55 @1 | C FF00-FF3F:03,0B,11,1E,21,27,31:55 55 55 55 55 55 55 55 @1
+FF40-FF7F fill 55 | C FF40-FF7F:00,03,0B,11,1E,21,27,31:55 55 55 55 55 55 55 55 @1
+FF80-FFBF fill 55 | C FF80-FFBF:00,03,0B,11,1E,21,27,31:55 55 55 55 55 55 55 55 @1
+FFC0-FFFF fill 55 | C FFC0-FFFF:00,03,0B,11,1E,21,27,31:55 55 55 55 55 55 55 55 @1
+FF00-FF3F fill AA | C FF00,FF03-FF3F:00:AA AA AA AA AA AA AA AA @1 | C FF00-FF3F:03,0B,11,1E,21,27,31:AA AA AA AA AA AA AA AA @1
+FF40-FF7F fill AA | C FF40-FF7F:00,03,0B,11,1E,21,27,31:AA AA AA AA AA AA AA AA @1
+FF80-FFBF fill AA | C FF80-FFBF:00,03,0B,11,1E,21,27,31:AA AA AA AA AA AA AA AA @1
+FFC0-FFFF fill AA | C FFC0-FFFF:00,03,0B,11,1E,21,27,31:AA AA AA AA AA AA AA AA @1
+FF00-FF3F fill FF | C FF00,FF03-FF3F:00:FF FF FF FF FF FF FF FF @1 | C FF00-FF3F:03,0B,11,1E,21,27,31:FF FF FF FF FF FF FF FF @1
+FF40-FF7F fill FF | C FF40-FF7F:00,03,0B,11,1E,21,27,31:FF FF FF FF FF FF FF FF @1
+FF80-FFBF fill FF | C FF80-FFBF:00,03,0B,11,1E,21,27,31:FF FF FF FF FF FF FF FF @1
+FFC0-FFFF fill FF | C FFC0-FFFF:00,03,0B,11,1E,21,27,31:FF FF FF FF FF FF FF FF @1

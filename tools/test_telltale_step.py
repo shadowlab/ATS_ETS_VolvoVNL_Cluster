@@ -37,7 +37,7 @@ class TestPlan(unittest.TestCase):
         self.assertEqual(a["say"], ["watch the P lamp"])
         self.assertEqual(a["frames"][0].payload, bytes([0x90, 0x46, 0x80, (-(0x90 + 0x46 + 0x80)) & 0xFF]))
         self.assertEqual(a["frames"][1].period, 1.0)
-        self.assertEqual(a["frames"][1].key, ("C", 0xFECA, (0x00,)))
+        self.assertEqual(a["frames"][1].key, ("C", (0xFECA,), (0x00,)))
         self.assertEqual(len(a["after"]), 1)
         self.assertEqual(b["frames"], [])
         self.assertEqual(b["after"], [])
@@ -47,12 +47,17 @@ class TestPlan(unittest.TestCase):
         self.assertEqual(len(f.payload), 0xFD - 1)   # 01-FD without 17
         self.assertEqual(f.period, 0.5)
 
+    def test_lists(self):
+        f = ts.parse_frame("C FF00,FF03-FF05:00,0B,17:55 @1")
+        self.assertEqual(len(f.payload), 4 * 2)   # 17 (the cluster) is skipped
+        self.assertEqual(f.key, ("C", (0xFF00, 0xFF03, 0xFF04, 0xFF05), (0x00, 0x0B)))
+
     def test_bad_line(self):
         with self.assertRaises(ValueError):
             ts.parse_plan(["x | Q 12"])
 
     def test_builtin_plans_load(self):
-        for name in ("clear", "bits", "warn", "lights", "dm1", "srs", "groups", "battery", "narrow", "single", "fields"):
+        for name in ("clear", "bits", "warn", "lights", "dm1", "srs", "groups", "battery", "narrow", "single", "fields", "can_groups"):
             _, steps = ts.load_plan(name)
             self.assertTrue(steps, name)
 
@@ -83,6 +88,13 @@ class TestRunner(unittest.TestCase):
         self.assertIn("DM1", self.can.frames)
         self.assertNotIn("step 0", self.j.frames)
         self.assertFalse([n for n in self.can.frames if n.startswith("step")])
+
+    def test_spread(self):
+        self.r.step([ts.parse_frame("C FF00-FF3F:00,03:55 @1")])
+        times = sorted(e[1] for e in self.can.sched.entries if e[0].startswith("step"))
+        self.assertEqual(len(times), 128)
+        self.assertGreater(times[-1] - times[0], 0.9)
+        self.r.stop()
 
     def test_frames_written(self):
         self.r.step([ts.parse_frame("J 90 46 80")])

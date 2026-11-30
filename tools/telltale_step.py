@@ -23,8 +23,8 @@ per line:
     label | J 90 46 FF | C FECA:00:40 FF 64 00 01 01 FF FF @1
 
 J is a J1708 frame (MID then data, hex, checksum added). C is a CAN frame
-PGN:SA:DATA as in can_wake --extra; the SA may be a range (00-FD) to send from
-every address at once. @seconds sets the period. A step frame with the same
+PGN:SA:DATA; PGN and SA may be lists and ranges (FF00-FF3F:00,03,0B:55) to
+send every combination at once, spread over the period. @seconds sets the period. A step frame with the same
 MID+PID, or the same PGN+SA, as a background frame replaces it during the step.
 
     after: J 90 46 00          frames sent for --after seconds (or one full round) after each step
@@ -39,6 +39,7 @@ import threading
 import time
 
 import can_wake
+import can_send
 import canbus
 import j1587
 import j1939
@@ -71,11 +72,30 @@ def parse_frame(text, default_period=0.1):
             raise ValueError(f"J1708 frame needs a MID and a PID: {text!r}")
         return Frame("J", ("J", raw[0], raw[1]), j1587.make_frame(raw[0], raw[1:]), period, text)
     if kind == "C":
-        msgs = can_wake.parse_extra(body.strip())
-        _, pgn, _, _ = j1939.parse_id(msgs[0].arbitration_id)
-        sas = tuple(sorted(m.arbitration_id & 0xFF for m in msgs))
-        return Frame("C", ("C", pgn, sas), msgs, period, text)
+        try:
+            pgn_text, sa_text, data = body.strip().split(":", 2)
+            pgns = hex_list(pgn_text)
+            sas = [sa for sa in hex_list(sa_text) if sa not in (can_wake.CLUSTER_SA, 0xFE, 0xFF)]
+            payload = can_send.parse_hex(data)
+        except ValueError:
+            raise ValueError(f"expected PGN:SA:DATA in hex (PGN and SA may be lists and ranges), got {text!r}")
+        msgs = [can_wake.build_message(pgn, sa, payload) for pgn in pgns for sa in sas]
+        if not msgs:
+            raise ValueError(f"no frames in {text!r}")
+        return Frame("C", ("C", tuple(pgns), tuple(sas)), msgs, period, text)
     raise ValueError(f"frame must start with J or C: {text!r}")
+
+
+def hex_list(text):
+    """'FF00-FF3F,FF50' or '00,03,0B' or '01-FD' into a list of ints, in order."""
+    out = []
+    for item in text.replace(" ", "").split(","):
+        if "-" in item:
+            lo, hi = (int(x, 16) for x in item.split("-"))
+            out += range(lo, hi + 1)
+        elif item:
+            out.append(int(item, 16))
+    return out
 
 
 def parse_plan(lines):
@@ -197,9 +217,22 @@ class Runner:
                     name = self.hb_by_key.get((pgn, sa))
                     if name:
                         self.can.remove(name)
-                for k, m in enumerate(f.payload):
-                    self.can.set(f"{tag} {i}.{k}", f.period, m)
+                names = [f"{tag} {i}.{k}" for k in range(len(f.payload))]
+                for name, m in zip(names, f.payload):
+                    self.can.set(name, f.period, m)
+                self._spread(names, f.period)
             self.active.append((f, tag, i))
+
+    def _spread(self, names, period):
+        """Spread many frames of one period evenly over it, so the adapter never gets a burst of hundreds."""
+        if len(names) < 8:
+            return
+        now = time.monotonic()
+        slot = {name: n for n, name in enumerate(names)}
+        with self.can.lock:
+            for entry in self.can.sched.entries:
+                if entry[0] in slot:
+                    entry[1] = now + period * slot[entry[0]] / len(names)
 
     def stop(self):
         for f, tag, i in self.active:
