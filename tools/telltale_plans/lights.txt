@@ -1,0 +1,11 @@
+# Turn signals and high beam have no cluster wire, so they are messages.
+# J1939 lighting PGNs filled from every SA at once (narrow a hit afterwards).
+# Lighting Data FE40 and Lighting Command FE41 use 2-bit fields: 55 = every light on.
+# OEL FDCC: turn signal switch is a 4-bit field, so 11 and 22 try left and right.
+say: Watch the green turn arrows and the blue high beam lamp.
+Lighting Data FE40, all on | C FE40:01-FD:55 55 55 55 55 55 55 55 @0.5
+Lighting Command FE41, all on | C FE41:01-FD:55 55 55 55 55 55 55 55 @0.5
+OEL FDCC fill 55 | C FDCC:01-FD:55 55 55 55 55 55 55 55 @0.5
+OEL FDCC fill 11 | C FDCC:01-FD:11 11 11 11 11 11 11 11 @0.5
+OEL FDCC fill 22 | C FDCC:01-FD:22 22 22 22 22 22 22 22 @0.5
+Lighting Data FE40 from SA 00 | C FE40:00:55 55 55 55 55 55 55 55 @0.5

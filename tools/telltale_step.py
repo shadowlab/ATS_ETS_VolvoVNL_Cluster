@@ -1,0 +1,340 @@
+"""Step through telltale tests by hand: send one test at a time, type what you see.
+
+    python telltale_step.py --interface gs_usb --channel 0 --port COM11 --plan clear
+
+Runs the engine heartbeat (as can_wake.py) and the VECU-present frame
+`90 2C C0` the whole time, so nothing else may hold the CANable. Each step of
+the plan is sent (CAN every 0.1 s, J1708 every 0.1 s unless the step says
+otherwise) until you press Enter. Type what changed on the cluster first, or
+just Enter for "nothing". At the prompt:
+
+    <text> Enter   note it, go to the next step
+    Enter          nothing changed, next step
+    r              send this step again from the start
+    b              back one step
+    q              stop (the run resumes at the first unanswered step)
+
+Answers go to telltales/<plan>.csv. Run the same command again to resume.
+The cluster's J1708 output is logged next to it (<plan>_j1708.csv).
+
+A plan is a text file (built-in ones are in tools/telltale_plans/), one step
+per line:
+
+    label | J 90 46 FF | C FECA:00:40 FF 64 00 01 01 FF FF @1
+
+J is a J1708 frame (MID then data, hex, checksum added). C is a CAN frame
+PGN:SA:DATA as in can_wake --extra; the SA may be a range (00-FD) to send from
+every address at once. @seconds sets the period. A step frame with the same
+MID+PID, or the same PGN+SA, as a background frame replaces it during the step.
+
+    after: J 90 46 00          frames sent for --after seconds after each step
+                               (to clear a lamp); "after:" alone turns it off
+    say: text                  printed when the run reaches that line
+"""
+
+import argparse
+import csv
+import os
+import threading
+import time
+
+import can_wake
+import canbus
+import j1587
+import j1939
+
+PLAN_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "telltale_plans")
+VECU_PRESENT = "J 90 2C C0 @0.5"     # MID 144 PID 44: clears SID 201 (VECU lost), see messages.md
+J1708_SPACING = 0.03
+
+
+class Frame:
+    """One periodic frame of a step: J1708 (bytes) or CAN (list of can.Message)."""
+
+    def __init__(self, kind, key, payload, period, text):
+        self.kind, self.key, self.payload, self.period, self.text = kind, key, payload, period, text
+
+
+def parse_frame(text, default_period=0.1):
+    text = text.strip()
+    period = default_period
+    if "@" in text:
+        text, p = text.rsplit("@", 1)
+        period = float(p)
+        text = text.strip()
+    kind, _, body = text.partition(" ")
+    kind = kind.upper()
+    if kind == "J":
+        raw = bytes(int(b, 16) for b in body.split())
+        if len(raw) < 2:
+            raise ValueError(f"J1708 frame needs a MID and a PID: {text!r}")
+        return Frame("J", ("J", raw[0], raw[1]), j1587.make_frame(raw[0], raw[1:]), period, text)
+    if kind == "C":
+        msgs = can_wake.parse_extra(body.strip())
+        _, pgn, _, _ = j1939.parse_id(msgs[0].arbitration_id)
+        sas = tuple(sorted(m.arbitration_id & 0xFF for m in msgs))
+        return Frame("C", ("C", pgn, sas), msgs, period, text)
+    raise ValueError(f"frame must start with J or C: {text!r}")
+
+
+def parse_plan(lines):
+    """Steps as dicts: label, frames, after (frames), say (text shown before the step)."""
+    steps, after, say = [], [], []
+    for n, line in enumerate(lines, 1):
+        line = line.split("#", 1)[0].strip() if not line.lstrip().startswith("say:") else line.strip()
+        if not line:
+            continue
+        try:
+            if line.startswith("after:"):
+                rest = line[len("after:"):].strip()
+                after = [parse_frame(t) for t in rest.split("|") if t.strip()] if rest else []
+            elif line.startswith("say:"):
+                say.append(line[len("say:"):].strip())
+            else:
+                label, *frames = [p.strip() for p in line.split("|")]
+                steps.append({"label": label, "frames": [parse_frame(f) for f in frames if f],
+                              "after": after, "say": say})
+                say = []
+        except Exception as exc:  # noqa: BLE001 - report the line, whatever went wrong
+            raise ValueError(f"plan line {n}: {exc}") from exc
+    return steps
+
+
+def load_plan(name):
+    path = name if os.path.exists(name) else os.path.join(PLAN_DIR, name + ".txt")
+    with open(path, encoding="utf-8") as f:
+        return os.path.splitext(os.path.basename(path))[0], parse_plan(f.readlines())
+
+
+def heartbeat_keys(frames):
+    """Background CAN frames by (PGN, SA), for replacing one during a step."""
+    out = {}
+    for name, period, msg in frames:
+        _, pgn, sa, _ = j1939.parse_id(msg.arbitration_id)
+        out[(pgn, sa)] = name
+    return out
+
+
+class J1708Sender:
+    """Writes periodic J1708 frames to the bridge and logs what the cluster sends."""
+
+    def __init__(self, port, log_path=None, gap=0.004):
+        self.port = port
+        self.lock = threading.Lock()
+        self.frames = {}      # name -> (period, frame)
+        self.sched = can_wake.Scheduler([], time.monotonic())
+        self.gap = gap
+        self.log = None
+        if log_path:
+            new = not os.path.exists(log_path)
+            self.log_file = open(log_path, "a", newline="")
+            self.log = csv.writer(self.log_file)
+            if new:
+                self.log.writerow(["time", "step", "frame", "decoded"])
+        self.step = ""
+        self.running = True
+        self.thread = threading.Thread(target=self._run, daemon=True)
+        self.thread.start()
+
+    def set(self, name, period, frame):
+        with self.lock:
+            self.frames[name] = (period, frame)
+            self.sched.entries = [e for e in self.sched.entries if e[0] != name]
+            self.sched.entries.append([name, time.monotonic(), period, frame])
+
+    def remove(self, name):
+        with self.lock:
+            self.frames.pop(name, None)
+            self.sched.entries = [e for e in self.sched.entries if e[0] != name]
+
+    def _run(self):
+        chunk, last = bytearray(), time.time()
+        while self.running:
+            with self.lock:
+                due = self.sched.due(time.monotonic()) if self.sched.entries else []
+            for frame in due:
+                self.port.write(frame)
+                time.sleep(J1708_SPACING)
+            data = self.port.read(256)
+            if data:
+                chunk += data
+                last = time.time()
+            elif chunk and time.time() - last >= self.gap:
+                if self.log:
+                    for frame in j1587.split_frames(bytes(chunk)) or [bytes(chunk)]:
+                        self.log.writerow([f"{time.time():.3f}", self.step, frame.hex(" "),
+                                           j1587.describe(frame) if j1587.is_valid(frame) else "BAD"])
+                    self.log_file.flush()
+                chunk.clear()
+
+    def close(self):
+        self.running = False
+        self.thread.join(timeout=1)
+        if self.log:
+            self.log_file.close()
+
+
+class Runner:
+    def __init__(self, can_sender, j_sender, heartbeat, background):
+        self.can = can_sender
+        self.j = j_sender
+        self.hb_by_key = heartbeat_keys(heartbeat)
+        self.hb = {name: (period, msg) for name, period, msg in heartbeat}
+        self.background = background
+        self.active = []
+
+    def _start(self, frames, tag):
+        for i, f in enumerate(frames):
+            if f.kind == "J":
+                for b in self.background:
+                    if b.key == f.key:
+                        self.j.remove("bg " + b.text)
+                self.j.set(f"{tag} {i}", f.period, f.payload)
+            else:
+                for m in f.payload:
+                    _, pgn, sa, _ = j1939.parse_id(m.arbitration_id)
+                    name = self.hb_by_key.get((pgn, sa))
+                    if name:
+                        self.can.remove(name)
+                for k, m in enumerate(f.payload):
+                    self.can.set(f"{tag} {i}.{k}", f.period, m)
+            self.active.append((f, tag, i))
+
+    def stop(self):
+        for f, tag, i in self.active:
+            if f.kind == "J":
+                self.j.remove(f"{tag} {i}")
+                for b in self.background:
+                    if b.key == f.key:
+                        self.j.set("bg " + b.text, b.period, b.payload)
+            else:
+                for k, m in enumerate(f.payload):
+                    self.can.remove(f"{tag} {i}.{k}")
+                for m in f.payload:
+                    _, pgn, sa, _ = j1939.parse_id(m.arbitration_id)
+                    name = self.hb_by_key.get((pgn, sa))
+                    if name:
+                        self.can.set(name, *self.hb[name])
+        self.active = []
+
+    def step(self, frames):
+        self.stop()
+        self._start(frames, "step")
+
+    def after(self, frames, seconds):
+        self.stop()
+        if frames and seconds > 0:
+            self._start(frames, "after")
+            time.sleep(seconds)
+            self.stop()
+
+
+def read_answers(path):
+    if not os.path.exists(path):
+        return {}
+    with open(path, newline="", encoding="utf-8") as f:
+        return {row["step"]: row for row in csv.DictReader(f)}
+
+
+def write_answer(path, row):
+    new = not os.path.exists(path)
+    with open(path, "a", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=["time", "step", "frames", "seen"])
+        if new:
+            w.writeheader()
+        w.writerow(row)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    canbus.add_bus_args(ap)
+    ap.add_argument("--port", required=True, help="ESP32 J1708 bridge serial port, e.g. COM11")
+    ap.add_argument("--plan", required=True, help="built-in plan name (tools/telltale_plans) or a plan file")
+    ap.add_argument("--out", default="telltales", help="folder for answers and logs (default telltales)")
+    ap.add_argument("--after", type=float, default=1.5, help="seconds to send a plan's after: frames (default 1.5)")
+    ap.add_argument("--rpm", type=float, default=0, help="heartbeat engine speed (default 0)")
+    ap.add_argument("--vecu", default="27", help="heartbeat VECU source address, hex (default 27)")
+    ap.add_argument("--park", action="store_true", help="heartbeat CCVS1 with the parking brake set")
+    ap.add_argument("--no-vecu-present", action="store_true", help="don't send 90 2C C0 in the background")
+    ap.add_argument("--start", type=int, help="start at this step number (1 = first), ignoring earlier answers")
+    args = ap.parse_args()
+
+    try:
+        plan_name, steps = load_plan(args.plan)
+    except (OSError, ValueError) as exc:
+        ap.error(str(exc))
+    if not steps:
+        ap.error("the plan has no steps")
+    os.makedirs(args.out, exist_ok=True)
+    answers_path = os.path.join(args.out, plan_name + ".csv")
+    answers = read_answers(answers_path)
+
+    import serial  # here so the plan parser can be tested without pyserial
+
+    heartbeat = can_wake.heartbeats(int(args.vecu, 16), args.rpm, 0, 13.8)
+    if args.park:
+        heartbeat = [(n, p, can_wake.build_message(0xFEF1, int(args.vecu, 16), bytes([0xF7, 0, 0])))
+                     if n == "CCVS1" else (n, p, m) for n, p, m in heartbeat]
+    background = [] if args.no_vecu_present else [parse_frame(VECU_PRESENT)]
+
+    bus = canbus.open_bus(args)
+    port = serial.serial_for_url(args.port, 9600, timeout=0.004)
+    can_sender = can_wake.CanSender(bus, heartbeat)
+    j_sender = J1708Sender(port, os.path.join(args.out, plan_name + "_j1708.csv"))
+    for b in background:
+        j_sender.set("bg " + b.text, b.period, b.payload)
+    runner = Runner(can_sender, j_sender, heartbeat, background)
+
+    print(f"Plan {plan_name}: {len(steps)} steps. Heartbeat on (rpm {args.rpm:g}, VECU {args.vecu}"
+          f"{', parked' if args.park else ''}){'' if args.no_vecu_present else ', 90 2C C0 every 0.5 s'}.")
+    print(f"Answers: {answers_path}")
+    time.sleep(2)
+    sent, errors, heard, last = can_sender.stats()
+    if heard == 0:
+        print("WARNING: nothing heard from the cluster on CAN. Power it, or replug the CANable.")
+
+    i = (args.start - 1) if args.start else next(
+        (n for n, s in enumerate(steps) if f"{n + 1} {s['label']}" not in answers), len(steps))
+    if i >= len(steps):
+        print("Every step already has an answer. Use --start N to redo one, or delete the CSV.")
+    try:
+        while 0 <= i < len(steps):
+            s = steps[i]
+            for line in s["say"]:
+                print(f"\n>>> {line}")
+            key = f"{i + 1} {s['label']}"
+            frames_text = " | ".join(f.text for f in s["frames"])
+            print(f"\n[{i + 1}/{len(steps)}] {s['label']}:  {frames_text}")
+            j_sender.step = key
+            runner.step(s["frames"])
+            seen = input("  seen> ").strip()
+            j_sender.step = ""
+            if seen.lower() == "q":
+                break
+            if seen.lower() == "r":
+                runner.stop()
+                time.sleep(0.5)
+                continue
+            if seen.lower() == "b":
+                runner.after(s["after"], args.after)
+                i = max(0, i - 1)
+                continue
+            runner.after(s["after"], args.after)
+            write_answer(answers_path, {"time": time.strftime("%Y-%m-%d %H:%M:%S"), "step": key,
+                                        "frames": frames_text, "seen": seen or "nothing"})
+            i += 1
+        if i >= len(steps):
+            print("\nPlan done.")
+    except (KeyboardInterrupt, EOFError):
+        print()
+    finally:
+        runner.stop()
+        j_sender.close()
+        can_sender.close()
+        port.close()
+        canbus.close_bus(bus)
+        print(f"Answers in {answers_path}")
+
+
+if __name__ == "__main__":
+    main()

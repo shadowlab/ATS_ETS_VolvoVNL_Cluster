@@ -49,10 +49,11 @@ lamp each: untested).
 ## To try
 
 - J1708 MID 144, PIDs 80-BF (two-byte data) and C0-FD, single-bit fills.
-- Map which lamp each of `46 80`, `47 01/02/04/08` and `48 40/80` lights, and what clears a latched lamp (`00`?).
+- Map which lamp each of `46 80`, `47 01/02/04/08` and `48 40/80` lights, and what clears a latched lamp (`00`?): `telltale_step.py --plan clear`, then `--plan bits`.
+- PID 44 (`2C`) lamp bits from MID 144 and 128, DM1 lamp bits from SA 00/27/0B/03: `--plan warn`.
+- Turn signals and high beam (no cluster wire): J1939 FE40, FE41, FDCC from every SA: `--plan lights`.
 - Other MIDs, sent like MID 144: 0x82 transmission, 0x88 brakes, 0x8E, 0xD8 lighting, 0xE8 airbag.
 - CAN proprietary sweep for the speedo, with the heartbeat running: `sweep_watch.py sweep --pgns FF00-FFFF --sources 27,00 --payloads 40` (~13 min).
-- DM1 lamp bits from SA 0x00: byte 1 bits 8-7 MIL, 6-5 red stop, 4-3 amber, 2-1 protect (00 off, 01 on).
 - Airbag lamp: MID 232 messages, if the lamp needs the SRS module.
 - Ask the cluster for Component ID (PGN 0xFEEB) and Software ID (0xFEDA): `can_send.py --pgn EA00 --sa F9 --da 17 --data "EB FE 00" --period 0`.
 

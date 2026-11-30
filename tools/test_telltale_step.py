@@ -1,0 +1,95 @@
+"""Offline checks for telltale_step.py: plan parsing and background frame swapping."""
+
+import time
+import unittest
+
+import can
+
+import can_wake
+import telltale_step as ts
+
+
+class FakePort:
+    def __init__(self):
+        self.written = []
+
+    def write(self, data):
+        self.written.append(bytes(data))
+
+    def read(self, n):
+        time.sleep(0.002)
+        return b""
+
+
+class TestPlan(unittest.TestCase):
+    def test_parse(self):
+        steps = ts.parse_plan([
+            "# comment",
+            "say: watch the P lamp",
+            "after: J 90 46 00",
+            "P on | J 90 46 80 | C FECA:00:40 FF 64 00 01 01 FF FF @1",
+            "after:",
+            "wait",
+        ])
+        self.assertEqual(len(steps), 2)
+        a, b = steps
+        self.assertEqual(a["label"], "P on")
+        self.assertEqual(a["say"], ["watch the P lamp"])
+        self.assertEqual(a["frames"][0].payload, bytes([0x90, 0x46, 0x80, (-(0x90 + 0x46 + 0x80)) & 0xFF]))
+        self.assertEqual(a["frames"][1].period, 1.0)
+        self.assertEqual(a["frames"][1].key, ("C", 0xFECA, (0x00,)))
+        self.assertEqual(len(a["after"]), 1)
+        self.assertEqual(b["frames"], [])
+        self.assertEqual(b["after"], [])
+
+    def test_sa_range(self):
+        f = ts.parse_frame("C FE40:01-FD:55 @0.5")
+        self.assertEqual(len(f.payload), 0xFD - 1)   # 01-FD without 17
+        self.assertEqual(f.period, 0.5)
+
+    def test_bad_line(self):
+        with self.assertRaises(ValueError):
+            ts.parse_plan(["x | Q 12"])
+
+    def test_builtin_plans_load(self):
+        for name in ("clear", "bits", "warn", "lights"):
+            _, steps = ts.load_plan(name)
+            self.assertTrue(steps, name)
+
+
+class TestRunner(unittest.TestCase):
+    def setUp(self):
+        self.bus = can.Bus(interface="virtual", channel="tt", receive_own_messages=False)
+        self.hb = can_wake.heartbeats(0x27, 0, 0, 13.8)
+        self.can = can_wake.CanSender(self.bus, self.hb)
+        self.port = FakePort()
+        self.j = ts.J1708Sender(self.port)
+        self.bg = [ts.parse_frame(ts.VECU_PRESENT)]
+        self.j.set("bg " + self.bg[0].text, self.bg[0].period, self.bg[0].payload)
+        self.r = ts.Runner(self.can, self.j, self.hb, self.bg)
+
+    def tearDown(self):
+        self.j.close()
+        self.can.close()
+        self.bus.shutdown()
+
+    def test_step_replaces_background(self):
+        self.r.step([ts.parse_frame("J 90 2C C1"), ts.parse_frame("C FECA:00:40 FF 64 00 01 01 FF FF")])
+        self.assertNotIn("bg " + self.bg[0].text, self.j.frames)
+        self.assertNotIn("DM1", self.can.frames)
+        self.assertIn("step 0", self.j.frames)
+        self.r.stop()
+        self.assertIn("bg " + self.bg[0].text, self.j.frames)
+        self.assertIn("DM1", self.can.frames)
+        self.assertNotIn("step 0", self.j.frames)
+        self.assertFalse([n for n in self.can.frames if n.startswith("step")])
+
+    def test_frames_written(self):
+        self.r.step([ts.parse_frame("J 90 46 80")])
+        time.sleep(0.3)
+        self.r.stop()
+        self.assertIn(bytes.fromhex("90 46 80") + bytes([(-(0x90 + 0x46 + 0x80)) & 0xFF]), self.port.written)
+
+
+if __name__ == "__main__":
+    unittest.main()
