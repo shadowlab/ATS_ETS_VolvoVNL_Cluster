@@ -103,5 +103,35 @@ class TestRunner(unittest.TestCase):
         self.assertIn(bytes.fromhex("90 46 80") + bytes([(-(0x90 + 0x46 + 0x80)) & 0xFF]), self.port.written)
 
 
+class TestWatchdog(unittest.TestCase):
+    def test_restart_after_sender_dies(self):
+        import argparse
+        args = argparse.Namespace(interface="virtual", channel="wd", bitrate=250000, sample_point=85, fclk=None)
+        bus = can.Bus(interface="virtual", channel="wd")
+        hb = can_wake.heartbeats(0x27, 0, 0, 13.8)
+        sender = can_wake.CanSender(bus, hb)
+        j = ts.J1708Sender(FakePort())
+        runner = ts.Runner(sender, j, hb, [])
+        runner.step([ts.parse_frame("C FF00-FF0F:00:55")])
+        dog = ts.CanWatchdog(args, runner, bus, check=0.2, silent=1000, log=lambda *a: None)
+        try:
+            sender.running = False          # the sender thread stops, as after a cluster reboot
+            sender.thread.join(timeout=1)
+            for _ in range(50):
+                if dog.restarts:
+                    break
+                time.sleep(0.1)
+            self.assertEqual(dog.restarts, 1)
+            self.assertIsNot(runner.can, sender)
+            self.assertTrue(runner.can.thread.is_alive())
+            self.assertIn("EEC1", runner.can.frames)
+            self.assertEqual(len([n for n in runner.can.frames if n.startswith("step")]), 16)
+            runner.stop()
+            self.assertFalse([n for n in runner.can.frames if n.startswith("step")])
+        finally:
+            j.close()
+            dog.close()
+
+
 if __name__ == "__main__":
     unittest.main()

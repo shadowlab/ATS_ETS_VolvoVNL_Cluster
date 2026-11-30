@@ -11,6 +11,8 @@ just Enter for "nothing". At the prompt:
     <text> Enter   note it, go to the next step
     Enter          nothing changed, next step
     r              send this step again from the start
+    w              restart the CAN heartbeat now (it also restarts by itself
+                   when CAN stops or the cluster goes quiet, e.g. after a reboot)
     b              back one step
     q              stop (the run resumes at the first unanswered step)
 
@@ -197,6 +199,7 @@ class J1708Sender:
 
 class Runner:
     def __init__(self, can_sender, j_sender, heartbeat, background):
+        self.lock = threading.RLock()   # held by CanWatchdog while it swaps self.can
         self.can = can_sender
         self.j = j_sender
         self.hb_by_key = heartbeat_keys(heartbeat)
@@ -205,6 +208,10 @@ class Runner:
         self.active = []
 
     def _start(self, frames, tag):
+        with self.lock:
+            self._start_locked(frames, tag)
+
+    def _start_locked(self, frames, tag):
         for i, f in enumerate(frames):
             if f.kind == "J":
                 for b in self.background:
@@ -235,6 +242,10 @@ class Runner:
                     entry[1] = now + period * slot[entry[0]] / len(names)
 
     def stop(self):
+        with self.lock:
+            self._stop_locked()
+
+    def _stop_locked(self):
         for f, tag, i in self.active:
             if f.kind == "J":
                 self.j.remove(f"{tag} {i}")
@@ -262,6 +273,74 @@ class Runner:
             # A long clear list takes a while to write once (about 30 ms a frame), so wait for one full round.
             time.sleep(max(seconds, len([f for f in frames if f.kind == "J"]) * J1708_SPACING + 0.5))
             self.stop()
+
+
+class CanWatchdog:
+    """Restarts all CAN sending when it stops, e.g. after the cluster reboots.
+
+    Every `check` seconds: if the sender thread died, nothing went out, or the
+    cluster has been silent for `silent` seconds, the CANable is closed and
+    reopened (retrying until it opens) and every frame that was being sent,
+    heartbeat and step, starts again.
+    """
+
+    def __init__(self, args, runner, bus, check=2.0, silent=8.0, log=print):
+        self.args, self.runner, self.bus = args, runner, bus
+        self.check, self.silent, self.log = check, silent, log
+        self.quiet_since = None
+        self.restarts = 0
+        self.running = True
+        self.thread = threading.Thread(target=self._run, daemon=True)
+        self.thread.start()
+
+    def _run(self):
+        while self.running:
+            time.sleep(self.check)
+            if not self.running:
+                break
+            sender = self.runner.can
+            sent, errors, heard, last = sender.stats()
+            now = time.monotonic()
+            reason = None
+            if not sender.thread.is_alive():
+                reason = "CAN sender stopped"
+            elif sent == 0:
+                reason = f"nothing sent ({errors} send errors{': ' + last if last else ''})"
+            elif heard == 0:
+                self.quiet_since = self.quiet_since or now
+                if now - self.quiet_since >= self.silent:
+                    reason = f"cluster silent on CAN for {now - self.quiet_since:.0f} s"
+            else:
+                self.quiet_since = None
+            if reason:
+                self.restart(reason)
+
+    def restart(self, reason):
+        self.log(f"\n[CAN] {reason}: reopening the CANable and restarting the heartbeat")
+        with self.runner.lock:
+            old = self.runner.can
+            with old.lock:
+                frames = [(name, period, msg) for name, (period, msg) in old.frames.items()]
+            old.running = False
+            old.thread.join(timeout=1)
+            canbus.close_bus(self.bus)
+            while self.running:
+                time.sleep(1)
+                try:
+                    self.bus = canbus.open_bus(self.args)
+                    break
+                except Exception as exc:  # noqa: BLE001 - any open failure: keep trying
+                    self.log(f"[CAN] reopen failed ({type(exc).__name__}: {exc}); replug the CANable if this repeats")
+            self.runner.can = can_wake.CanSender(self.bus, frames)
+        self.quiet_since = None
+        self.restarts += 1
+        self.log("[CAN] heartbeat running again  (seen> prompt still waiting)")
+
+    def close(self):
+        self.running = False
+        self.thread.join(timeout=self.check + 1)
+        self.runner.can.close()
+        canbus.close_bus(self.bus)
 
 
 def read_answers(path):
@@ -327,6 +406,7 @@ def main():
     sent, errors, heard, last = can_sender.stats()
     if heard == 0:
         print("WARNING: nothing heard from the cluster on CAN. Power it, or replug the CANable.")
+    watchdog = CanWatchdog(args, runner, bus)
 
     i = (args.start - 1) if args.start else next(
         (n for n, s in enumerate(steps) if f"{n + 1} {s['label']}" not in answers), len(steps))
@@ -346,6 +426,9 @@ def main():
             j_sender.step = ""
             if seen.lower() == "q":
                 break
+            if seen.lower() == "w":
+                watchdog.restart("asked for at the prompt")
+                continue
             if seen.lower() == "r":
                 runner.stop()
                 time.sleep(0.5)
@@ -365,9 +448,8 @@ def main():
     finally:
         runner.stop()
         j_sender.close()
-        can_sender.close()
+        watchdog.close()
         port.close()
-        canbus.close_bus(bus)
         print(f"Answers in {answers_path}")
 
 
