@@ -34,9 +34,15 @@ against the paid SAE documents.
 
 The cluster holds the last value it got (P still on 30 s after the send
 stopped); sending `00` turns the lamp off, no power cycle needed. `90 48 80`
-lights nothing (the sweep hit on it was a carryover). Bit mapping for PIDs 70
-and 71 is still open: the single-bit sweep showed lamp changes at `46 80`,
-`47 01`, `47 02` and `47 08`.
+lights nothing (the sweep hit on it was a carryover).
+
+Single bits (2026-11-30, each cleared with `00`):
+
+| PID | Bits that light a lamp | Lamp | Nothing |
+|---|---|---|---|
+| 70 (`46`) | `80` (bit 8; J1587 parking brake set) | P | `01`-`40` |
+| 71 (`47`) | `01`, `02`, `04` (any of bits 1-3) | White "i" | `08`-`80` |
+| 72 (`48`) | none | | `01`-`80` |
 
 ## Tried without effect
 
@@ -51,7 +57,6 @@ and 71 is still open: the single-bit sweep showed lamp changes at `46 80`,
 ## To try
 
 - J1708 MID 144, PIDs 80-BF (two-byte data) and C0-FD, single-bit fills.
-- Map which lamp each of `46 80` and `47 01/02/08` lights: `telltale_step.py --plan bits`.
 - PID 44 (`2C`) lamp bits from MID 144 and 128, DM1 lamp bits from SA 00/27/0B/03: `--plan warn`.
 - Turn signals and high beam (no cluster wire): J1939 FE40, FE41, FDCC from every SA: `--plan lights`.
 - Other MIDs, sent like MID 144: 0x82 transmission, 0x88 brakes, 0x8E, 0xD8 lighting, 0xE8 airbag.
