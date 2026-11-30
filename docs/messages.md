@@ -101,13 +101,13 @@ Nothing from MID 216 (lighting) with `55` or `FF`, nor the other ranges.
 - DM1 red stop from SA 27, amber from SA 0B and 03, all lamps from every SA 01-FD: no new lamp. Only the engine's (SA 00) DM1 lamps count.
 - Lighting Data FE40 and Lighting Command FE41 (fill 55, every SA and SA 00), OEL FDCC (fills 55, 11, 22, every SA): no turn signal or high beam.
 - Battery lamp at 700 rpm with VEP1 charging/battery 14.2 V from SA 27 and 00, J1587 PIDs 167/168 14.2 V from MID 128 and 144: stays on.
-- Proprietary B FF00-FFFF from SAs 00, 03, 0B, 11, 1E, 21, 27, 31 (64 PGNs x 8 SAs at once, every 1 s), fills 55, AA, FF: no lamp. Reboots come from SA 00 only, PGNs FF00-FF0F (besides FF01/FF02); SAs 03, 0B, 11, 1E, 21, 27, 31 never reboot it; after a reboot the LCD shows "J1939 Communication Error" and the CHECK box for a while.
+- Proprietary B FF00-FFFF from SAs 00, 03, 0B, 11, 1E, 21, 27, 31 (64 PGNs x 8 SAs at once, every 1 s), fills 55, AA, FF: no lamp. Reboots come from SA 00 only: FF00, FF01, FF02 (any fill tried), not FF03-FF0F; SAs 03, 0B, 11, 1E, 21, 27, 31 never reboot it; after a reboot the LCD shows "J1939 Communication Error" and the CHECK box, which stay while the gauges follow the heartbeat again.
 - Proprietary A EF17 and EFFF from SAs 00, 03, 0B, 11, 1E, 21, 27, 31, fills 55, AA, FF: nothing.
 - Bus-watch hits on PIDs 0x2C, 0x2F, 0x36 and 0xC3 were the cluster's own fault counts and diagnostic replies.
 
 ## To try
 
-- Turn signals and high beam: not from J1939 lighting PGNs (FE40, FE41, FDCC) or MID 216 PIDs (fills 55, FF). Not from FF00-FFFF of SAs 00, 03, 0B, 11, 1E, 21, 27, 31 either. Next: single reboot PGN (`--plan can_reboot`); FFxx from other SAs; MID 216 PID 254 escape frames.
+- Turn signals and high beam: not from J1939 lighting PGNs (FE40, FE41, FDCC) or MID 216 PIDs (fills 55, FF). Not from FF00-FFFF of SAs 00, 03, 0B, 11, 1E, 21, 27, 31 either. Next: FFxx from other SAs; MID 216 PID 254 escape frames.
 - Battery lamp: on at 0 and 700 rpm with 13-14 V everywhere tried. Next: DM1/PID 194 alternator faults cleared, other MIDs' PIDs 167/168.
 - Not yet found: cruise, DEF lamp, diff lock lamps, seat belt (wired C:3), low air lamps (analog), high beam.
 - Group tests not yet run: MIDs 0x8E, 0x92 (climate), 0xDF; fills other than 55/FF on MIDs 216, 130.
