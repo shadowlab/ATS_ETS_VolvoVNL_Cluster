@@ -19,7 +19,7 @@ against the paid SAE documents.
 | Parking brake, cruise | CCVS1 65265 | n/a | Yes |
 | Check engine / stop lamps | DM1 65226 (0xFECA) lamp bits | n/a | Partly |
 | Fuel level, air pressures | Analog on connector B ([analog.md](analog.md)) | 96, 117, 118 | Yes |
-| Airbag (SRS) lamp | n/a: the SRS module (A15) is on J1587 only | MID 232, PIDs unknown | No |
+| Airbag (SRS) | n/a: the SRS module (A15) is on J1587 only | MID 232 PID 44 (`E8 2C ..`), see below | No |
 | Turn signals, high beam, other telltales | Unknown, likely proprietary | Unknown | Yes |
 
 ## Confirmed on the bench
@@ -58,6 +58,21 @@ Each lamp goes off again when DM1 returns to `00`.
 The yellow CHECK box stays on whenever a DID message is unacknowledged (here
 the "Airbag" message from SID 235, airbag ECU MID 232 lost).
 
+Airbag ECU (MID 232), 2026-11-30: `E8 2C C0` every 0.5 s, then an A:3 cycle,
+clears the "Airbag" message (SID 235). Its PID 44 lamp bits (no airbag lamp
+of its own; each also shows the airbag warning on the LCD):
+
+| `E8 2C` data | Lamp |
+|---|---|
+| `C0` | All off |
+| `C1` (red stop) | STOP |
+| `C4` (amber) | Yellow CHECK box |
+| `D0` (protect) | White "i" |
+| `D5` (all) | White "i" |
+
+PID 44 from MID 144 or 128 lights nothing (VECU and engine lamps come from
+J1708 PIDs 70/71 and DM1).
+
 ## Tried without effect
 
 - CAN CCVS1 (0xFEF1) from every SA except 0x00 and 0x17, and from SA 0x00: speedo and odometer unchanged.
@@ -66,14 +81,12 @@ the "Airbag" message from SID 235, airbag ECU MID 232 lost).
 - J1708 PID 195 clear-all `AC C3 03 8C 00 C0`: no response, codes unchanged. PID 195 with data `FF FF` from MID 128 or 144 gets a PID 196 reply (`<MID> 01 e2`); it does not clear the codes.
 - J1708 sweeps, MID 128 and 144, PIDs 00-FD, data 00 and FF: only the lamps above. No needle response reported.
 - J1708 sweep, MID 144, PIDs 00-7F, single-bit data 01-80: only PIDs 70-72 changed a lamp.
-- J1587 PID 44 (`2C`) lamp bits C1/C4/D0 (red stop, amber, protect) from MID 144 and MID 128: no lamp.
 - DM1 red stop from SA 27, amber from SA 0B and 03, all lamps from every SA 01-FD: no new lamp. Only the engine's (SA 00) DM1 lamps count.
 - Bus-watch hits on PIDs 0x2C, 0x2F, 0x36 and 0xC3 were the cluster's own fault counts and diagnostic replies.
 
 ## To try
 
 - J1708 MID 144, PIDs 80-BF (two-byte data) and C0-FD, single-bit fills.
-- Airbag ECU present (clear SID 235) and airbag lamp: PID 44 from MID 232 (`E8 2C C0`, then lamp bits): `--plan srs`.
 - Turn signals and high beam (no cluster wire): J1939 FE40, FE41, FDCC from every SA: `--plan lights`.
 - Other MIDs, sent like MID 144: 0x82 transmission, 0x88 brakes, 0x8E, 0xD8 lighting, 0xE8 airbag.
 - CAN proprietary sweep for the speedo, with the heartbeat running: `sweep_watch.py sweep --pgns FF00-FFFF --sources 27,00 --payloads 40` (~13 min).
