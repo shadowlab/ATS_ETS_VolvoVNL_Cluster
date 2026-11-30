@@ -44,20 +44,19 @@ Single bits (2026-11-30, each cleared with `00`):
 | 71 (`47`) | `01`, `02`, `04` (any of bits 1-3) | White "i" | `08`-`80` |
 | 72 (`48`) | none | | `01`-`80` |
 
-DM1 from SA 00 (2026-11-30), byte 1 lamp bits, fault SPN 100 FMI 1 (oil
-pressure low) in bytes 3-6, every 1 s, air inputs at ~80 psi:
+DM1 from SA 00 (2026-11-30), byte 1 lamp bits, every 1 s, air inputs at
+~80 psi. Fault SPN 100 FMI 1 (oil pressure low) in bytes 3-6 unless noted.
+Each lamp goes off again when DM1 returns to `00`.
 
-| Byte 1 | Lamp field | Seen |
-|---|---|---|
-| `40` | MIL | Check engine lamp |
-| `10` | Red stop | STOP lamp, LCD "Oil Pressure" |
-| `04` | Amber warning | LCD "Oil Pressure" / "Low Oil"; lamp unclear (see below) |
-| `01` | Protect | White "i" lamp |
+| Byte 1 | Lamp field | Lamp | LCD |
+|---|---|---|---|
+| `40` | MIL | Yellow engine | |
+| `10` | Red stop | STOP | Oil pressure message |
+| `04` | Amber warning | None of its own | Oil pressure message; with no fault code, "check engine" fault message |
+| `01` | Protect | White "i" | |
 
-Open: whether DM1 lamps go off when DM1 returns to `00` (a check engine lamp
-was still reported on later steps, also with DM1 from SA 27), and which lamp
-amber lights. An "Airbag" LCD message appeared during the run, likely the
-missing SRS module (SID 235).
+The yellow CHECK box stays on whenever a DID message is unacknowledged (here
+the "Airbag" message from SID 235, airbag ECU MID 232 lost).
 
 ## Tried without effect
 
@@ -74,11 +73,10 @@ missing SRS module (SID 235).
 ## To try
 
 - J1708 MID 144, PIDs 80-BF (two-byte data) and C0-FD, single-bit fills.
-- DM1 lamps one at a time with lamps-off DM1 between: `--plan dm1`.
+- Airbag ECU present (clear SID 235) and airbag lamp: PID 44 from MID 232 (`E8 2C C0`, then lamp bits): `--plan srs`.
 - Turn signals and high beam (no cluster wire): J1939 FE40, FE41, FDCC from every SA: `--plan lights`.
 - Other MIDs, sent like MID 144: 0x82 transmission, 0x88 brakes, 0x8E, 0xD8 lighting, 0xE8 airbag.
 - CAN proprietary sweep for the speedo, with the heartbeat running: `sweep_watch.py sweep --pgns FF00-FFFF --sources 27,00 --payloads 40` (~13 min).
-- Airbag lamp: MID 232 messages, if the lamp needs the SRS module.
 - Ask the cluster for Component ID (PGN 0xFEEB) and Software ID (0xFEDA): `can_send.py --pgn EA00 --sa F9 --da 17 --data "EB FE 00" --period 0`.
 
 ## J1939 notes (from memory, not the paid spec)

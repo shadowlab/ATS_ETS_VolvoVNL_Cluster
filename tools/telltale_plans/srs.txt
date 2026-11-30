@@ -1,0 +1,9 @@
+# Airbag ECU (MID 232, E8): the cluster logs SID 235 FMI 12 (airbag ECU lost).
+# For the VECU, PID 44 from MID 144 cleared the same kind of fault (SID 201), so try PID 44 from MID 232.
+say: Step 1 keeps sending. Wait 40 s, cycle A:3 once while it runs, then answer: is the Airbag message gone after the reboot?
+MID 232 present: PID 44 lamps off | J E8 2C C0 @0.5
+MID 232 PID 44 red stop | J E8 2C C1 @0.5
+MID 232 PID 44 amber | J E8 2C C4 @0.5
+MID 232 PID 44 protect | J E8 2C D0 @0.5
+MID 232 PID 44 all on | J E8 2C D5 @0.5
+back to lamps off | J E8 2C C0 @0.5
