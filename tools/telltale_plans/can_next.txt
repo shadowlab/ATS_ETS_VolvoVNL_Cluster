@@ -1,0 +1,24 @@
+# 1) Proprietary A (EF00) to the cluster (EF17) and to everyone (EFFF) from the likely senders.
+# 2) Find what reboots the cluster in FF00-FF3F (all fills) and FF40-FF7F (AA, FF).
+say: Part 1, Proprietary A. Watch for any lamp or LCD change.
+say: If it reboots, wait for the heartbeat to come back, answer 'reboot'.
+EF17 and EFFF fill 55 | C EF17,EFFF:00,03,0B,11,1E,21,27,31:55 55 55 55 55 55 55 55 @1
+EF17 and EFFF fill AA | C EF17,EFFF:00,03,0B,11,1E,21,27,31:AA AA AA AA AA AA AA AA @1
+EF17 and EFFF fill FF | C EF17,EFFF:00,03,0B,11,1E,21,27,31:FF FF FF FF FF FF FF FF @1
+say: Part 2, reboot hunt, fill AA. Answer 'reboot' or 'nothing'; give each step 20 s.
+FF00-FF0F fill AA | C FF00,FF03-FF0F:00:AA AA AA AA AA AA AA AA @1 | C FF00-FF0F:03,0B,11,1E,21,27,31:AA AA AA AA AA AA AA AA @1
+FF10-FF1F fill AA | C FF10-FF1F:00,03,0B,11,1E,21,27,31:AA AA AA AA AA AA AA AA @1
+FF20-FF2F fill AA | C FF20-FF2F:00,03,0B,11,1E,21,27,31:AA AA AA AA AA AA AA AA @1
+FF30-FF3F fill AA | C FF30-FF3F:00,03,0B,11,1E,21,27,31:AA AA AA AA AA AA AA AA @1
+FF40-FF4F fill AA | C FF40-FF4F:00,03,0B,11,1E,21,27,31:AA AA AA AA AA AA AA AA @1
+FF50-FF5F fill AA | C FF50-FF5F:00,03,0B,11,1E,21,27,31:AA AA AA AA AA AA AA AA @1
+FF60-FF6F fill AA | C FF60-FF6F:00,03,0B,11,1E,21,27,31:AA AA AA AA AA AA AA AA @1
+FF70-FF7F fill AA | C FF70-FF7F:00,03,0B,11,1E,21,27,31:AA AA AA AA AA AA AA AA @1
+FF00-FF7F from SA 00 only, fill AA | C FF00,FF03-FF7F:00:AA AA AA AA AA AA AA AA @1
+FF00-FF7F from SA 03 only, fill AA | C FF00-FF7F:03:AA AA AA AA AA AA AA AA @1
+FF00-FF7F from SA 0B only, fill AA | C FF00-FF7F:0B:AA AA AA AA AA AA AA AA @1
+FF00-FF7F from SA 11 only, fill AA | C FF00-FF7F:11:AA AA AA AA AA AA AA AA @1
+FF00-FF7F from SA 1E only, fill AA | C FF00-FF7F:1E:AA AA AA AA AA AA AA AA @1
+FF00-FF7F from SA 21 only, fill AA | C FF00-FF7F:21:AA AA AA AA AA AA AA AA @1
+FF00-FF7F from SA 27 only, fill AA | C FF00-FF7F:27:AA AA AA AA AA AA AA AA @1
+FF00-FF7F from SA 31 only, fill AA | C FF00-FF7F:31:AA AA AA AA AA AA AA AA @1

@@ -37,7 +37,7 @@ class TestPlan(unittest.TestCase):
         self.assertEqual(a["say"], ["watch the P lamp"])
         self.assertEqual(a["frames"][0].payload, bytes([0x90, 0x46, 0x80, (-(0x90 + 0x46 + 0x80)) & 0xFF]))
         self.assertEqual(a["frames"][1].period, 1.0)
-        self.assertEqual(a["frames"][1].key, ("C", 0xFECA, (0x00,)))
+        self.assertEqual(a["frames"][1].key, ("C", (0xFECA,), (0x00,)))
         self.assertEqual(len(a["after"]), 1)
         self.assertEqual(b["frames"], [])
         self.assertEqual(b["after"], [])
@@ -47,12 +47,17 @@ class TestPlan(unittest.TestCase):
         self.assertEqual(len(f.payload), 0xFD - 1)   # 01-FD without 17
         self.assertEqual(f.period, 0.5)
 
+    def test_lists(self):
+        f = ts.parse_frame("C FF00,FF03-FF05:00,0B,17:55 @1")
+        self.assertEqual(len(f.payload), 4 * 2)   # 17 (the cluster) is skipped
+        self.assertEqual(f.key, ("C", (0xFF00, 0xFF03, 0xFF04, 0xFF05), (0x00, 0x0B)))
+
     def test_bad_line(self):
         with self.assertRaises(ValueError):
             ts.parse_plan(["x | Q 12"])
 
     def test_builtin_plans_load(self):
-        for name in ("clear", "bits", "warn", "lights", "dm1", "srs", "groups", "battery", "narrow", "single", "fields"):
+        for name in ("clear", "bits", "warn", "lights", "dm1", "srs", "groups", "battery", "narrow", "single", "fields", "can_groups", "can_next", "can_reboot", "sid200"):
             _, steps = ts.load_plan(name)
             self.assertTrue(steps, name)
 
@@ -84,11 +89,74 @@ class TestRunner(unittest.TestCase):
         self.assertNotIn("step 0", self.j.frames)
         self.assertFalse([n for n in self.can.frames if n.startswith("step")])
 
+    def test_spread(self):
+        self.r.step([ts.parse_frame("C FF00-FF3F:00,03:55 @1")])
+        times = sorted(e[1] for e in self.can.sched.entries if e[0].startswith("step"))
+        self.assertEqual(len(times), 128)
+        self.assertGreater(times[-1] - times[0], 0.9)
+        self.r.stop()
+
     def test_frames_written(self):
         self.r.step([ts.parse_frame("J 90 46 80")])
         time.sleep(0.3)
         self.r.stop()
         self.assertIn(bytes.fromhex("90 46 80") + bytes([(-(0x90 + 0x46 + 0x80)) & 0xFF]), self.port.written)
+
+
+class TestWatchdog(unittest.TestCase):
+    def test_restart_after_sender_dies(self):
+        import argparse
+        args = argparse.Namespace(interface="virtual", channel="wd", bitrate=250000, sample_point=85, fclk=None)
+        bus = can.Bus(interface="virtual", channel="wd")
+        hb = can_wake.heartbeats(0x27, 0, 0, 13.8)
+        sender = can_wake.CanSender(bus, hb)
+        j = ts.J1708Sender(FakePort())
+        runner = ts.Runner(sender, j, hb, [])
+        runner.step([ts.parse_frame("C FF00-FF0F:00:55")])
+        dog = ts.CanWatchdog(args, runner, bus, check=0.2, silent=1000, log=lambda *a: None)
+        try:
+            sender.running = False          # the sender thread stops, as after a cluster reboot
+            sender.thread.join(timeout=1)
+            for _ in range(50):
+                if dog.restarts:
+                    break
+                time.sleep(0.1)
+            self.assertEqual(dog.restarts, 1)
+            self.assertIsNot(runner.can, sender)
+            self.assertTrue(runner.can.thread.is_alive())
+            self.assertIn("EEC1", runner.can.frames)
+            self.assertEqual(len([n for n in runner.can.frames if n.startswith("step")]), 16)
+            runner.stop()
+            self.assertFalse([n for n in runner.can.frames if n.startswith("step")])
+        finally:
+            j.close()
+            dog.close()
+
+
+    def test_gs_usb_restarts_controller_in_place(self):
+        import argparse
+        import canbus
+        bus = can.Bus(interface="virtual", channel="wd2")
+        bus.vnl_timing = object()            # looks like a gs_usb bus from canbus.open_gs_usb
+        calls = []
+        saved = canbus.set_gs_usb_mode, canbus.open_bus
+        canbus.set_gs_usb_mode = lambda b, **k: calls.append(b)
+        canbus.open_bus = lambda a: self.fail("must not reopen")
+        sender = can_wake.CanSender(bus, can_wake.heartbeats(0x27, 0, 0, 13.8))
+        j = ts.J1708Sender(FakePort())
+        runner = ts.Runner(sender, j, [], [])
+        dog = ts.CanWatchdog(argparse.Namespace(), runner, bus, check=60, log=lambda *a: None)
+        try:
+            dog.restart("test")
+            self.assertEqual(calls, [bus])
+            self.assertIs(dog.bus, bus)
+            self.assertTrue(runner.can.thread.is_alive())
+        finally:
+            canbus.set_gs_usb_mode, canbus.open_bus = saved
+            j.close()
+            dog.running = False
+            runner.can.close()
+            bus.shutdown()
 
 
 if __name__ == "__main__":
