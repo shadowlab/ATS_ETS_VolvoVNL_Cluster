@@ -279,9 +279,10 @@ class CanWatchdog:
     """Restarts all CAN sending when it stops, e.g. after the cluster reboots.
 
     Every `check` seconds: if the sender thread died, nothing went out, or the
-    cluster has been silent for `silent` seconds, the CANable is closed and
-    reopened (retrying until it opens) and every frame that was being sent,
-    heartbeat and step, starts again.
+    cluster has been silent for `silent` seconds, the CAN controller is
+    restarted on the open handle (reopened only if that fails, retrying until
+    it opens) and every frame that was being sent, heartbeat and step, starts
+    again.
     """
 
     def __init__(self, args, runner, bus, check=2.0, silent=8.0, log=print):
@@ -323,18 +324,41 @@ class CanWatchdog:
                 frames = [(name, period, msg) for name, (period, msg) in old.frames.items()]
             old.running = False
             old.thread.join(timeout=1)
-            canbus.close_bus(self.bus)
-            while self.running:
-                time.sleep(1)
-                try:
-                    self.bus = canbus.open_bus(self.args)
-                    break
-                except Exception as exc:  # noqa: BLE001 - any open failure: keep trying
-                    self.log(f"[CAN] reopen failed ({type(exc).__name__}: {exc}); replug the CANable if this repeats")
+            if not self._restart_controller():
+                self._reopen()
             self.runner.can = can_wake.CanSender(self.bus, frames)
         self.quiet_since = None
         self.restarts += 1
         self.log("[CAN] heartbeat running again  (seen> prompt still waiting)")
+
+    def _restart_controller(self):
+        """Stop and start the CAN controller on the open handle (clears bus-off). False if that fails."""
+        if not hasattr(self.bus, "vnl_timing"):      # not gs_usb: nothing to restart
+            return True
+        try:
+            canbus.set_gs_usb_mode(self.bus)
+            return True
+        except Exception as exc:  # noqa: BLE001 - any USB failure: fall back to a reopen
+            self.log(f"[CAN] controller restart failed ({type(exc).__name__}: {exc}); reopening")
+            return False
+
+    def _reopen(self):
+        canbus.close_bus(self.bus)
+        try:   # WinUSB allows one handle per device: let go of ours before opening again
+            import usb.util
+            usb.util.dispose_resources(self.bus.gs_usb.gs_usb)
+        except Exception:  # noqa: BLE001 - not gs_usb, or already gone
+            pass
+        tries = 0
+        while self.running:
+            time.sleep(1)
+            tries += 1
+            try:
+                self.bus = canbus.open_bus(self.args)
+                return
+            except Exception as exc:  # noqa: BLE001 - any open failure: keep trying
+                if tries in (1, 5) or tries % 15 == 0:
+                    self.log(f"[CAN] reopen failed ({type(exc).__name__}: {exc}); unplug and replug the CANable")
 
     def close(self):
         self.running = False

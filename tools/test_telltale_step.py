@@ -133,5 +133,31 @@ class TestWatchdog(unittest.TestCase):
             dog.close()
 
 
+    def test_gs_usb_restarts_controller_in_place(self):
+        import argparse
+        import canbus
+        bus = can.Bus(interface="virtual", channel="wd2")
+        bus.vnl_timing = object()            # looks like a gs_usb bus from canbus.open_gs_usb
+        calls = []
+        saved = canbus.set_gs_usb_mode, canbus.open_bus
+        canbus.set_gs_usb_mode = lambda b, **k: calls.append(b)
+        canbus.open_bus = lambda a: self.fail("must not reopen")
+        sender = can_wake.CanSender(bus, can_wake.heartbeats(0x27, 0, 0, 13.8))
+        j = ts.J1708Sender(FakePort())
+        runner = ts.Runner(sender, j, [], [])
+        dog = ts.CanWatchdog(argparse.Namespace(), runner, bus, check=60, log=lambda *a: None)
+        try:
+            dog.restart("test")
+            self.assertEqual(calls, [bus])
+            self.assertIs(dog.bus, bus)
+            self.assertTrue(runner.can.thread.is_alive())
+        finally:
+            canbus.set_gs_usb_mode, canbus.open_bus = saved
+            j.close()
+            dog.running = False
+            runner.can.close()
+            bus.shutdown()
+
+
 if __name__ == "__main__":
     unittest.main()
