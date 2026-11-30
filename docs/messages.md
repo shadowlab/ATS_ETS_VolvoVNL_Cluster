@@ -44,6 +44,16 @@ Single bits (2026-11-30, each cleared with `00`):
 | 71 (`47`) | `01`, `02`, `04` (any of bits 1-3) | White "i" | `08`-`80` |
 | 72 (`48`) | none | | `01`-`80` |
 
+DM1 from SA 00 (2026-11-30), byte 1 lamp bits, fault SPN 100 FMI 1 (oil
+pressure low) in bytes 3-6, every 1 s:
+
+| Byte 1 | Lamp field | Seen |
+|---|---|---|
+| `40` | MIL | Check engine lamp |
+| `04` | Amber warning | "Low Oil" |
+| `01` | Protect | White "i" lamp |
+| `10` | Red stop | Not testable: STOP is already on from low air (gauges at empty) |
+
 ## Tried without effect
 
 - CAN CCVS1 (0xFEF1) from every SA except 0x00 and 0x17, and from SA 0x00: speedo and odometer unchanged.
@@ -52,12 +62,14 @@ Single bits (2026-11-30, each cleared with `00`):
 - J1708 PID 195 clear-all `AC C3 03 8C 00 C0`: no response, codes unchanged. PID 195 with data `FF FF` from MID 128 or 144 gets a PID 196 reply (`<MID> 01 e2`); it does not clear the codes.
 - J1708 sweeps, MID 128 and 144, PIDs 00-FD, data 00 and FF: only the lamps above. No needle response reported.
 - J1708 sweep, MID 144, PIDs 00-7F, single-bit data 01-80: only PIDs 70-72 changed a lamp.
+- J1587 PID 44 (`2C`) lamp bits C1/C4/D0 (red stop, amber, protect) from MID 144 and MID 128: no lamp.
+- DM1 amber or red stop from SA 27, amber from SA 0B and 03, all lamps from every SA 01-FD: no lamp. Only the engine's (SA 00) DM1 lamps count.
 - Bus-watch hits on PIDs 0x2C, 0x2F, 0x36 and 0xC3 were the cluster's own fault counts and diagnostic replies.
 
 ## To try
 
 - J1708 MID 144, PIDs 80-BF (two-byte data) and C0-FD, single-bit fills.
-- PID 44 (`2C`) lamp bits from MID 144 and 128, DM1 lamp bits from SA 00/27/0B/03: `--plan warn`.
+- DM1 red stop from SA 00 with the air gauges above the low-air point, so STOP starts off.
 - Turn signals and high beam (no cluster wire): J1939 FE40, FE41, FDCC from every SA: `--plan lights`.
 - Other MIDs, sent like MID 144: 0x82 transmission, 0x88 brakes, 0x8E, 0xD8 lighting, 0xE8 airbag.
 - CAN proprietary sweep for the speedo, with the heartbeat running: `sweep_watch.py sweep --pgns FF00-FFFF --sources 27,00 --payloads 40` (~13 min).
