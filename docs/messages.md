@@ -73,6 +73,20 @@ of its own; each also shows the airbag warning on the LCD):
 PID 44 from MID 144 or 128 lights nothing (VECU and engine lamps come from
 J1708 PIDs 70/71 and DM1).
 
+Group test (2026-11-30): every PID of a range at once from one MID, cleared
+with `00` after. Hits, not yet narrowed to a PID:
+
+| MID | PIDs, fill | Seen |
+|---|---|---|
+| 136 ABS | 00-7F, `FF` | ABS lamp (on since power-up) goes out |
+| 136 ABS | 80-BF, `55 55` | White "i", TCS lamp, LCD "Traction" message |
+| 136 ABS | C0-FD, `02 55 55` | ABS and trailer ABS lamps on (`FF` fill: ABS only) |
+| 128 engine | 00-7F, `55` | Glow plug (wait to start) lamp |
+| 144 VECU | 00-7F, `55` | LCD shows "(ON) (5)" |
+| 130 transmission | 80-BF, `55 55` | CHECK box, LCD retarder temperature over limit |
+
+Nothing from MID 216 (lighting) with `55` or `FF`, nor the other ranges.
+
 ## Tried without effect
 
 - CAN CCVS1 (0xFEF1) from every SA except 0x00 and 0x17, and from SA 0x00: speedo and odometer unchanged.
@@ -83,13 +97,15 @@ J1708 PIDs 70/71 and DM1).
 - J1708 sweep, MID 144, PIDs 00-7F, single-bit data 01-80: only PIDs 70-72 changed a lamp.
 - DM1 red stop from SA 27, amber from SA 0B and 03, all lamps from every SA 01-FD: no new lamp. Only the engine's (SA 00) DM1 lamps count.
 - Lighting Data FE40 and Lighting Command FE41 (fill 55, every SA and SA 00), OEL FDCC (fills 55, 11, 22, every SA): no turn signal or high beam.
+- Battery lamp at 700 rpm with VEP1 charging/battery 14.2 V from SA 27 and 00, J1587 PIDs 167/168 14.2 V from MID 128 and 144: stays on.
 - Bus-watch hits on PIDs 0x2C, 0x2F, 0x36 and 0xC3 were the cluster's own fault counts and diagnostic replies.
 
 ## To try
 
 - J1708 MID 144, PIDs 80-BF (two-byte data) and C0-FD, single-bit fills.
-- Turn signals, high beam, ABS and other lamps: many PIDs at once from MIDs 216, 136, 130, 128, 144: `--plan groups`, then narrow a hit.
-- Battery lamp (on at 0 rpm, 13 V supply): `--plan battery --rpm 700` (VEP1 charging potential, J1587 PIDs 167/168).
+- Narrow the group hits to single PIDs: `--plan narrow` (16 PIDs a step).
+- Turn signals and high beam: not from J1939 lighting PGNs or MID 216 PIDs. Next candidates: proprietary CAN (FFxx) from the LCM, MID 216 PID 254 escape frames.
+- Battery lamp: always on (13 V supply), also at 700 rpm.
 - Other MIDs, sent like MID 144: 0x82 transmission, 0x88 brakes, 0x8E, 0xD8 lighting, 0xE8 airbag.
 - CAN proprietary sweep for the speedo, with the heartbeat running: `sweep_watch.py sweep --pgns FF00-FFFF --sources 27,00 --payloads 40` (~13 min).
 - Ask the cluster for Component ID (PGN 0xFEEB) and Software ID (0xFEDA): `can_send.py --pgn EA00 --sa F9 --da 17 --data "EB FE 00" --period 0`.
