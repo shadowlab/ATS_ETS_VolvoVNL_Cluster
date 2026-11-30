@@ -50,7 +50,7 @@ pressure low) in bytes 3-6, every 1 s:
 | Byte 1 | Lamp field | Seen |
 |---|---|---|
 | `40` | MIL | Check engine lamp |
-| `04` | Amber warning | "Low Oil" |
+| `04` | Amber warning | No lamp; LCD shows "Low Oil" (the DTC, SPN 100 FMI 1) |
 | `01` | Protect | White "i" lamp |
 | `10` | Red stop | Not testable: STOP is already on from low air (gauges at empty) |
 
