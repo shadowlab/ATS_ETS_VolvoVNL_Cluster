@@ -73,17 +73,17 @@ of its own; each also shows the airbag warning on the LCD):
 PID 44 from MID 144 or 128 lights nothing (VECU and engine lamps come from
 J1708 PIDs 70/71 and DM1).
 
-Group test (2026-11-30): every PID of a range at once from one MID, cleared
-with `00` after. Hits, not yet narrowed to a PID:
+Group test (2026-11-30): PIDs of a range at once from one MID, cleared with
+`00` after, narrowed to 16-PID groups. Hits, not yet narrowed to a PID:
 
 | MID | PIDs, fill | Seen |
 |---|---|---|
-| 136 ABS | 00-7F, `FF` | ABS lamp (on since power-up) goes out |
-| 136 ABS | 80-BF, `55 55` | White "i", TCS lamp, LCD "Traction" message |
-| 136 ABS | C0-FD, `02 55 55` | ABS and trailer ABS lamps on (`FF` fill: ABS only) |
-| 128 engine | 00-7F, `55` | Glow plug (wait to start) lamp |
-| 144 VECU | 00-7F, `55` | LCD shows "(ON) (5)" |
-| 130 transmission | 80-BF, `55 55` | CHECK box, LCD retarder temperature over limit |
+| 136 ABS | 30-3F, `FF` | ABS lamp (on since power-up) goes out |
+| 136 ABS | 91-A0, `55 55` | White "i", TCS lamp, LCD "Traction" message |
+| 136 ABS | C0-D2, `02 55 55` | ABS and trailer ABS lamps on (`FF` fill: ABS only) |
+| 128 engine | 20-2F, `55` | Glow plug (wait to start) lamp |
+| 144 VECU | 20-30 (not 2C), `55` | LCD shows "(ON) (5)" |
+| 130 transmission | 80-BF, `55 55` | CHECK box, LCD retarder temperature over limit (not repeated in 16-PID groups) |
 
 Nothing from MID 216 (lighting) with `55` or `FF`, nor the other ranges.
 
@@ -103,7 +103,7 @@ Nothing from MID 216 (lighting) with `55` or `FF`, nor the other ranges.
 ## To try
 
 - J1708 MID 144, PIDs 80-BF (two-byte data) and C0-FD, single-bit fills.
-- Narrow the group hits to single PIDs: `--plan narrow` (16 PIDs a step).
+- Narrow the group hits to single PIDs: `--plan single`.
 - Turn signals and high beam: not from J1939 lighting PGNs or MID 216 PIDs. Next candidates: proprietary CAN (FFxx) from the LCM, MID 216 PID 254 escape frames.
 - Battery lamp: always on (13 V supply), also at 700 rpm.
 - Other MIDs, sent like MID 144: 0x82 transmission, 0x88 brakes, 0x8E, 0xD8 lighting, 0xE8 airbag.
