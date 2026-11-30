@@ -73,17 +73,20 @@ of its own; each also shows the airbag warning on the LCD):
 PID 44 from MID 144 or 128 lights nothing (VECU and engine lamps come from
 J1708 PIDs 70/71 and DM1).
 
-Found by group tests, narrowed to single PIDs (2026-11-30, J1587 names from
-the standard, not checked):
+Found by group tests and mapped bit by bit (2026-11-30; J1587 names from
+the standard, not checked). Each holds its last value; `00` clears.
 
-| Frame | Effect |
-|---|---|
-| `88 31 01` (MID 136 PID 49 ABS control status, bits 2-1 = 01) | ABS lamp on; `00`, `FF`, `04`, `10`, `40` off. Lamp is on from power-up until PID 49 is heard |
-| `88 97 55 55` (MID 136 PID 151 ATC control status) | TCS lamp, white "i", LCD "Traction" message |
-| `88 D1 02 55 55` (MID 136 PID 209 trailer ABS status) | Trailer ABS lamp |
-| `80 2D 55` (MID 128 PID 45 inlet air heater status) | Glow plug (wait to start) lamp |
-| `90 28 55` (MID 144 PID 40 engine retarder switches) | LCD shows "(ON) (5)" |
-| MID 130 PIDs 80-BF all at once, `55 55` | CHECK box, LCD retarder temperature over limit (not repeated in groups of 16) |
+| MID, PID | Data | Effect |
+|---|---|---|
+| 136 ABS, 49 (`31`) ABS control status | bits 2-1 = `01` | ABS lamp on; other bits/`00`/`FF` off. On from power-up until PID 49 is heard |
+| 136 ABS, 151 (`97`) ATC control status | byte 1 `01` | TCS lamp |
+| | byte 1 `04` | White "i", LCD "Traction" message |
+| 136 ABS, 209 (`D1`) trailer ABS status | `02` + byte 1 bits 2-1 = `01` | Trailer ABS lamp |
+| 128 engine, 45 (`2D`) inlet air heater status | `01` / `04` | Glow plug (wait to start) lamp (heater 1 / heater 2) |
+| | `02` / `08` | LCD "Inlet air heater #1 / #2 error" |
+| 144 VECU, 40 (`28`) engine retarder switches | bits 5-3 = level 1-7 (`04`=1, `08`=2, `10`=4) | LCD engine brake "(OFF) (level)" |
+| | bit 1 (`01`) with a level, e.g. `55` | LCD "(ON) (5)"; `01` alone shows nothing |
+| 130 transmission, PIDs 80-BF all at once, `55 55` | | CHECK box, LCD retarder temperature over limit (not repeated in groups of 16) |
 
 Nothing from MID 216 (lighting) with `55` or `FF`, nor the other ranges.
 
@@ -102,11 +105,11 @@ Nothing from MID 216 (lighting) with `55` or `FF`, nor the other ranges.
 
 ## To try
 
-- J1708 MID 144, PIDs 80-BF (two-byte data) and C0-FD, single-bit fills.
-- Bit map of PIDs 45, 40 (MID 144), 151 and 209 (MID 136): `--plan fields`.
-- Turn signals and high beam: not from J1939 lighting PGNs or MID 216 PIDs. Next candidates: proprietary CAN (FFxx) from the LCM, MID 216 PID 254 escape frames.
-- Battery lamp: always on (13 V supply), also at 700 rpm.
-- Other MIDs, sent like MID 144: 0x82 transmission, 0x88 brakes, 0x8E, 0xD8 lighting, 0xE8 airbag.
+- Turn signals and high beam: not from J1939 lighting PGNs (FE40, FE41, FDCC) or MID 216 PIDs (fills 55, FF). Next: proprietary CAN (FFxx, EF00) from every SA with the Tab5 camera watching; MID 216 PID 254 escape frames.
+- Battery lamp: on at 0 and 700 rpm with 13-14 V everywhere tried. Next: DM1/PID 194 alternator faults cleared, other MIDs' PIDs 167/168.
+- Not yet found: cruise, DEF lamp, diff lock lamps, seat belt (wired C:3), low air lamps (analog), high beam.
+- Group tests not yet run: MIDs 0x8E, 0x92 (climate), 0xDF; fills other than 55/FF on MIDs 216, 130.
+- Retarder temperature message (MID 130, PIDs 80-BF): narrow with smaller groups if needed.
 - CAN proprietary sweep for the speedo, with the heartbeat running: `sweep_watch.py sweep --pgns FF00-FFFF --sources 27,00 --payloads 40` (~13 min).
 - Ask the cluster for Component ID (PGN 0xFEEB) and Software ID (0xFEDA): `can_send.py --pgn EA00 --sa F9 --da 17 --data "EB FE 00" --period 0`.
 
