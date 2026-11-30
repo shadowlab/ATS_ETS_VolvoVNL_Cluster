@@ -1,0 +1,8 @@
+# Clear "J1939 Communication Error" after an FF00-FF02 reboot. The cluster's fault list then holds
+# SID 200 FMI 9 (engine ECU data link, count frozen) and at key-on it asks MID 128 for PID 98.
+# Like SID 201 (VECU), give the engine a J1587 presence, then cycle A:3 with it running.
+say: Each step keeps sending: wait 10 s, cycle A:3 once, wait for the gauges, then answer: is the error gone?
+engine PID 44 lamps off | J 80 2C C0 @0.5
++ PID 98 oil level 100% | J 80 2C C0 @0.5 | J 80 62 FA @1
++ PID 190 engine speed 0 rpm, PID 100 oil pressure | J 80 2C C0 @0.5 | J 80 62 FA @1 | J 80 BE 00 00 @0.5 | J 80 64 4B @0.5
++ answer the fault requests: plain and wrapped PID 194 with no codes | J 80 2C C0 @0.5 | J 80 62 FA @1 | J 80 BE 00 00 @0.5 | J 80 64 4B @0.5 | J 80 C2 00 @0.5 | J 80 FE 8C 03 D4 C2 00 @0.5
