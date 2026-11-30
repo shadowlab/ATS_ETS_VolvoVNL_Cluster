@@ -27,7 +27,7 @@ PGN:SA:DATA as in can_wake --extra; the SA may be a range (00-FD) to send from
 every address at once. @seconds sets the period. A step frame with the same
 MID+PID, or the same PGN+SA, as a background frame replaces it during the step.
 
-    after: J 90 46 00          frames sent for --after seconds after each step
+    after: J 90 46 00          frames sent for --after seconds (or one full round) after each step
                                (to clear a lamp); "after:" alone turns it off
     say: text                  printed when the run reaches that line
 """
@@ -226,7 +226,8 @@ class Runner:
         self.stop()
         if frames and seconds > 0:
             self._start(frames, "after")
-            time.sleep(seconds)
+            # A long clear list takes a while to write once (about 30 ms a frame), so wait for one full round.
+            time.sleep(max(seconds, len([f for f in frames if f.kind == "J"]) * J1708_SPACING + 0.5))
             self.stop()
 
 

@@ -82,12 +82,14 @@ J1708 PIDs 70/71 and DM1).
 - J1708 sweeps, MID 128 and 144, PIDs 00-FD, data 00 and FF: only the lamps above. No needle response reported.
 - J1708 sweep, MID 144, PIDs 00-7F, single-bit data 01-80: only PIDs 70-72 changed a lamp.
 - DM1 red stop from SA 27, amber from SA 0B and 03, all lamps from every SA 01-FD: no new lamp. Only the engine's (SA 00) DM1 lamps count.
+- Lighting Data FE40 and Lighting Command FE41 (fill 55, every SA and SA 00), OEL FDCC (fills 55, 11, 22, every SA): no turn signal or high beam.
 - Bus-watch hits on PIDs 0x2C, 0x2F, 0x36 and 0xC3 were the cluster's own fault counts and diagnostic replies.
 
 ## To try
 
 - J1708 MID 144, PIDs 80-BF (two-byte data) and C0-FD, single-bit fills.
-- Turn signals and high beam (no cluster wire): J1939 FE40, FE41, FDCC from every SA: `--plan lights`.
+- Turn signals, high beam, ABS and other lamps: many PIDs at once from MIDs 216, 136, 130, 128, 144: `--plan groups`, then narrow a hit.
+- Battery lamp (on at 0 rpm, 13 V supply): `--plan battery --rpm 700` (VEP1 charging potential, J1587 PIDs 167/168).
 - Other MIDs, sent like MID 144: 0x82 transmission, 0x88 brakes, 0x8E, 0xD8 lighting, 0xE8 airbag.
 - CAN proprietary sweep for the speedo, with the heartbeat running: `sweep_watch.py sweep --pgns FF00-FFFF --sources 27,00 --payloads 40` (~13 min).
 - Ask the cluster for Component ID (PGN 0xFEEB) and Software ID (0xFEDA): `can_send.py --pgn EA00 --sa F9 --da 17 --data "EB FE 00" --period 0`.
