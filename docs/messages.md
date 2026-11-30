@@ -110,7 +110,7 @@ Nothing from MID 216 (lighting) with `55` or `FF`, nor the other ranges.
 - Turn signals and high beam: not from J1939 lighting PGNs (FE40, FE41, FDCC) or MID 216 PIDs (fills 55, FF). Not from FF00-FFFF of SAs 00, 03, 0B, 11, 1E, 21, 27, 31 either. Next: FFxx from other SAs; MID 216 PID 254 escape frames.
 - Battery lamp: on at 0 and 700 rpm with 13-14 V everywhere tried. Next: DM1/PID 194 alternator faults cleared, other MIDs' PIDs 167/168.
 - Not yet found: cruise, DEF lamp, diff lock lamps, seat belt (wired C:3), low air lamps (analog), high beam.
-- Group tests not yet run: MIDs 0x8E, 0x92 (climate), 0xDF; fills other than 55/FF on MIDs 216, 130.
+- Group tests: MIDs 0x8E, 0x92, 0xDF, 0xE8 and fill AA on MIDs 216, 130, 128, 144, 136: `--plan groups2`.
 - Retarder temperature message (MID 130, PIDs 80-BF): narrow with smaller groups if needed.
 - CAN proprietary sweep for the speedo, with the heartbeat running: `sweep_watch.py sweep --pgns FF00-FFFF --sources 27,00 --payloads 40` (~13 min).
 - Ask the cluster for Component ID (PGN 0xFEEB) and Software ID (0xFEDA): `can_send.py --pgn EA00 --sa F9 --da 17 --data "EB FE 00" --period 0`.
