@@ -30,11 +30,13 @@ against the paid SAE documents.
 | 2026-11-03 | CAN | `can_wake.py` heartbeat: EEC1 (0xF004, SA 0x00, prio 3, 20 ms), ET1, EFL/P1, DM1 (lamps off) from SA 0x00, VEP1 + CCVS1 from SA 0x27 | Tach, oil pressure and coolant gauges move, check engine lamp goes out. Tach follows EEC1 at 500, 1000, 1500, 2000, 3000 rpm. Speedo stays at 0 |
 | 2026-11-03 | J1708 | `90 46 FF` (MID 144, PID 70, data FF) | Parking brake lamp on |
 | 2026-11-03 | J1708 | `90 47 FF` (MID 144, PID 71, data FF) | White "i" lamp on |
+| 2026-11-30 | J1708 | `90 46 00`, `90 47 00` | P and "i" lamps off again |
 
-Lamps stay on after the send stops. Send with the heartbeat running, every
-0.1 s. Bit mapping for PIDs 70, 71 and 72 is still open: the single-bit sweep
-showed lamp changes at `46 80`, `47 01`, `47 02`, `47 08` and `48 80` (which
-lamp each: untested).
+The cluster holds the last value it got (P still on 30 s after the send
+stopped); sending `00` turns the lamp off, no power cycle needed. `90 48 80`
+lights nothing (the sweep hit on it was a carryover). Bit mapping for PIDs 70
+and 71 is still open: the single-bit sweep showed lamp changes at `46 80`,
+`47 01`, `47 02` and `47 08`.
 
 ## Tried without effect
 
@@ -49,7 +51,7 @@ lamp each: untested).
 ## To try
 
 - J1708 MID 144, PIDs 80-BF (two-byte data) and C0-FD, single-bit fills.
-- Map which lamp each of `46 80`, `47 01/02/04/08` and `48 40/80` lights, and what clears a latched lamp (`00`?): `telltale_step.py --plan clear`, then `--plan bits`.
+- Map which lamp each of `46 80` and `47 01/02/08` lights: `telltale_step.py --plan bits`.
 - PID 44 (`2C`) lamp bits from MID 144 and 128, DM1 lamp bits from SA 00/27/0B/03: `--plan warn`.
 - Turn signals and high beam (no cluster wire): J1939 FE40, FE41, FDCC from every SA: `--plan lights`.
 - Other MIDs, sent like MID 144: 0x82 transmission, 0x88 brakes, 0x8E, 0xD8 lighting, 0xE8 airbag.
