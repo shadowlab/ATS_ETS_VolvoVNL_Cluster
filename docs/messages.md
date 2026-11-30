@@ -19,7 +19,7 @@ against the paid SAE documents.
 | Parking brake, cruise | CCVS1 65265 | n/a | Yes |
 | Check engine / stop lamps | DM1 65226 (0xFECA) lamp bits | n/a | Partly |
 | Fuel level, air pressures | Analog on connector B ([analog.md](analog.md)) | 96, 117, 118 | Yes |
-| Airbag (SRS) lamp | n/a: the SRS module (A15) is on J1587 only | MID 232, PIDs unknown | No |
+| Airbag (SRS) | n/a: the SRS module (A15) is on J1587 only | MID 232 PID 44 (`E8 2C ..`), see below | No |
 | Turn signals, high beam, other telltales | Unknown, likely proprietary | Unknown | Yes |
 
 ## Confirmed on the bench
@@ -31,11 +31,65 @@ against the paid SAE documents.
 | 2026-11-03 | J1708 | `90 46 FF` (MID 144, PID 70, data FF) | Parking brake lamp on |
 | 2026-11-03 | J1708 | `90 47 FF` (MID 144, PID 71, data FF) | White "i" lamp on |
 | 2026-11-25 | J1708 | `90 2C C0` (MID 144, PID 44 warning lamps off) every 0.5 s, running before an A:3 cycle | SID 201 (VECU lost) goes inactive, then leaves the fault report. MID 140 DTC guide: SID 201 = "PID 44 missing >30 s" |
+| 2026-11-30 | J1708 | `90 46 00`, `90 47 00` | P and "i" lamps off again |
 
-Lamps stay on after the send stops. Send with the heartbeat running, every
-0.1 s. Bit mapping for PIDs 70, 71 and 72 is still open: the single-bit sweep
-showed lamp changes at `46 80`, `47 01`, `47 02`, `47 08` and `48 80` (which
-lamp each: untested).
+The cluster holds the last value it got (P still on 30 s after the send
+stopped); sending `00` turns the lamp off, no power cycle needed. `90 48 80`
+lights nothing (the sweep hit on it was a carryover).
+
+Single bits (2026-11-30, each cleared with `00`):
+
+| PID | Bits that light a lamp | Lamp | Nothing |
+|---|---|---|---|
+| 70 (`46`) | `80` (bit 8; J1587 parking brake set) | P | `01`-`40` |
+| 71 (`47`) | `01`, `02`, `04` (any of bits 1-3) | White "i" | `08`-`80` |
+| 72 (`48`) | none | | `01`-`80` |
+
+DM1 from SA 00 (2026-11-30), byte 1 lamp bits, every 1 s, air inputs at
+~80 psi. Fault SPN 100 FMI 1 (oil pressure low) in bytes 3-6 unless noted.
+Each lamp goes off again when DM1 returns to `00`.
+
+| Byte 1 | Lamp field | Lamp | LCD |
+|---|---|---|---|
+| `40` | MIL | Yellow engine | |
+| `10` | Red stop | STOP | Oil pressure message |
+| `04` | Amber warning | None of its own | Oil pressure message; with no fault code, "check engine" fault message |
+| `01` | Protect | White "i" | |
+
+The yellow CHECK box stays on whenever a DID message is unacknowledged (here
+the "Airbag" message from SID 235, airbag ECU MID 232 lost).
+
+Airbag ECU (MID 232), 2026-11-30: `E8 2C C0` every 0.5 s, then an A:3 cycle,
+clears the "Airbag" message (SID 235). Its PID 44 lamp bits (no airbag lamp
+of its own; each also shows the airbag warning on the LCD):
+
+| `E8 2C` data | Lamp |
+|---|---|
+| `C0` | All off |
+| `C1` (red stop) | STOP |
+| `C4` (amber) | Yellow CHECK box |
+| `D0` (protect) | White "i" |
+| `D5` (all) | White "i" |
+
+PID 44 from MID 144 or 128 lights nothing (VECU and engine lamps come from
+J1708 PIDs 70/71 and DM1).
+
+Found by group tests and mapped bit by bit (2026-11-30; J1587 names from
+the standard, not checked). Each holds its last value; `00` clears.
+
+| MID, PID | Data | Effect |
+|---|---|---|
+| 136 ABS, 49 (`31`) ABS control status | bits 2-1 = `01` | ABS lamp on; other bits/`00`/`FF` off. On from power-up until PID 49 is heard |
+| 136 ABS, 151 (`97`) ATC control status | byte 1 `01` | TCS lamp |
+| | byte 1 `04` | White "i", LCD "Traction" message |
+| 136 ABS, 209 (`D1`) trailer ABS status | `02` + byte 1 bits 2-1 = `01` | Trailer ABS lamp |
+| 128 engine, 45 (`2D`) inlet air heater status | `01` / `04` | Glow plug (wait to start) lamp (heater 1 / heater 2) |
+| | `02` / `08` | LCD "Inlet air heater #1 / #2 error" |
+| 144 VECU, 40 (`28`) engine retarder switches | bits 5-3 = level 1-7 (`04`=1, `08`=2, `10`=4) | LCD engine brake "(OFF) (level)" |
+| | bit 1 (`01`) with a level, e.g. `55` | LCD "(ON) (5)"; `01` alone shows nothing |
+| 130 transmission, PIDs 80-BF all at once, `55 55` | | CHECK box, LCD retarder temperature over limit (not repeated in groups of 16) |
+
+Nothing from MID 216 (lighting) with `55` or `FF`, nor the other ranges.
 
 ## Tried without effect
 
@@ -45,6 +99,9 @@ lamp each: untested).
 - J1708 PID 195 clear-all `AC C3 03 8C 00 C0`: no response, codes unchanged. PID 195 with data `FF FF` from MID 128 or 144 gets a PID 196 reply (`<MID> 01 e2`); it does not clear the codes.
 - J1708 sweeps, MID 128 and 144, PIDs 00-FD, data 00 and FF: only the lamps above. No needle response reported.
 - J1708 sweep, MID 144, PIDs 00-7F, single-bit data 01-80: only PIDs 70-72 changed a lamp.
+- DM1 red stop from SA 27, amber from SA 0B and 03, all lamps from every SA 01-FD: no new lamp. Only the engine's (SA 00) DM1 lamps count.
+- Lighting Data FE40 and Lighting Command FE41 (fill 55, every SA and SA 00), OEL FDCC (fills 55, 11, 22, every SA): no turn signal or high beam.
+- Battery lamp at 700 rpm with VEP1 charging/battery 14.2 V from SA 27 and 00, J1587 PIDs 167/168 14.2 V from MID 128 and 144: stays on.
 - Bus-watch hits on PIDs 0x2C, 0x2F, 0x36 and 0xC3 were the cluster's own fault counts and diagnostic replies.
 
 - With the VECU present (`90 2C C0`), rpm 0 and 800, `--kmh 50`: CCVS1 from SA 27, SA 00 and `--vecu sweep` (01-FD); J1708 `90 54 3E`, `80 54 3E` + `80 2C C0`. Speedo stays at 0.
@@ -59,12 +116,12 @@ lamp each: untested).
 
 ## To try
 
-- J1708 MID 144, PIDs 80-BF (two-byte data) and C0-FD, single-bit fills.
-- Map which lamp each of `46 80`, `47 01/02/04/08` and `48 40/80` lights, and what clears a latched lamp (`00`?).
-- Other MIDs, sent like MID 144: 0x82 transmission, 0x88 brakes, 0x8E, 0xD8 lighting, 0xE8 airbag.
-- Speedo and gear box: log a real 2010-2013 VNL VECU on the bench (VSS input fed a square wave) and replay its frames. Still untested by sweep: PDU2 FExx/FDxx/F0xx from SA 11, J1587 page-2 PIDs.
-- DM1 lamp bits from SA 0x00: byte 1 bits 8-7 MIL, 6-5 red stop, 4-3 amber, 2-1 protect (00 off, 01 on).
-- Airbag lamp: MID 232 messages, if the lamp needs the SRS module.
+- Turn signals and high beam: not from J1939 lighting PGNs (FE40, FE41, FDCC) or MID 216 PIDs (fills 55, FF). Next: proprietary CAN (FFxx, EF00) from every SA with the Tab5 camera watching; MID 216 PID 254 escape frames.
+- Battery lamp: on at 0 and 700 rpm with 13-14 V everywhere tried. Next: DM1/PID 194 alternator faults cleared, other MIDs' PIDs 167/168.
+- Not yet found: cruise, DEF lamp, diff lock lamps, seat belt (wired C:3), low air lamps (analog), high beam.
+- Group tests not yet run: MIDs 0x8E, 0x92 (climate), 0xDF; fills other than 55/FF on MIDs 216, 130.
+- Retarder temperature message (MID 130, PIDs 80-BF): narrow with smaller groups if needed.
+- Speedo and gear box: log a real VNL VECU (21720493-P02, ordered) on the bench with its VSS input fed a square wave, then replay its frames ([vecu_bench.md](vecu_bench.md)). Still untested by sweep: PDU2 FExx/FDxx/F0xx from SA 11, J1587 page-2 PIDs.
 - Ask the cluster for Component ID (PGN 0xFEEB) and Software ID (0xFEDA): `can_send.py --pgn EA00 --sa F9 --da 17 --data "EB FE 00" --period 0`.
 
 ## J1939 notes (from memory, not the paid spec)
