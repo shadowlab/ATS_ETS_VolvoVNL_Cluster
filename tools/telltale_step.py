@@ -3,7 +3,7 @@
     python telltale_step.py --interface gs_usb --channel 0 --port COM11 --plan clear
 
 Runs the engine heartbeat (as can_wake.py) and the VECU and airbag ECU
-present frames `90 2C C0` and `E8 2C C0` the whole time, so nothing else may hold the CANable. Each step of
+present frames `90 2C C0` and `E8 2C C0`, and the engine's `80 2C C0`, the whole time, so nothing else may hold the CANable. Each step of
 the plan is sent (CAN every 0.1 s, J1708 every 0.1 s unless the step says
 otherwise) until you press Enter. Type what changed on the cluster first, or
 just Enter for "nothing". At the prompt:
@@ -49,6 +49,7 @@ import j1939
 PLAN_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "telltale_plans")
 VECU_PRESENT = "J 90 2C C0 @0.5"     # MID 144 PID 44: clears SID 201 (VECU lost), see messages.md
 SRS_PRESENT = "J E8 2C C0 @0.5"      # MID 232 PID 44: clears SID 235 (airbag ECU lost)
+ENGINE_PRESENT = "J 80 2C C0 @0.5"   # MID 128 PID 44: clears SID 200 ("J1939 Communication Error")
 J1708_SPACING = 0.03
 
 
@@ -393,7 +394,7 @@ def main():
     ap.add_argument("--rpm", type=float, default=0, help="heartbeat engine speed (default 0)")
     ap.add_argument("--vecu", default="27", help="heartbeat VECU source address, hex (default 27)")
     ap.add_argument("--park", action="store_true", help="heartbeat CCVS1 with the parking brake set")
-    ap.add_argument("--no-vecu-present", action="store_true", help="don't send 90 2C C0 and E8 2C C0 in the background")
+    ap.add_argument("--no-vecu-present", action="store_true", help="don't send 90 2C C0, E8 2C C0 and 80 2C C0 in the background")
     ap.add_argument("--start", type=int, help="start at this step number (1 = first), ignoring earlier answers")
     args = ap.parse_args()
 
@@ -413,7 +414,7 @@ def main():
     if args.park:
         heartbeat = [(n, p, can_wake.build_message(0xFEF1, int(args.vecu, 16), bytes([0xF7, 0, 0])))
                      if n == "CCVS1" else (n, p, m) for n, p, m in heartbeat]
-    background = [] if args.no_vecu_present else [parse_frame(VECU_PRESENT), parse_frame(SRS_PRESENT)]
+    background = [] if args.no_vecu_present else [parse_frame(VECU_PRESENT), parse_frame(SRS_PRESENT), parse_frame(ENGINE_PRESENT)]
 
     bus = canbus.open_bus(args)
     port = serial.serial_for_url(args.port, 9600, timeout=0.004)
@@ -424,7 +425,7 @@ def main():
     runner = Runner(can_sender, j_sender, heartbeat, background)
 
     print(f"Plan {plan_name}: {len(steps)} steps. Heartbeat on (rpm {args.rpm:g}, VECU {args.vecu}"
-          f"{', parked' if args.park else ''}){'' if args.no_vecu_present else ', 90 2C C0 and E8 2C C0 every 0.5 s'}.")
+          f"{', parked' if args.park else ''}){'' if args.no_vecu_present else ', 90 2C C0, E8 2C C0 and 80 2C C0 every 0.5 s'}.")
     print(f"Answers: {answers_path}")
     time.sleep(2)
     sent, errors, heard, last = can_sender.stats()
