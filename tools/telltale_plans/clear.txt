@@ -1,0 +1,9 @@
+# Does 00 turn a latched lamp off, and does a lamp stay on with nothing sent?
+say: Start with the P and white "i" lamps off (cycle A:3 first if either is on).
+P on | J 90 46 80
+nothing sent, wait 30 s: P still on?
+P off with 46 00? | J 90 46 00
+i on | J 90 47 FF
+i off with 47 00? | J 90 47 00
+48 80 | J 90 48 80
+48 00 | J 90 48 00

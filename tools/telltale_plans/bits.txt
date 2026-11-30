@@ -1,0 +1,29 @@
+# One bit at a time for MID 144 PIDs 70-72 (46-48). Each bit is cleared with 00 afterwards.
+say: If the last lamp is still on when a step starts, write 'stuck' in the answer and cycle A:3.
+after: J 90 46 00
+46 01 | J 90 46 01
+46 02 | J 90 46 02
+46 04 | J 90 46 04
+46 08 | J 90 46 08
+46 10 | J 90 46 10
+46 20 | J 90 46 20
+46 40 | J 90 46 40
+46 80 | J 90 46 80
+after: J 90 47 00
+47 01 | J 90 47 01
+47 02 | J 90 47 02
+47 04 | J 90 47 04
+47 08 | J 90 47 08
+47 10 | J 90 47 10
+47 20 | J 90 47 20
+47 40 | J 90 47 40
+47 80 | J 90 47 80
+after: J 90 48 00
+48 01 | J 90 48 01
+48 02 | J 90 48 02
+48 04 | J 90 48 04
+48 08 | J 90 48 08
+48 10 | J 90 48 10
+48 20 | J 90 48 20
+48 40 | J 90 48 40
+48 80 | J 90 48 80
