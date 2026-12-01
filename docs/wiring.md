@@ -165,3 +165,30 @@ the analyzer all share one ground. Wire each board's GND to the bench ground
 rather than relying on the USB cables. Keep the bench supply's output
 floating (− not strapped to earth) so the PC's USB ground and the supply
 don't fight.
+
+## VECU (when fitted)
+
+A real VECU (21720493-P02, SA 0x11 / MID 144) goes on the same power,
+CAN1 and J1708 lines as the cluster, to log what it sends. Pins from the
+Volvo VN/VHD US07 wiring diagram (doc 20758328, VECU = A17, sheets AE-AH);
+match each pigtail wire by its printed code and ring it out before power-up.
+
+| VECU pin | Wire code | Function | To |
+|---|---|---|---|
+| A:13 | F71A2 | Battery +12 V (F71, 10 A) | PSU + through a 10 A fuse, always on like cluster A:1 |
+| A:12 | X03EA28 | Ground | Common ground (cluster A:2) |
+| A:7, A:14 | F15F1, F15D2 | Key-switch feed (F15) | Same switch or relay output as cluster A:3 |
+| C:4 / C:5 | J1939HN1 / J1939LN1 | CAN1 H / L | Cluster A:15 / A:16 |
+| C:2 / C:1 | J1587HN7 / J1587LN7 | J1708 + / − | Cluster A:17 / A:18 |
+| B:6 | CB6A1 | Vehicle speed sensor + | ESP32 GPIO7 through 1 kΩ + 1 µF in series |
+| B:20 | CB20A1 | Vehicle speed sensor − | Common ground |
+| B:15, A:6 | MB15A1, F15E4 | EMS relay coil out, I-Shift/Allison key feed | Leave open |
+
+Connector C is the small middle plug (yellow/green pairs). The VECU is a
+stub on CAN1, so the termination stays as above (two 120 Ω, ~60 Ω total).
+The CANable and the ESP32 bridge stay on the bus as monitors.
+
+Speed input: magnetic-pickup pair, twisted. A 3.3 V 50% square wave from
+GPIO7, roughly 370 Hz at 50 mph (~27,000 pulses per mile; the VECU's own
+setting decides the real scale). If nothing reacts, swap B:6 and B:20. The
+square wave needs the bridge firmware from the speedo PR (#18).
