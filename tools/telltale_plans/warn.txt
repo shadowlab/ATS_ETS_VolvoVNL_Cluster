@@ -1,0 +1,22 @@
+# Warning lamps: J1587 PID 44 (2C) and J1939 DM1 lamp bits.
+# PID 44: bits 2-1 red stop, 4-3 amber warning, 6-5 protect (01 = on). C0 = all off.
+# DM1 byte 1: bits 8-7 MIL, 6-5 red stop, 4-3 amber, 2-1 protect; with fault SPN 100 FMI 1.
+say: Watch STOP, CHECK, the yellow engine lamp and every amber lamp.
+after: J 90 2C C0
+MID 144 PID 44 red stop | J 90 2C C1
+MID 144 PID 44 amber | J 90 2C C4
+MID 144 PID 44 protect | J 90 2C D0
+after: J 80 2C C0
+MID 128 PID 44 red stop | J 80 2C C1
+MID 128 PID 44 amber | J 80 2C C4
+MID 128 PID 44 protect | J 80 2C D0
+after:
+DM1 SA 00 MIL | C FECA:00:40 FF 64 00 01 01 FF FF @1
+DM1 SA 00 red stop | C FECA:00:10 FF 64 00 01 01 FF FF @1
+DM1 SA 00 amber | C FECA:00:04 FF 64 00 01 01 FF FF @1
+DM1 SA 00 protect | C FECA:00:01 FF 64 00 01 01 FF FF @1
+DM1 SA 27 amber | C FECA:27:04 FF 64 00 01 01 FF FF @1
+DM1 SA 27 red stop | C FECA:27:10 FF 64 00 01 01 FF FF @1
+DM1 SA 0B (brakes) amber | C FECA:0B:04 FF 64 00 01 01 FF FF @1
+DM1 SA 03 (transmission) amber | C FECA:03:04 FF 64 00 01 01 FF FF @1
+DM1 every SA 01-FD, all lamps | C FECA:01-FD:55 FF 64 00 01 01 FF FF @1

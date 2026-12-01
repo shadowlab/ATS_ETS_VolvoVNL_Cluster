@@ -1,0 +1,18 @@
+# Low-DEF lamp: AT1T1I (FE56) from SA 00, level 5% (byte 1 = 0C), byte 5 = DEF low level indicator (SPN 5245, bits 3-1)
+# and operator inducement severity (SPN 5246, bits 6-4). DM1 SPN 1761 and level 0-5% alone lit nothing.
+say: Answer with what shows (DEF lamp, LCD text, DEF gauge position), or nothing.
+low level indicator 0 | C FE56:00:0C FF FF FF C0 FF FF FF @0.5
+low level indicator 1 | C FE56:00:0C FF FF FF C1 FF FF FF @0.5
+low level indicator 2 | C FE56:00:0C FF FF FF C2 FF FF FF @0.5
+low level indicator 3 | C FE56:00:0C FF FF FF C3 FF FF FF @0.5
+low level indicator 4 | C FE56:00:0C FF FF FF C4 FF FF FF @0.5
+low level indicator 5 | C FE56:00:0C FF FF FF C5 FF FF FF @0.5
+low level indicator 6 | C FE56:00:0C FF FF FF C6 FF FF FF @0.5
+low level indicator 7 | C FE56:00:0C FF FF FF C7 FF FF FF @0.5
+inducement severity 1 | C FE56:00:0C FF FF FF C8 FF FF FF @0.5
+inducement severity 2 | C FE56:00:0C FF FF FF D0 FF FF FF @0.5
+inducement severity 3 | C FE56:00:0C FF FF FF D8 FF FF FF @0.5
+inducement severity 4 | C FE56:00:0C FF FF FF E0 FF FF FF @0.5
+inducement severity 5 | C FE56:00:0C FF FF FF E8 FF FF FF @0.5
+inducement severity 6 | C FE56:00:0C FF FF FF F0 FF FF FF @0.5
+inducement severity 7 | C FE56:00:0C FF FF FF F8 FF FF FF @0.5

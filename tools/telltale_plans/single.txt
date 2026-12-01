@@ -1,0 +1,175 @@
+# Single PIDs for the narrow hits. Steps are cleared with 00 afterwards unless noted.
+say: Block 1, ABS lamp: PID 49 (31) ABS control status. The ABS lamp should be on now; the cluster holds what it got.
+after:
+88 31 FF | J 88 31 FF
+88 31 00 | J 88 31 00
+88 31 01 | J 88 31 01
+88 31 04 | J 88 31 04
+88 31 10 | J 88 31 10
+88 31 40 | J 88 31 40
+88 31 55 | J 88 31 55
+88 31 FF again | J 88 31 FF
+say: If nothing in block 1 changed the ABS lamp, cycle A:3 so it is on, and watch the next 16 for it going out (then cycle A:3 again).
+say: Next block: MID 136, looking for: ABS lamp going out.
+after: J 88 30 00
+88 30 FF | J 88 30 FF
+after: J 88 32 00
+88 32 FF | J 88 32 FF
+after: J 88 33 00
+88 33 FF | J 88 33 FF
+after: J 88 34 00
+88 34 FF | J 88 34 FF
+after: J 88 35 00
+88 35 FF | J 88 35 FF
+after: J 88 36 00
+88 36 FF | J 88 36 FF
+after: J 88 37 00
+88 37 FF | J 88 37 FF
+after: J 88 38 00
+88 38 FF | J 88 38 FF
+after: J 88 39 00
+88 39 FF | J 88 39 FF
+after: J 88 3A 00
+88 3A FF | J 88 3A FF
+after: J 88 3B 00
+88 3B FF | J 88 3B FF
+after: J 88 3C 00
+88 3C FF | J 88 3C FF
+after: J 88 3D 00
+88 3D FF | J 88 3D FF
+after: J 88 3E 00
+88 3E FF | J 88 3E FF
+after: J 88 3F 00
+88 3F FF | J 88 3F FF
+say: Next block: MID 136, looking for: TCS lamp, white i, Traction message.
+after: J 88 91 00 00
+88 91 55 55 | J 88 91 55 55
+after: J 88 92 00 00
+88 92 55 55 | J 88 92 55 55
+after: J 88 93 00 00
+88 93 55 55 | J 88 93 55 55
+after: J 88 94 00 00
+88 94 55 55 | J 88 94 55 55
+after: J 88 95 00 00
+88 95 55 55 | J 88 95 55 55
+after: J 88 96 00 00
+88 96 55 55 | J 88 96 55 55
+after: J 88 97 00 00
+88 97 55 55 | J 88 97 55 55
+after: J 88 98 00 00
+88 98 55 55 | J 88 98 55 55
+after: J 88 99 00 00
+88 99 55 55 | J 88 99 55 55
+after: J 88 9A 00 00
+88 9A 55 55 | J 88 9A 55 55
+after: J 88 9B 00 00
+88 9B 55 55 | J 88 9B 55 55
+after: J 88 9C 00 00
+88 9C 55 55 | J 88 9C 55 55
+after: J 88 9D 00 00
+88 9D 55 55 | J 88 9D 55 55
+after: J 88 9E 00 00
+88 9E 55 55 | J 88 9E 55 55
+after: J 88 9F 00 00
+88 9F 55 55 | J 88 9F 55 55
+after: J 88 A0 00 00
+88 A0 55 55 | J 88 A0 55 55
+say: Next block: MID 136, looking for: ABS and trailer ABS lamps.
+after: J 88 C0 02 00 00
+88 C0 02 55 55 | J 88 C0 02 55 55
+after: J 88 C1 02 00 00
+88 C1 02 55 55 | J 88 C1 02 55 55
+after: J 88 C5 02 00 00
+88 C5 02 55 55 | J 88 C5 02 55 55
+after: J 88 C6 02 00 00
+88 C6 02 55 55 | J 88 C6 02 55 55
+after: J 88 C7 02 00 00
+88 C7 02 55 55 | J 88 C7 02 55 55
+after: J 88 C8 02 00 00
+88 C8 02 55 55 | J 88 C8 02 55 55
+after: J 88 C9 02 00 00
+88 C9 02 55 55 | J 88 C9 02 55 55
+after: J 88 CA 02 00 00
+88 CA 02 55 55 | J 88 CA 02 55 55
+after: J 88 CB 02 00 00
+88 CB 02 55 55 | J 88 CB 02 55 55
+after: J 88 CC 02 00 00
+88 CC 02 55 55 | J 88 CC 02 55 55
+after: J 88 CD 02 00 00
+88 CD 02 55 55 | J 88 CD 02 55 55
+after: J 88 CE 02 00 00
+88 CE 02 55 55 | J 88 CE 02 55 55
+after: J 88 CF 02 00 00
+88 CF 02 55 55 | J 88 CF 02 55 55
+after: J 88 D0 02 00 00
+88 D0 02 55 55 | J 88 D0 02 55 55
+after: J 88 D1 02 00 00
+88 D1 02 55 55 | J 88 D1 02 55 55
+after: J 88 D2 02 00 00
+88 D2 02 55 55 | J 88 D2 02 55 55
+say: Next block: MID 128, looking for: glow plug lamp.
+after: J 80 20 00
+80 20 55 | J 80 20 55
+after: J 80 21 00
+80 21 55 | J 80 21 55
+after: J 80 22 00
+80 22 55 | J 80 22 55
+after: J 80 23 00
+80 23 55 | J 80 23 55
+after: J 80 24 00
+80 24 55 | J 80 24 55
+after: J 80 25 00
+80 25 55 | J 80 25 55
+after: J 80 26 00
+80 26 55 | J 80 26 55
+after: J 80 27 00
+80 27 55 | J 80 27 55
+after: J 80 28 00
+80 28 55 | J 80 28 55
+after: J 80 29 00
+80 29 55 | J 80 29 55
+after: J 80 2A 00
+80 2A 55 | J 80 2A 55
+after: J 80 2B 00
+80 2B 55 | J 80 2B 55
+after: J 80 2C 00
+80 2C 55 | J 80 2C 55
+after: J 80 2D 00
+80 2D 55 | J 80 2D 55
+after: J 80 2E 00
+80 2E 55 | J 80 2E 55
+after: J 80 2F 00
+80 2F 55 | J 80 2F 55
+say: Next block: MID 144, looking for: "(ON) (5)" on the LCD.
+after: J 90 20 00
+90 20 55 | J 90 20 55
+after: J 90 21 00
+90 21 55 | J 90 21 55
+after: J 90 22 00
+90 22 55 | J 90 22 55
+after: J 90 23 00
+90 23 55 | J 90 23 55
+after: J 90 24 00
+90 24 55 | J 90 24 55
+after: J 90 25 00
+90 25 55 | J 90 25 55
+after: J 90 26 00
+90 26 55 | J 90 26 55
+after: J 90 27 00
+90 27 55 | J 90 27 55
+after: J 90 28 00
+90 28 55 | J 90 28 55
+after: J 90 29 00
+90 29 55 | J 90 29 55
+after: J 90 2A 00
+90 2A 55 | J 90 2A 55
+after: J 90 2B 00
+90 2B 55 | J 90 2B 55
+after: J 90 2D 00
+90 2D 55 | J 90 2D 55
+after: J 90 2E 00
+90 2E 55 | J 90 2E 55
+after: J 90 2F 00
+90 2F 55 | J 90 2F 55
+after: J 90 30 00
+90 30 55 | J 90 30 55

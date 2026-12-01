@@ -1,0 +1,13 @@
+# Engine DM1 lamp bits one at a time, with a lamps-off DM1 between, to see what stays on.
+# Fault SPN 100 FMI 1 (oil pressure low) in bytes 3-6. Keep the air inputs above the low-air point.
+say: Name lamps by their symbol: yellow engine, yellow CHECK box, red STOP, white i.
+MIL | C FECA:00:40 FF 64 00 01 01 FF FF @1
+lamps off, wait 10 s: what is still on? | C FECA:00:00 FF 00 00 00 00 FF FF @1
+red stop | C FECA:00:10 FF 64 00 01 01 FF FF @1
+lamps off, wait 10 s: what is still on? | C FECA:00:00 FF 00 00 00 00 FF FF @1
+amber | C FECA:00:04 FF 64 00 01 01 FF FF @1
+lamps off, wait 10 s: what is still on? | C FECA:00:00 FF 00 00 00 00 FF FF @1
+protect | C FECA:00:01 FF 64 00 01 01 FF FF @1
+lamps off, wait 10 s: what is still on? | C FECA:00:00 FF 00 00 00 00 FF FF @1
+amber, no fault code | C FECA:00:04 FF 00 00 00 00 FF FF @1
+lamps off, wait 10 s: what is still on? | C FECA:00:00 FF 00 00 00 00 FF FF @1

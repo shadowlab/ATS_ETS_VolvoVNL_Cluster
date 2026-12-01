@@ -1,0 +1,17 @@
+# Confirm the groups2 hits. Guesses from the standard: MID 130 PID 120 (78) retarder oil temperature, 2 F/bit
+# (AA = 340 F); MID 128 PID 97 (61) water in fuel indicator.
+say: Answer with what shows, or nothing. Each step is cleared with 00 afterwards.
+after: J 82 78 00
+82 78 AA (340 F?) | J 82 78 AA
+82 78 64 (200 F?) | J 82 78 64
+82 78 8C (280 F?) | J 82 78 8C
+after: J 80 61 00
+80 61 AA | J 80 61 AA
+80 61 01 | J 80 61 01
+80 61 02 | J 80 61 02
+80 61 04 | J 80 61 04
+80 61 08 | J 80 61 08
+80 61 10 | J 80 61 10
+80 61 20 | J 80 61 20
+80 61 40 | J 80 61 40
+80 61 80 | J 80 61 80

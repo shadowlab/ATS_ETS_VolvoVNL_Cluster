@@ -1,0 +1,22 @@
+# CCVS1 (FEF1) from SA 11: byte 4 = 55 shows 'CC', byte 5 = 55 shows 'CC off'. One 2-bit field at a time (01 = on, 00 = off, rest 11).
+say: Answer with exactly what the LCD shows (CC, CC off, a set speed, anything else), or nothing.
+byte 4 cruise active (SPN 595) = on (FD) | C FEF1:11:FF FF FF FD FF FF FF FF @0.1
+byte 4 cruise active (SPN 595) = off (FC) | C FEF1:11:FF FF FF FC FF FF FF FF @0.1
+byte 4 cruise enable switch (SPN 596) = on (F7) | C FEF1:11:FF FF FF F7 FF FF FF FF @0.1
+byte 4 cruise enable switch (SPN 596) = off (F3) | C FEF1:11:FF FF FF F3 FF FF FF FF @0.1
+byte 4 brake switch (SPN 597) = on (DF) | C FEF1:11:FF FF FF DF FF FF FF FF @0.1
+byte 4 brake switch (SPN 597) = off (CF) | C FEF1:11:FF FF FF CF FF FF FF FF @0.1
+byte 4 clutch switch (SPN 598) = on (7F) | C FEF1:11:FF FF FF 7F FF FF FF FF @0.1
+byte 4 clutch switch (SPN 598) = off (3F) | C FEF1:11:FF FF FF 3F FF FF FF FF @0.1
+byte 5 set switch (SPN 599) = on (FD) | C FEF1:11:FF FF FF FF FD FF FF FF @0.1
+byte 5 set switch (SPN 599) = off (FC) | C FEF1:11:FF FF FF FF FC FF FF FF @0.1
+byte 5 coast/decel switch (SPN 600) = on (F7) | C FEF1:11:FF FF FF FF F7 FF FF FF @0.1
+byte 5 coast/decel switch (SPN 600) = off (F3) | C FEF1:11:FF FF FF FF F3 FF FF FF @0.1
+byte 5 resume switch (SPN 601) = on (DF) | C FEF1:11:FF FF FF FF DF FF FF FF @0.1
+byte 5 resume switch (SPN 601) = off (CF) | C FEF1:11:FF FF FF FF CF FF FF FF @0.1
+byte 5 accel switch (SPN 602) = on (7F) | C FEF1:11:FF FF FF FF 7F FF FF FF @0.1
+byte 5 accel switch (SPN 602) = off (3F) | C FEF1:11:FF FF FF FF 3F FF FF FF @0.1
+active + enable on, set speed 100 km/h (byte 6 = 64) | C FEF1:11:FF FF FF F5 FF 64 FF FF @0.1
+active + enable on, set speed 50 km/h (byte 6 = 32) | C FEF1:11:FF FF FF F5 FF 32 FF FF @0.1
+byte 4 = 55 from SA 27 instead | C FEF1:27:FF FF FF 55 FF FF FF FF @0.1
+byte 4 = 55 from SA 00 instead | C FEF1:00:FF FF FF 55 FF FF FF FF @0.1

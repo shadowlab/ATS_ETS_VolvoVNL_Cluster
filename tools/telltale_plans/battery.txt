@@ -1,0 +1,7 @@
+# Battery (charge) lamp: on with the engine at 0 rpm, as in a real truck. Run with --rpm 700.
+say: Run this plan with --rpm 700 (tach should read 700). Watch the red battery lamp.
+engine at 700 rpm, nothing extra
+VEP1 charging 14.2 V from SA 27 | C FEF7:27:FF FF 1C 01 1C 01 1C 01
+VEP1 charging 14.2 V from SA 27 and SA 00 | C FEF7:27:FF FF 1C 01 1C 01 1C 01 | C FEF7:00:FF FF 1C 01 1C 01 1C 01
+J1587 MID 128 PIDs 167/168 14.2 V | C FEF7:27:FF FF 1C 01 1C 01 1C 01 | C FEF7:00:FF FF 1C 01 1C 01 1C 01 | J 80 A7 1C 01 @0.5 | J 80 A8 1C 01 @0.5
+J1587 MID 144 PIDs 167/168 14.2 V | C FEF7:27:FF FF 1C 01 1C 01 1C 01 | C FEF7:00:FF FF 1C 01 1C 01 1C 01 | J 90 A7 1C 01 @0.5 | J 90 A8 1C 01 @0.5
