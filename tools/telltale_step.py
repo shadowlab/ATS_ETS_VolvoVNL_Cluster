@@ -279,6 +279,35 @@ class Runner:
             self.stop()
 
 
+class KeyGate:
+    """Wraps the CAN bus so our frames only go out while the cluster is awake, like ECUs on a key.
+
+    With A:3 off nothing ACKs, so the adapter would queue and retry frames and
+    the sender would stall; the cluster then wakes to a burst and a gap in the
+    engine data and logs SID 200 FMI 9 (J1939 Communication Error). Here sends
+    are dropped once the cluster has been silent for `off_after` seconds and
+    start again with the first frame it sends.
+    """
+
+    def __init__(self, bus, off_after=1.0):
+        self.bus = bus
+        self.off_after = off_after
+        self.last_heard = time.monotonic()
+
+    def awake(self):
+        return time.monotonic() - self.last_heard < self.off_after
+
+    def send(self, msg, timeout=None):
+        if self.awake():
+            self.bus.send(msg)
+
+    def recv(self, timeout=None):
+        msg = self.bus.recv(timeout=timeout)
+        if msg is not None and msg.is_rx and not msg.is_error_frame and msg.arbitration_id & 0xFF == can_wake.CLUSTER_SA:
+            self.last_heard = time.monotonic()
+        return msg
+
+
 class CanWatchdog:
     """Restarts all CAN sending when it stops, e.g. after the cluster reboots.
 
@@ -332,7 +361,7 @@ class CanWatchdog:
             old.thread.join(timeout=1)
             if not self._restart_controller():
                 self._reopen()
-            self.runner.can = can_wake.CanSender(self.bus, frames)
+            self.runner.can = can_wake.CanSender(KeyGate(self.bus), frames)
         self.stuck = 0
         self.restarts += 1
         self.log("[CAN] heartbeat running again  (seen> prompt still waiting)")
@@ -424,7 +453,7 @@ def main():
 
     bus = canbus.open_bus(args)
     port = serial.serial_for_url(args.port, 9600, timeout=0.004)
-    can_sender = can_wake.CanSender(bus, heartbeat)
+    can_sender = can_wake.CanSender(KeyGate(bus), heartbeat)
     j_sender = J1708Sender(port, os.path.join(args.out, plan_name + "_j1708.csv"))
     for b in background:
         j_sender.set("bg " + b.text, b.period, b.payload)

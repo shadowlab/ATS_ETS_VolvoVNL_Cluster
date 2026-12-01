@@ -103,6 +103,25 @@ class TestRunner(unittest.TestCase):
         self.assertIn(bytes.fromhex("90 46 80") + bytes([(-(0x90 + 0x46 + 0x80)) & 0xFF]), self.port.written)
 
 
+class TestKeyGate(unittest.TestCase):
+    def test_sends_only_while_cluster_talks(self):
+        a = can.Bus(interface="virtual", channel="kg")
+        cluster = can.Bus(interface="virtual", channel="kg")
+        gate = ts.KeyGate(a, off_after=0.2)
+        msg = can_wake.build_message(0xF004, 0x00, bytes(8))
+        gate.send(msg)
+        self.assertIsNotNone(cluster.recv(0.1))          # awake at start
+        time.sleep(0.3)
+        gate.send(msg)
+        self.assertIsNone(cluster.recv(0.1))             # cluster quiet: dropped
+        cluster.send(can_wake.build_message(0xFEAE, 0x17, bytes(8)))
+        gate.recv(0.1)
+        gate.send(msg)
+        self.assertIsNotNone(cluster.recv(0.1))          # heard it again: sending
+        a.shutdown()
+        cluster.shutdown()
+
+
 class TestWatchdog(unittest.TestCase):
     def test_restart_after_sender_dies(self):
         import argparse
