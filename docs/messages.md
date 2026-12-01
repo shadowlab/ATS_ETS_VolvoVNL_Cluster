@@ -96,7 +96,7 @@ CAN standard PDU2, std_groups (64 PGNs from SAs 00, 03, 0B, 11, 1E, 21, 27, 31, 
 
 | PGNs | Fill | Result |
 |---|---|---|
-| FE40-FE7F | `55` / `AA` | Fuel gauge just above / just under 3/4 |
+| FE40-FE7F | `55` / `AA` | DEF gauge just above / just under 3/4 (likely FE56, see analog.md) |
 | FEC0-FEFF (not FECA/FECB) | `55` / `AA` | CHECK box, LCD "Sump Temp High 756F" / "0F", plus a "CC" message with `55` |
 | FD40-FD7F | `55` | LCD "REGEN in Progress" |
 | FD40-FD7F | `AA` | LCD "Parked REGEN Required Now Engine in Derate" |
@@ -124,7 +124,7 @@ No lamp from FC00-FEFF: no turn signal, high beam, cruise, battery, DEF or diff 
 - Turn signals and high beam: not from J1939 lighting PGNs (FE40, FE41, FDCC) or MID 216 PIDs (fills 55, FF). Not from FF00-FFFF of SAs 00, 03, 0B, 11, 1E, 21, 27, 31, nor FC00-FEFF of those plus 3D, either. Next: FFxx from other SAs; MID 216 PID 254 escape frames.
 - Battery lamp: on at 0 and 700 rpm with 13-14 V everywhere tried. Next: DM1/PID 194 alternator faults cleared, other MIDs' PIDs 167/168.
 - Not yet found: cruise, DEF lamp, diff lock lamps, seat belt (wired C:3), low air lamps (analog), high beam. Not from any J1708 PID tried: likely CAN from an SA not yet swept; log the VECU when it arrives.
-- Narrow the std_groups hits (fuel gauge, sump temp, regen): `--plan std_narrow`.
+- Narrow the std_groups hits (sump temp, regen; DEF from SA 00 alone): `--plan std_narrow`.
 - DM1 codes for battery (SPN 167, 168, 3353) and DEF (SPN 1761), DEF level 5% and 0%: `--plan dm1_spn`.
 - Retarder temperature message (MID 130, PIDs 80-BF): narrow with smaller groups if needed.
 - CAN proprietary sweep for the speedo, with the heartbeat running: `sweep_watch.py sweep --pgns FF00-FFFF --sources 27,00 --payloads 40` (~13 min).

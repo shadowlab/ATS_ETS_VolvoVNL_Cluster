@@ -1,21 +1,8 @@
-# Narrows the std_groups hits (fill 55): fuel gauge (FE40-FE7F), Sump Temp High + CHECK (FEC0-FEFF), REGEN in Progress (FD40-FD7F).
-# Per hit: a guess, then 16-PGN quarters from every SA, then the whole range from one SA at a time.
+# Narrows the std_groups hits (fill 55): DEF gauge (FE40-FE7F, likely FE56), Sump Temp High + CHECK (FEC0-FEFF), REGEN in Progress (FD40-FD7F).
+# Sump and regen: a guess, then 16-PGN quarters from every SA, then the whole range from one SA at a time.
 say: Answer with what shows (fuel gauge move, LCD text, CHECK), or nothing. If a message stays, type p, cycle A:3, press Enter, then answer.
-fuel guess FE56 | C FE56:00,01,3D:55 55 55 55 55 55 55 55 @1
-fuel guess FE68 | C FE68:00,03,0B,11,1E,21,27,31,3D:55 55 55 55 55 55 55 55 @1
-fuel FE40-FE4F all SAs | C FE40-FE4F:00,03,0B,11,1E,21,27,31,3D:55 55 55 55 55 55 55 55 @1
-fuel FE50-FE5F all SAs | C FE50-FE5F:00,03,0B,11,1E,21,27,31,3D:55 55 55 55 55 55 55 55 @1
-fuel FE60-FE6F all SAs | C FE60-FE6F:00,03,0B,11,1E,21,27,31,3D:55 55 55 55 55 55 55 55 @1
-fuel FE70-FE7F all SAs | C FE70-FE7F:00,03,0B,11,1E,21,27,31,3D:55 55 55 55 55 55 55 55 @1
-fuel FE40-FE7F SA 00 | C FE40-FE7F:00:55 55 55 55 55 55 55 55 @1
-fuel FE40-FE7F SA 03 | C FE40-FE7F:03:55 55 55 55 55 55 55 55 @1
-fuel FE40-FE7F SA 0B | C FE40-FE7F:0B:55 55 55 55 55 55 55 55 @1
-fuel FE40-FE7F SA 11 | C FE40-FE7F:11:55 55 55 55 55 55 55 55 @1
-fuel FE40-FE7F SA 1E | C FE40-FE7F:1E:55 55 55 55 55 55 55 55 @1
-fuel FE40-FE7F SA 21 | C FE40-FE7F:21:55 55 55 55 55 55 55 55 @1
-fuel FE40-FE7F SA 27 | C FE40-FE7F:27:55 55 55 55 55 55 55 55 @1
-fuel FE40-FE7F SA 31 | C FE40-FE7F:31:55 55 55 55 55 55 55 55 @1
-fuel FE40-FE7F SA 3D | C FE40-FE7F:3D:55 55 55 55 55 55 55 55 @1
+def FE56 SA 00 only | C FE56:00:55 55 55 55 55 55 55 55 @1
+def FE40-FE7F all SAs without FE56 | C FE40-FE55,FE57-FE7F:00,03,0B,11,1E,21,27,31,3D:55 55 55 55 55 55 55 55 @1
 sump guess FEF8 | C FEF8:03:55 55 55 55 55 55 55 55 @1
 sump guess FEEE | C FEEE:03,0B,11,1E,21,27,31,3D:55 55 55 55 55 55 55 55 @1
 sump FEC0-FECF all SAs | C FEC0-FEC9,FECC-FECF:00:55 55 55 55 55 55 55 55 @1 | C FEC0-FEC9,FECC-FECF:03:55 55 55 55 55 55 55 55 @1 | C FEC0-FEC9,FECC-FECF:0B:55 55 55 55 55 55 55 55 @1 | C FEC0-FEC9,FECC-FECF:11:55 55 55 55 55 55 55 55 @1 | C FEC0-FEC9,FECC-FECF:1E:55 55 55 55 55 55 55 55 @1 | C FEC0-FEC9,FECC-FECF:21:55 55 55 55 55 55 55 55 @1 | C FEC0-FEC9,FECC-FECF:27:55 55 55 55 55 55 55 55 @1 | C FEC0-FEC9,FECC-FECF:31:55 55 55 55 55 55 55 55 @1 | C FEC0-FEC9,FECC-FECF:3D:55 55 55 55 55 55 55 55 @1
