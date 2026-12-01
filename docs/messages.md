@@ -78,7 +78,7 @@ the standard, not checked). Each holds its last value; `00` clears.
 
 | MID, PID | Data | Effect |
 |---|---|---|
-| 136 ABS, 49 (`31`) ABS control status | bits 2-1 = `01` | ABS lamp on; other bits/`00`/`FF` off. On from power-up until PID 49 is heard |
+| 136 ABS, 49 (`31`) ABS control status | bits 2-1 = `01` | ABS lamp on; other bits/`00`/`FF` off. On from power-up until PID 49 is heard (telltale_step.py sends `88 31 00`) |
 | 136 ABS, 151 (`97`) ATC control status | byte 1 `01` | TCS lamp |
 | | byte 1 `04` | White "i", LCD "Traction" message |
 | 136 ABS, 209 (`D1`) trailer ABS status | `02` + byte 1 bits 2-1 = `01` | Trailer ABS lamp |
