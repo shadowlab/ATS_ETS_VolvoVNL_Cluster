@@ -173,6 +173,8 @@ CAN1 and J1708 lines as the cluster, to log what it sends. Pins from the
 Volvo VN/VHD US07 wiring diagram (doc 20758328, VECU = A17, sheets AE-AH);
 match each pigtail wire by its printed code and ring it out before power-up.
 
+![VECU bench wiring](images/wiring_vecu.svg)
+
 | VECU pin | Wire code | Function | To |
 |---|---|---|---|
 | A:13 | F71A2 | Battery +12 V (F71, 10 A) | PSU + through a 10 A fuse, always on like cluster A:1 |
