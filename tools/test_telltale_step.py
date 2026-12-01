@@ -57,7 +57,7 @@ class TestPlan(unittest.TestCase):
             ts.parse_plan(["x | Q 12"])
 
     def test_builtin_plans_load(self):
-        for name in ("clear", "bits", "warn", "lights", "dm1", "srs", "groups", "battery", "narrow", "single", "fields", "can_groups", "can_next", "can_reboot", "sid200", "groups2", "confirm"):
+        for name in ("clear", "bits", "warn", "lights", "dm1", "srs", "groups", "battery", "narrow", "single", "fields", "can_groups", "can_next", "can_reboot", "sid200", "groups2", "confirm", "std_groups", "dm1_spn", "std_narrow", "cc", "cc_fields", "def_lamp"):
             _, steps = ts.load_plan(name)
             self.assertTrue(steps, name)
 
@@ -65,7 +65,7 @@ class TestPlan(unittest.TestCase):
 class TestRunner(unittest.TestCase):
     def setUp(self):
         self.bus = can.Bus(interface="virtual", channel="tt", receive_own_messages=False)
-        self.hb = can_wake.heartbeats(0x27, 0, 0, 13.8)
+        self.hb = can_wake.heartbeats(0x27, 0, 0, 13.8) + ts.engine_fill()
         self.can = can_wake.CanSender(self.bus, self.hb)
         self.port = FakePort()
         self.j = ts.J1708Sender(self.port)
@@ -89,6 +89,14 @@ class TestRunner(unittest.TestCase):
         self.assertNotIn("step 0", self.j.frames)
         self.assertFalse([n for n in self.can.frames if n.startswith("step")])
 
+    def test_step_replaces_engine_fill(self):
+        self.assertEqual(len(ts.engine_fill()), 60)
+        self.r.step([ts.parse_frame("C FEF5:00,03:55 @1")])
+        self.assertNotIn("ENG FEF5", self.can.frames)
+        self.assertIn("ENG FEE5", self.can.frames)
+        self.r.stop()
+        self.assertIn("ENG FEF5", self.can.frames)
+
     def test_spread(self):
         self.r.step([ts.parse_frame("C FF00-FF3F:00,03:55 @1")])
         times = sorted(e[1] for e in self.can.sched.entries if e[0].startswith("step"))
@@ -103,6 +111,25 @@ class TestRunner(unittest.TestCase):
         self.assertIn(bytes.fromhex("90 46 80") + bytes([(-(0x90 + 0x46 + 0x80)) & 0xFF]), self.port.written)
 
 
+class TestKeyGate(unittest.TestCase):
+    def test_sends_only_while_cluster_talks(self):
+        a = can.Bus(interface="virtual", channel="kg")
+        cluster = can.Bus(interface="virtual", channel="kg")
+        gate = ts.KeyGate(a, off_after=0.2)
+        msg = can_wake.build_message(0xF004, 0x00, bytes(8))
+        gate.send(msg)
+        self.assertIsNotNone(cluster.recv(0.1))          # awake at start
+        time.sleep(0.3)
+        gate.send(msg)
+        self.assertIsNone(cluster.recv(0.1))             # cluster quiet: dropped
+        cluster.send(can_wake.build_message(0xFEAE, 0x17, bytes(8)))
+        gate.recv(0.1)
+        gate.send(msg)
+        self.assertIsNotNone(cluster.recv(0.1))          # heard it again: sending
+        a.shutdown()
+        cluster.shutdown()
+
+
 class TestWatchdog(unittest.TestCase):
     def test_restart_after_sender_dies(self):
         import argparse
@@ -113,7 +140,7 @@ class TestWatchdog(unittest.TestCase):
         j = ts.J1708Sender(FakePort())
         runner = ts.Runner(sender, j, hb, [])
         runner.step([ts.parse_frame("C FF00-FF0F:00:55")])
-        dog = ts.CanWatchdog(args, runner, bus, check=0.2, silent=1000, log=lambda *a: None)
+        dog = ts.CanWatchdog(args, runner, bus, check=0.2, log=lambda *a: None)
         try:
             sender.running = False          # the sender thread stops, as after a cluster reboot
             sender.thread.join(timeout=1)

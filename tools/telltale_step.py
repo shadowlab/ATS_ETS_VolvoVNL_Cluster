@@ -11,6 +11,8 @@ just Enter for "nothing". At the prompt:
     <text> Enter   note it, go to the next step
     Enter          nothing changed, next step
     r              send this step again from the start
+    p              pause: stop this step's frames (heartbeat keeps going) until
+                   Enter, e.g. to cycle A:3 cleanly; then the step runs again
     w              restart the CAN heartbeat now (it also restarts by itself
                    when CAN stops or the cluster goes quiet, e.g. after a reboot)
     b              back one step
@@ -52,6 +54,15 @@ SRS_PRESENT = "J E8 2C C0 @0.5"      # MID 232 PID 44: clears SID 235 (airbag EC
 ENGINE_PRESENT = "J 80 2C C0 @0.5"   # MID 128 PID 44: clears SID 200 ("J1939 Communication Error")
 ABS_OFF = "J 88 31 00 @0.5"          # MID 136 PID 49: ABS lamp off (on from power-up until PID 49 is heard)
 J1708_SPACING = 0.03
+# Engine (SA 00) FExx PGNs that std_groups sends. Once the cluster has seen them, it expects them after every
+# key-on and sets SID 200 FMI 9 about 18 s in if they're missing (A:3 off doesn't clear what it learned).
+# Sent with all bytes FF (not available) so they carry no values; a step on the same PGN+SA replaces them.
+ENGINE_FILL_PGNS = "FEC0-FEC9,FECC-FEED,FEF0-FEFF"
+
+
+def engine_fill():
+    return [(f"ENG {pgn:04X}", 1.0, can_wake.build_message(pgn, 0x00, bytes([0xFF] * 8)))
+            for pgn in hex_list(ENGINE_FILL_PGNS)]
 
 
 class Frame:
@@ -277,20 +288,52 @@ class Runner:
             self.stop()
 
 
+class KeyGate:
+    """Wraps the CAN bus so our frames only go out while the cluster is awake, like ECUs on a key.
+
+    With A:3 off nothing ACKs, so the adapter would queue and retry frames and
+    the sender would stall; the cluster then wakes to a burst and a gap in the
+    engine data and logs SID 200 FMI 9 (J1939 Communication Error). Here sends
+    are dropped once the cluster has been silent for `off_after` seconds and
+    start again with the first frame it sends.
+    """
+
+    def __init__(self, bus, off_after=1.0):
+        self.bus = bus
+        self.off_after = off_after
+        self.last_heard = time.monotonic()
+
+    def awake(self):
+        return time.monotonic() - self.last_heard < self.off_after
+
+    def send(self, msg, timeout=None):
+        if self.awake():
+            self.bus.send(msg)
+
+    def recv(self, timeout=None):
+        msg = self.bus.recv(timeout=timeout)
+        if msg is not None and msg.is_rx and not msg.is_error_frame and msg.arbitration_id & 0xFF == can_wake.CLUSTER_SA:
+            self.last_heard = time.monotonic()
+        return msg
+
+
 class CanWatchdog:
     """Restarts all CAN sending when it stops, e.g. after the cluster reboots.
 
-    Every `check` seconds: if the sender thread died, nothing went out, or the
-    cluster has been silent for `silent` seconds, the CAN controller is
-    restarted on the open handle (reopened only if that fails, retrying until
-    it opens) and every frame that was being sent, heartbeat and step, starts
-    again.
+    Every `check` seconds: if the sender thread died, or the cluster is talking
+    but nothing of ours has gone out for two checks in a row, the CAN
+    controller is restarted on the open handle (reopened only if that fails,
+    retrying until it opens) and every frame that was being sent, heartbeat
+    and step, starts again. A silent cluster (A:3 off, rebooting) is only
+    reported: restarting then would leave a gap in the heartbeat just as the
+    cluster wakes, and it logs SID 200 (J1939 Communication Error).
     """
 
-    def __init__(self, args, runner, bus, check=2.0, silent=8.0, log=print):
+    def __init__(self, args, runner, bus, check=2.0, log=print):
         self.args, self.runner, self.bus = args, runner, bus
-        self.check, self.silent, self.log = check, silent, log
-        self.quiet_since = None
+        self.check, self.log = check, log
+        self.stuck = 0
+        self.quiet = False
         self.restarts = 0
         self.running = True
         self.thread = threading.Thread(target=self._run, daemon=True)
@@ -303,18 +346,17 @@ class CanWatchdog:
                 break
             sender = self.runner.can
             sent, errors, heard, last = sender.stats()
-            now = time.monotonic()
             reason = None
+            if heard == 0 and not self.quiet:
+                self.log("\n[CAN] cluster quiet (A:3 off or rebooting?); heartbeat keeps going")
+            elif heard and self.quiet:
+                self.log("\n[CAN] cluster talking again")
+            self.quiet = heard == 0
+            self.stuck = self.stuck + 1 if (sent == 0 and heard) else 0
             if not sender.thread.is_alive():
                 reason = "CAN sender stopped"
-            elif sent == 0:
-                reason = f"nothing sent ({errors} send errors{': ' + last if last else ''})"
-            elif heard == 0:
-                self.quiet_since = self.quiet_since or now
-                if now - self.quiet_since >= self.silent:
-                    reason = f"cluster silent on CAN for {now - self.quiet_since:.0f} s"
-            else:
-                self.quiet_since = None
+            elif self.stuck >= 2:
+                reason = f"cluster is talking but nothing of ours goes out ({errors} send errors{': ' + last if last else ''})"
             if reason:
                 self.restart(reason)
 
@@ -328,8 +370,8 @@ class CanWatchdog:
             old.thread.join(timeout=1)
             if not self._restart_controller():
                 self._reopen()
-            self.runner.can = can_wake.CanSender(self.bus, frames)
-        self.quiet_since = None
+            self.runner.can = can_wake.CanSender(KeyGate(self.bus), frames)
+        self.stuck = 0
         self.restarts += 1
         self.log("[CAN] heartbeat running again  (seen> prompt still waiting)")
 
@@ -396,6 +438,8 @@ def main():
     ap.add_argument("--vecu", default="27", help="heartbeat VECU source address, hex (default 27)")
     ap.add_argument("--park", action="store_true", help="heartbeat CCVS1 with the parking brake set")
     ap.add_argument("--no-vecu-present", action="store_true", help="don't send 90 2C C0, E8 2C C0, 80 2C C0 and 88 31 00 in the background")
+    ap.add_argument("--no-engine-fill", action="store_true",
+                    help="don't send the engine's FEC0-FEFF PGNs (all FF) in the heartbeat")
     ap.add_argument("--start", type=int, help="start at this step number (1 = first), ignoring earlier answers")
     args = ap.parse_args()
 
@@ -415,19 +459,22 @@ def main():
     if args.park:
         heartbeat = [(n, p, can_wake.build_message(0xFEF1, int(args.vecu, 16), bytes([0xF7, 0, 0])))
                      if n == "CCVS1" else (n, p, m) for n, p, m in heartbeat]
+    if not args.no_engine_fill:
+        heartbeat = heartbeat + engine_fill()
     background = [] if args.no_vecu_present else [parse_frame(VECU_PRESENT), parse_frame(SRS_PRESENT), parse_frame(ENGINE_PRESENT),
                                                  parse_frame(ABS_OFF)]
 
     bus = canbus.open_bus(args)
     port = serial.serial_for_url(args.port, 9600, timeout=0.004)
-    can_sender = can_wake.CanSender(bus, heartbeat)
+    can_sender = can_wake.CanSender(KeyGate(bus), heartbeat)
     j_sender = J1708Sender(port, os.path.join(args.out, plan_name + "_j1708.csv"))
     for b in background:
         j_sender.set("bg " + b.text, b.period, b.payload)
     runner = Runner(can_sender, j_sender, heartbeat, background)
+    runner._spread([n for n, _, _ in heartbeat if n.startswith("ENG ")], 1.0)
 
     print(f"Plan {plan_name}: {len(steps)} steps. Heartbeat on (rpm {args.rpm:g}, VECU {args.vecu}"
-          f"{', parked' if args.park else ''}){'' if args.no_vecu_present else ', 90 2C C0, E8 2C C0, 80 2C C0 and 88 31 00 every 0.5 s'}.")
+          f"{', parked' if args.park else ''}{'' if args.no_engine_fill else ', engine FEC0-FEFF fill FF'}){'' if args.no_vecu_present else ', 90 2C C0, E8 2C C0, 80 2C C0 and 88 31 00 every 0.5 s'}.")
     print(f"Answers: {answers_path}")
     time.sleep(2)
     sent, errors, heard, last = can_sender.stats()
@@ -453,6 +500,13 @@ def main():
             j_sender.step = ""
             if seen.lower() == "q":
                 break
+            if seen.lower() == "p":
+                runner.stop()
+                try:
+                    input("  paused: heartbeat and background only. Cycle A:3 now if needed, Enter to send this step again> ")
+                except EOFError:
+                    pass
+                continue
             if seen.lower() == "w":
                 watchdog.restart("asked for at the prompt")
                 continue
