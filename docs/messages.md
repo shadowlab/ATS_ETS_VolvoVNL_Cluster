@@ -98,7 +98,8 @@ CAN standard PDU2 (std_groups, std_narrow):
 |---|---|---|
 | FE56 AT1T1I from SA 00 (alone, with the heartbeat) | `55` | DEF gauge a little over 3/4; cluster's PID 278 (page 2 PID 22) FMI 9 goes inactive. Rest of FE40-FE7F: nothing |
 | FEF8 TRF1 from SA 03 | `55` | CHECK box, LCD "Sump Temp High" 750-765F (`AA`: 0F); cluster's PID 177 FMI 9 goes inactive |
-| FEC0-FEFF from SA 11 (in FEF0-FEFF) | `55` | LCD "CC" message; not narrowed (`--plan cc`) |
+| FEF1 CCVS1 from SA 11, byte 4 (cruise active/enable/brake/clutch) | `55` | LCD "CC"; other FEF0-FEFF from SA 11 and bytes 1-3, 6-8: nothing |
+| FEF1 CCVS1 from SA 11, byte 5 (set/coast/resume/accel) | `55` | LCD "CC off" |
 | FD7C DPFC1 from SA 00 | `55` | LCD "REGEN in Progress" |
 | FD40-FD7F | `AA` | LCD "Parked REGEN Required Now Engine in Derate" (likely FD7C too) |
 
@@ -125,7 +126,7 @@ No lamp from FC00-FEFF: no turn signal, high beam, cruise, battery, DEF or diff 
 - Turn signals and high beam: not from J1939 lighting PGNs (FE40, FE41, FDCC) or MID 216 PIDs (fills 55, FF). Not from FF00-FFFF of SAs 00, 03, 0B, 11, 1E, 21, 27, 31, nor FC00-FEFF of those plus 3D, either. Next: FFxx from other SAs; MID 216 PID 254 escape frames.
 - Battery lamp: on at 0 and 700 rpm with 13-14 V everywhere tried. Next: DM1/PID 194 alternator faults cleared, other MIDs' PIDs 167/168.
 - Not yet found: cruise, DEF lamp, diff lock lamps, seat belt (wired C:3), low air lamps (analog), high beam. Not from any J1708 PID tried: likely CAN from an SA not yet swept; log the VECU when it arrives.
-- "CC" message from SA 11, FEF0-FEFF singles then CCVS1 bytes: `--plan cc`.
+- CCVS1 SA 11 cruise fields one at a time, set speed, SA 27/00: `--plan cc_fields`.
 - DM1 codes for battery (SPN 167, 168, 3353) and DEF (SPN 1761), DEF level 5% and 0%: `--plan dm1_spn`.
 - Retarder temperature message (MID 130, PIDs 80-BF): narrow with smaller groups if needed.
 - CAN proprietary sweep for the speedo, with the heartbeat running: `sweep_watch.py sweep --pgns FF00-FFFF --sources 27,00 --payloads 40` (~13 min).
