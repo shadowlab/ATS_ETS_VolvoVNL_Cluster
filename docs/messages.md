@@ -87,8 +87,8 @@ the standard, not checked). Each holds its last value; `00` clears.
 | 144 VECU, 40 (`28`) engine retarder switches | bits 5-3 = level 1-7 (`04`=1, `08`=2, `10`=4) | LCD engine brake "(OFF) (level)" |
 | | bit 1 (`01`) with a level, e.g. `55` | LCD "(ON) (5)"; `01` alone shows nothing |
 | 130 transmission, PIDs 80-BF all at once, `55 55` | | CHECK box, LCD retarder temperature over limit (not repeated in groups of 16) |
-| 130 transmission, PIDs 00-7F all at once, `AA` | | CHECK box, LCD "retarder temp high 340F" (PID 120 retarder oil temp, 2 F/bit?) |
-| 128 engine, PIDs 00-7F all at once, `AA` | | LCD "Water in fuel" (PID 97?) |
+| 130 transmission, 120 (`78`) retarder oil temperature, 2 F/bit | `AA` (340 F) | CHECK box, LCD "retarder temp high 340F"; `64` (200 F) and `8C` (280 F) nothing |
+| 128 engine, 97 (`61`) water in fuel | bit 8 (`80`) | CHECK box, LCD "Water in fuel"; bits 1-7 nothing |
 
 Nothing from MID 216 (lighting) with `55` or `FF`, nor the other ranges.
 
@@ -113,7 +113,6 @@ Nothing from MID 216 (lighting) with `55` or `FF`, nor the other ranges.
 - Turn signals and high beam: not from J1939 lighting PGNs (FE40, FE41, FDCC) or MID 216 PIDs (fills 55, FF). Not from FF00-FFFF of SAs 00, 03, 0B, 11, 1E, 21, 27, 31 either. Next: FFxx from other SAs; MID 216 PID 254 escape frames.
 - Battery lamp: on at 0 and 700 rpm with 13-14 V everywhere tried. Next: DM1/PID 194 alternator faults cleared, other MIDs' PIDs 167/168.
 - Not yet found: cruise, DEF lamp, diff lock lamps, seat belt (wired C:3), low air lamps (analog), high beam. Not from any J1708 PID tried: likely CAN from an SA not yet swept; log the VECU when it arrives.
-- Confirm `82 78` and `80 61`: `--plan confirm`.
 - Retarder temperature message (MID 130, PIDs 80-BF): narrow with smaller groups if needed.
 - CAN proprietary sweep for the speedo, with the heartbeat running: `sweep_watch.py sweep --pgns FF00-FFFF --sources 27,00 --payloads 40` (~13 min).
 - Ask the cluster for Component ID (PGN 0xFEEB) and Software ID (0xFEDA): `can_send.py --pgn EA00 --sa F9 --da 17 --data "EB FE 00" --period 0`.
