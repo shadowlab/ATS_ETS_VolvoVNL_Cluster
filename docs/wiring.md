@@ -137,11 +137,11 @@ Notes:
 | From | Through | To |
 |---|---|---|
 | PSU + (after F2, so off with KEY) | | Board COM |
-| MID, RHT | 1 kΩ | A:4 Enter |
-| LFT | 1 kΩ | A:5 Esc |
+| MID, SET | 1 kΩ | A:4 Enter |
+| RST | 1 kΩ | A:5 Esc |
 | UP | 1 kΩ | A:6 Up |
 | DWN | 1 kΩ | A:7 Down |
-| SET, RST | | Unused |
+| LFT, RHT | | Unused |
 
 COM is +12 V; the stalk inputs are active-high. Not connected to the
 ESP32-S3.

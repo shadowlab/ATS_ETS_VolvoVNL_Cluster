@@ -31,12 +31,11 @@ button longer than 60 s (PSID 47-50 FMI 12).
 |---|---|---|
 | COM | +12 V rail (fused, same as A:3) | |
 | MID | A:4 Enter | Open menu, select |
-| RHT | A:4 Enter (parallel with MID) | Select |
+| SET | A:4 Enter (parallel with MID) | Select |
+| RST | A:5 Esc | Back, cancel |
 | UP | A:6 Up | Scroll up, value + |
 | DWN | A:7 Down | Scroll down, value − |
-| LFT | A:5 Esc | Back, cancel |
-| SET | not to the cluster | Unused |
-| RST | not to the cluster | Unused |
+| LFT, RHT | not connected | Unused |
 
 Two board pins on one cluster pin share the 1 kΩ; no diodes needed (both
 only ever switch +12 V). The cluster has only four stalk inputs; the
