@@ -22,6 +22,7 @@
 | Resistance decade box | Find the range each analog gauge wants |
 | Inline fuses | Fused 12 V to the cluster |
 | Push button on GPIO41 | Marks a lamp or needle change during sweeps |
+| 5D rocker board (COM, UP, DWN, LFT, RHT, MID, SET, RST) | Stalk/menu buttons, COM at +12 V ([stalk.md](stalk.md#5d-rocker-board)) |
 
 ## Still to buy
 
@@ -29,6 +30,7 @@
 |---|---|---|
 | MCP4728 DAC + BSS138 I2C level shifter | $10 | Fuel and both brake air gauges ([analog.md](analog.md)); MCP6002 + 2N7002 if fuel needs a sink buffer |
 | Toggle switches, twisted pair wire (if not on hand) | $5–10 | Separate switches for A:1 and A:3, bus wiring |
+| 4x 1 kΩ, PC817 optocouplers (optional) | $3 | Stalk inputs; ESP32 read/press of the stalk buttons |
 
 ## Notes on the J1708 transceiver
 

@@ -19,10 +19,41 @@ part numbers.
 | Password-protected items (key symbol): Fleet Limits, Fleet ID, Reset. 4 digits, default 0000, entered with Up/Down + Enter | DID manual |
 | Driving menu "Vehicle Messages" shows active faults | DID manual |
 
+## 5D rocker board
+
+Bench stalk: a 5D rocker board (5-way switch plus SET and RST). Pins COM,
+UP, DWN, LFT, RHT, MID, SET, RST; each switch closes its pin to COM.
+**COM = +12 V** (bench tested: +12 V through a resistor into A:4-A:7 works).
+Each output goes through its own 1 kΩ to the cluster pin. Never hold a
+button longer than 60 s (PSID 47-50 FMI 12).
+
+| Board pin | Cluster pin | DID function |
+|---|---|---|
+| COM | +12 V rail (fused, same as A:3) | |
+| MID | A:4 Enter | Open menu, select |
+| RHT | A:4 Enter (parallel with MID) | Select |
+| UP | A:6 Up | Scroll up, value + |
+| DWN | A:7 Down | Scroll down, value − |
+| LFT | A:5 Esc | Back, cancel |
+| SET | not to the cluster | Spare, ESP32 input (optocoupler) |
+| RST | not to the cluster | Spare, ESP32 input (optocoupler) |
+
+Two board pins on one cluster pin share the 1 kΩ; no diodes needed (both
+only ever switch +12 V). The cluster has only four stalk inputs; the
+steering wheel buttons (C:22/C:25/C:30) are PWM and not on this board.
+
+ESP32-S3 (3.3 V GPIO) never connects to the 12 V side directly:
+
+- **Read a button** (SET, RST, or to log stalk presses): PC817 per input.
+  LED: board pin, 2.2 kΩ, LED, GND. Transistor: collector to the GPIO
+  (internal pull-up), emitter to GND. Pressed = GPIO low.
+- **Press a cluster button from firmware:** PC817 per input as a high-side
+  switch, wired in parallel with the board switch: collector to +12 V,
+  emitter through 1 kΩ to the cluster pin. LED: GPIO, 330 Ω, LED, GND.
+  GPIO high = pressed. Same +12 V + 1 kΩ method as the board.
+
 ## Inferred, not yet checked
 
-- Stalk inputs are active-high with a pull-down inside the cluster, so an
-  idle pin reads near 0 V. Check with a meter before wiring buttons.
 - "Parked" most likely means road speed 0 plus parking brake set, from
   CCVS1 (VECU, SA 0x27 on our bench) or J1587 PID 70 from MID 144
   (`90 46 80`). `can_wake.py` sends parking brake *released* by default;

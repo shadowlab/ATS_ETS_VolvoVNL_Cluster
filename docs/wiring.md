@@ -132,6 +132,20 @@ Notes:
   ESP32's place on the XY-485 (VCC, TXD, RXD, GND) for `j1708_listen.py`
   instead.
 
+## Stalk buttons (5D rocker board)
+
+| From | Through | To |
+|---|---|---|
+| PSU + (after F2, so off with KEY) | | Board COM |
+| MID, RHT | 1 kΩ | A:4 Enter |
+| LFT | 1 kΩ | A:5 Esc |
+| UP | 1 kΩ | A:6 Up |
+| DWN | 1 kΩ | A:7 Down |
+| SET, RST | | Spare (ESP32 inputs via PC817) |
+
+COM is +12 V; the stalk inputs are active-high. ESP32 read and drive
+circuits: [stalk.md](stalk.md#5d-rocker-board).
+
 ## Logic analyzer (8 channels)
 
 | Channel | Probe | What you see |
