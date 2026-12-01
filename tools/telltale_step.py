@@ -282,17 +282,20 @@ class Runner:
 class CanWatchdog:
     """Restarts all CAN sending when it stops, e.g. after the cluster reboots.
 
-    Every `check` seconds: if the sender thread died, nothing went out, or the
-    cluster has been silent for `silent` seconds, the CAN controller is
-    restarted on the open handle (reopened only if that fails, retrying until
-    it opens) and every frame that was being sent, heartbeat and step, starts
-    again.
+    Every `check` seconds: if the sender thread died, or the cluster is talking
+    but nothing of ours has gone out for two checks in a row, the CAN
+    controller is restarted on the open handle (reopened only if that fails,
+    retrying until it opens) and every frame that was being sent, heartbeat
+    and step, starts again. A silent cluster (A:3 off, rebooting) is only
+    reported: restarting then would leave a gap in the heartbeat just as the
+    cluster wakes, and it logs SID 200 (J1939 Communication Error).
     """
 
-    def __init__(self, args, runner, bus, check=2.0, silent=8.0, log=print):
+    def __init__(self, args, runner, bus, check=2.0, log=print):
         self.args, self.runner, self.bus = args, runner, bus
-        self.check, self.silent, self.log = check, silent, log
-        self.quiet_since = None
+        self.check, self.log = check, log
+        self.stuck = 0
+        self.quiet = False
         self.restarts = 0
         self.running = True
         self.thread = threading.Thread(target=self._run, daemon=True)
@@ -305,18 +308,17 @@ class CanWatchdog:
                 break
             sender = self.runner.can
             sent, errors, heard, last = sender.stats()
-            now = time.monotonic()
             reason = None
+            if heard == 0 and not self.quiet:
+                self.log("\n[CAN] cluster quiet (A:3 off or rebooting?); heartbeat keeps going")
+            elif heard and self.quiet:
+                self.log("\n[CAN] cluster talking again")
+            self.quiet = heard == 0
+            self.stuck = self.stuck + 1 if (sent == 0 and heard) else 0
             if not sender.thread.is_alive():
                 reason = "CAN sender stopped"
-            elif sent == 0:
-                reason = f"nothing sent ({errors} send errors{': ' + last if last else ''})"
-            elif heard == 0:
-                self.quiet_since = self.quiet_since or now
-                if now - self.quiet_since >= self.silent:
-                    reason = f"cluster silent on CAN for {now - self.quiet_since:.0f} s"
-            else:
-                self.quiet_since = None
+            elif self.stuck >= 2:
+                reason = f"cluster is talking but nothing of ours goes out ({errors} send errors{': ' + last if last else ''})"
             if reason:
                 self.restart(reason)
 
@@ -331,7 +333,7 @@ class CanWatchdog:
             if not self._restart_controller():
                 self._reopen()
             self.runner.can = can_wake.CanSender(self.bus, frames)
-        self.quiet_since = None
+        self.stuck = 0
         self.restarts += 1
         self.log("[CAN] heartbeat running again  (seen> prompt still waiting)")
 

@@ -113,7 +113,7 @@ class TestWatchdog(unittest.TestCase):
         j = ts.J1708Sender(FakePort())
         runner = ts.Runner(sender, j, hb, [])
         runner.step([ts.parse_frame("C FF00-FF0F:00:55")])
-        dog = ts.CanWatchdog(args, runner, bus, check=0.2, silent=1000, log=lambda *a: None)
+        dog = ts.CanWatchdog(args, runner, bus, check=0.2, log=lambda *a: None)
         try:
             sender.running = False          # the sender thread stops, as after a cluster reboot
             sender.thread.join(timeout=1)
