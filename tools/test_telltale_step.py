@@ -65,7 +65,7 @@ class TestPlan(unittest.TestCase):
 class TestRunner(unittest.TestCase):
     def setUp(self):
         self.bus = can.Bus(interface="virtual", channel="tt", receive_own_messages=False)
-        self.hb = can_wake.heartbeats(0x27, 0, 0, 13.8)
+        self.hb = can_wake.heartbeats(0x27, 0, 0, 13.8) + ts.engine_fill()
         self.can = can_wake.CanSender(self.bus, self.hb)
         self.port = FakePort()
         self.j = ts.J1708Sender(self.port)
@@ -88,6 +88,14 @@ class TestRunner(unittest.TestCase):
         self.assertIn("DM1", self.can.frames)
         self.assertNotIn("step 0", self.j.frames)
         self.assertFalse([n for n in self.can.frames if n.startswith("step")])
+
+    def test_step_replaces_engine_fill(self):
+        self.assertEqual(len(ts.engine_fill()), 60)
+        self.r.step([ts.parse_frame("C FEF5:00,03:55 @1")])
+        self.assertNotIn("ENG FEF5", self.can.frames)
+        self.assertIn("ENG FEE5", self.can.frames)
+        self.r.stop()
+        self.assertIn("ENG FEF5", self.can.frames)
 
     def test_spread(self):
         self.r.step([ts.parse_frame("C FF00-FF3F:00,03:55 @1")])

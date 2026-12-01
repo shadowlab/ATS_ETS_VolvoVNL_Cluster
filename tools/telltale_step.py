@@ -54,6 +54,15 @@ SRS_PRESENT = "J E8 2C C0 @0.5"      # MID 232 PID 44: clears SID 235 (airbag EC
 ENGINE_PRESENT = "J 80 2C C0 @0.5"   # MID 128 PID 44: clears SID 200 ("J1939 Communication Error")
 ABS_OFF = "J 88 31 00 @0.5"          # MID 136 PID 49: ABS lamp off (on from power-up until PID 49 is heard)
 J1708_SPACING = 0.03
+# Engine (SA 00) FExx PGNs that std_groups sends. Once the cluster has seen them, it expects them after every
+# key-on and sets SID 200 FMI 9 about 18 s in if they're missing (A:3 off doesn't clear what it learned).
+# Sent with all bytes FF (not available) so they carry no values; a step on the same PGN+SA replaces them.
+ENGINE_FILL_PGNS = "FEC0-FEC9,FECC-FEED,FEF0-FEFF"
+
+
+def engine_fill():
+    return [(f"ENG {pgn:04X}", 1.0, can_wake.build_message(pgn, 0x00, bytes([0xFF] * 8)))
+            for pgn in hex_list(ENGINE_FILL_PGNS)]
 
 
 class Frame:
@@ -429,6 +438,8 @@ def main():
     ap.add_argument("--vecu", default="27", help="heartbeat VECU source address, hex (default 27)")
     ap.add_argument("--park", action="store_true", help="heartbeat CCVS1 with the parking brake set")
     ap.add_argument("--no-vecu-present", action="store_true", help="don't send 90 2C C0, E8 2C C0, 80 2C C0 and 88 31 00 in the background")
+    ap.add_argument("--no-engine-fill", action="store_true",
+                    help="don't send the engine's FEC0-FEFF PGNs (all FF) in the heartbeat")
     ap.add_argument("--start", type=int, help="start at this step number (1 = first), ignoring earlier answers")
     args = ap.parse_args()
 
@@ -448,6 +459,8 @@ def main():
     if args.park:
         heartbeat = [(n, p, can_wake.build_message(0xFEF1, int(args.vecu, 16), bytes([0xF7, 0, 0])))
                      if n == "CCVS1" else (n, p, m) for n, p, m in heartbeat]
+    if not args.no_engine_fill:
+        heartbeat = heartbeat + engine_fill()
     background = [] if args.no_vecu_present else [parse_frame(VECU_PRESENT), parse_frame(SRS_PRESENT), parse_frame(ENGINE_PRESENT),
                                                  parse_frame(ABS_OFF)]
 
@@ -458,9 +471,10 @@ def main():
     for b in background:
         j_sender.set("bg " + b.text, b.period, b.payload)
     runner = Runner(can_sender, j_sender, heartbeat, background)
+    runner._spread([n for n, _, _ in heartbeat if n.startswith("ENG ")], 1.0)
 
     print(f"Plan {plan_name}: {len(steps)} steps. Heartbeat on (rpm {args.rpm:g}, VECU {args.vecu}"
-          f"{', parked' if args.park else ''}){'' if args.no_vecu_present else ', 90 2C C0, E8 2C C0, 80 2C C0 and 88 31 00 every 0.5 s'}.")
+          f"{', parked' if args.park else ''}{'' if args.no_engine_fill else ', engine FEC0-FEFF fill FF'}){'' if args.no_vecu_present else ', 90 2C C0, E8 2C C0, 80 2C C0 and 88 31 00 every 0.5 s'}.")
     print(f"Answers: {answers_path}")
     time.sleep(2)
     sent, errors, heard, last = can_sender.stats()
