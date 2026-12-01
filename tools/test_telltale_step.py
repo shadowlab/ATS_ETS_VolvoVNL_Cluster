@@ -57,7 +57,7 @@ class TestPlan(unittest.TestCase):
             ts.parse_plan(["x | Q 12"])
 
     def test_builtin_plans_load(self):
-        for name in ("clear", "bits", "warn", "lights", "dm1", "srs", "groups", "battery", "narrow", "single", "fields", "can_groups", "can_next", "can_reboot", "sid200"):
+        for name in ("clear", "bits", "warn", "lights", "dm1", "srs", "groups", "battery", "narrow", "single", "fields", "can_groups", "can_next", "can_reboot", "sid200", "groups2", "confirm"):
             _, steps = ts.load_plan(name)
             self.assertTrue(steps, name)
 

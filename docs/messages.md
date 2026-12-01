@@ -78,7 +78,7 @@ the standard, not checked). Each holds its last value; `00` clears.
 
 | MID, PID | Data | Effect |
 |---|---|---|
-| 136 ABS, 49 (`31`) ABS control status | bits 2-1 = `01` | ABS lamp on; other bits/`00`/`FF` off. On from power-up until PID 49 is heard |
+| 136 ABS, 49 (`31`) ABS control status | bits 2-1 = `01` | ABS lamp on; other bits/`00`/`FF` off. On from power-up until PID 49 is heard (telltale_step.py sends `88 31 00`) |
 | 136 ABS, 151 (`97`) ATC control status | byte 1 `01` | TCS lamp |
 | | byte 1 `04` | White "i", LCD "Traction" message |
 | 136 ABS, 209 (`D1`) trailer ABS status | `02` + byte 1 bits 2-1 = `01` | Trailer ABS lamp |
@@ -87,6 +87,8 @@ the standard, not checked). Each holds its last value; `00` clears.
 | 144 VECU, 40 (`28`) engine retarder switches | bits 5-3 = level 1-7 (`04`=1, `08`=2, `10`=4) | LCD engine brake "(OFF) (level)" |
 | | bit 1 (`01`) with a level, e.g. `55` | LCD "(ON) (5)"; `01` alone shows nothing |
 | 130 transmission, PIDs 80-BF all at once, `55 55` | | CHECK box, LCD retarder temperature over limit (not repeated in groups of 16) |
+| 130 transmission, 120 (`78`) retarder oil temperature, 2 F/bit | `AA` (340 F) | CHECK box, LCD "retarder temp high 340F"; `64` (200 F) and `8C` (280 F) nothing |
+| 128 engine, 97 (`61`) water in fuel | bit 8 (`80`) | CHECK box, LCD "Water in fuel"; bits 1-7 nothing |
 
 Nothing from MID 216 (lighting) with `55` or `FF`, nor the other ranges.
 
@@ -103,14 +105,14 @@ Nothing from MID 216 (lighting) with `55` or `FF`, nor the other ranges.
 - Battery lamp at 700 rpm with VEP1 charging/battery 14.2 V from SA 27 and 00, J1587 PIDs 167/168 14.2 V from MID 128 and 144: stays on.
 - Proprietary B FF00-FFFF from SAs 00, 03, 0B, 11, 1E, 21, 27, 31 (64 PGNs x 8 SAs at once, every 1 s), fills 55, AA, FF: no lamp. Reboots come from SA 00 only: FF00, FF01, FF02 (any fill tried), not FF03-FF0F; SAs 03, 0B, 11, 1E, 21, 27, 31 never reboot it; after a reboot the LCD shows "J1939 Communication Error" and the CHECK box, which stay while the gauges follow the heartbeat again, also across A:3 cycles. The cluster's fault list then holds SID 200 FMI 9 (engine data link, count frozen at 129), and at key-on it asks MID 128 for PID 98. `80 2C C0` (MID 128 PID 44, lamps off) every 0.5 s plus an A:3 cycle clears it, as `90 2C C0` does for SID 201. telltale_step.py sends it in the background.
 - Proprietary A EF17 and EFFF from SAs 00, 03, 0B, 11, 1E, 21, 27, 31, fills 55, AA, FF: nothing.
+- J1708 groups (all PIDs of a range at once, fills 55/AA/FF): MIDs 142, 146, 223, 232: nothing; MID 216 fills 55/AA/FF/01: nothing; fill AA on MIDs 144, 136: nothing new.
 - Bus-watch hits on PIDs 0x2C, 0x2F, 0x36 and 0xC3 were the cluster's own fault counts and diagnostic replies.
 
 ## To try
 
 - Turn signals and high beam: not from J1939 lighting PGNs (FE40, FE41, FDCC) or MID 216 PIDs (fills 55, FF). Not from FF00-FFFF of SAs 00, 03, 0B, 11, 1E, 21, 27, 31 either. Next: FFxx from other SAs; MID 216 PID 254 escape frames.
 - Battery lamp: on at 0 and 700 rpm with 13-14 V everywhere tried. Next: DM1/PID 194 alternator faults cleared, other MIDs' PIDs 167/168.
-- Not yet found: cruise, DEF lamp, diff lock lamps, seat belt (wired C:3), low air lamps (analog), high beam.
-- Group tests not yet run: MIDs 0x8E, 0x92 (climate), 0xDF; fills other than 55/FF on MIDs 216, 130.
+- Not yet found: cruise, DEF lamp, diff lock lamps, seat belt (wired C:3), low air lamps (analog), high beam. Not from any J1708 PID tried: likely CAN from an SA not yet swept; log the VECU when it arrives.
 - Retarder temperature message (MID 130, PIDs 80-BF): narrow with smaller groups if needed.
 - CAN proprietary sweep for the speedo, with the heartbeat running: `sweep_watch.py sweep --pgns FF00-FFFF --sources 27,00 --payloads 40` (~13 min).
 - Ask the cluster for Component ID (PGN 0xFEEB) and Software ID (0xFEDA): `can_send.py --pgn EA00 --sa F9 --da 17 --data "EB FE 00" --period 0`.
