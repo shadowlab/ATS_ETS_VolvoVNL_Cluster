@@ -76,7 +76,7 @@ Same command resumes; `--only` picks stages; `plan --save plan.json` + `--plan p
 Built-in plan: J1587 MIDs 80,90 and 82,88 PIDs 00-FD; CAN FF00-FFFF (SA 03,0B,11,21,27; SA 00 without
 FF01/FF02, which reboot the cluster), FE00-FEFF (00,03,0B,11), F000-FDFF (00,11).
 
-Lamps latch until power cycle. `--relay COMx`: LCUS-1 USB relay (CH340, 9600 baud), NC contact between the
+Lamps hold their last value, so a lamp lit by one candidate stays lit through the sweep. `--relay COMx`: LCUS-1 USB relay (CH340, 9600 baud), NC contact between the
 PSU +12 V and the A:3 (key switch) fuse; A:1 stays on the PSU (relay idle = key on). If a key cycle doesn't
 clear a latched lamp (check with `90 46 FF`), put A:1 on the relay too. The runner power cycles the cluster at
 each stage start and when a region stays changed: sweep stopped, 3 s off (`--relay-off`), 20 s boot

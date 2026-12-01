@@ -4,60 +4,66 @@ No real VN truck to record from, so messages are found by sweeping. J1939 uses
 29-bit IDs, so sweep by structure, not blindly. Results go in
 [messages.md](messages.md#confirmed-on-the-bench).
 
-Tools: CANable 2.0 (python-can), the ESP32 J1708 bridge on COM11, the logic
-analyzer, and `tools/sweep_watch.py` ([runbook](../tools/README.md#camera-sweep)).
-Sweeps run the engine heartbeat first (on by default), run a bus check before
-starting, and take `--announce` and the GPIO41 button for lamp changes
-(`buttons.csv`).
+Tools: CANable 2.0 (python-can), the ESP32 J1708 bridge on COM11, the
+[Tab5 camera](tab5_camera.md), the logic analyzer, and in `tools/`:
+`telltale_step.py` (hand tests, one plan step at a time), `sweep_watch.py`
+([runbook](../tools/README.md#camera-sweep)) and `auto_sweep.py`
+(unattended, with the Tab5 and the A:3 relay). Sweeps run the engine
+heartbeat (on by default) and a bus check first, and take `--announce` and
+the GPIO41 button for lamp changes (`buttons.csv`). Prefer bus-based
+detection (`--camera none`) plus the Tab5 over a PC camera.
 
-## Status (2026-11-04)
+## Status (2026-12-01)
 
 | Step | State |
 |---|---|
 | 1. Listen | Done. Cluster is SA 0x17 / MID 140; both buses work both ways |
-| 2. Standard J1939 PGNs | Done. The can_wake heartbeat moves tach, oil pressure and coolant and clears check engine. Speedo and odometer still dead |
-| 3. CAN proprietary 0xFF00-0xFFFF | Not run |
-| 4. J1708/J1587 | Partly done. Found the parking brake lamp and the "i" lamp (MID 144 PIDs 70, 71) |
+| 2. Standard J1939 PGNs | Done. Heartbeat moves tach, oil pressure, coolant; FE56 drives DEF; DM1, TRF1, DPFC1, CCVS1 (SA 11) mapped. FC00-FEFF from SAs 00, 03, 0B, 11, 1E, 21, 27, 31, 3D: no further lamp |
+| 3. CAN proprietary | Done, nothing found. FF00-FFFF and EF17/EFFF from SAs 00, 03, 0B, 11, 1E, 21, 27, 31, fills 55, AA, FF. FF00-FF02 from SA 00 reboot the cluster |
+| 4. J1708/J1587 | Done. MIDs 128, 144 every PID; group tests on MIDs 130, 136, 142, 146, 216, 223, 232. Lamps found are in messages.md |
 | 5. CAN3 | Not needed so far |
 
-## 3. CAN proprietary range (to run)
+Still not found by any sweep: speedometer, gear display, turn signals, high
+beam, battery lamp, low-DEF lamp, diff lock lamps. Next: log a real VECU on
+the bench and replay its frames.
 
-0xFF00-0xFFFF is 256 PGNs per source address. Run with the heartbeat, for the
-speedo and any lamps:
+## Rules that keep sweeps clean
 
-    python sweep_watch.py sweep --interface gs_usb --channel 0 --camera none --announce --pgns FF00-FFFF --sources 27,00 --payloads 40
+- Keep the engine heartbeat and the FEC0-FEFF fill running the whole time,
+  and `80 2C C0`, `90 2C C0`, `E8 2C C0`, `88 31 00` on J1708
+  (`telltale_step.py` does this). Otherwise the cluster sets SID 200, 201 or
+  235 and the CHECK box hides real hits.
+- Send nothing on CAN while A:3 is off.
+- Leave FF00-FF02 from SA 00 out of CAN sweeps.
+- Lamps hold their last value; sending `00` clears them, no power cycle.
+  Data link faults (SID 200, 201, 235) clear with the frames above plus an
+  A:3 cycle (relay).
+- Hits on the cluster's own PIDs 0x2C, 0x2F, 0x36 and 0xC3 are its fault
+  counts and diagnostic replies, not controls.
 
-About 13 min. Then sources 03, 0B, 21, 31; avoid 17 (the cluster itself).
-Also try all-FF and single-bit payloads.
+## Commands
 
-## 4. J1708/J1587
+Hand test of one plan:
 
-Done, MID 128 (`80`) and 144 (`90`), data 00 and FF, PIDs 00-FD: only the
-lamps above. MID 144 PIDs 00-7F with single-bit data 01-80: only PIDs 70-72
-changed a lamp.
+    python telltale_step.py --plan <plan> --interface gs_usb --channel 0 --port COM11
 
-Left:
+Unattended run of the built-in plan (J1587 MIDs 80, 90, 82, 88; CAN FF00-FFFF,
+FE00-FEFF, F000-FDFF):
 
-- MID 144 PIDs 80-BF (two-byte data) and C0-FD, single-bit fills.
-- Which lamp each of `46 80`, `47 01/02/04/08`, `48 40/80` lights; what
-  clears a latched lamp.
-- Other MIDs: 0x82 transmission, 0x88 brakes, 0x8E, 0xD8 lighting, 0xE8 airbag.
+    python auto_sweep.py run --out sweeps/auto1 --interface gs_usb --channel 0 --port COM11 --relay COMx
 
-    python sweep_watch.py sweep --transport j1708 --port COM11 --wake --interface gs_usb --channel 0 --camera none --announce --mids 90 --pids 80-BF --fills 01,02,04,08,10,20,40,80
-
-MIDs and PIDs are hex. Lamps latch, so power-cycle the cluster between tests.
-Check candidates from `buttons.csv` by sending them alone:
+Check a candidate alone:
 `python j1708_listen.py --port COM11 --send "90 46 FF" --send-period 0.1`.
+MIDs and PIDs are hex.
 
-## 5. CAN3
+## CAN3
 
-CAN3 goes to the radio and LECM. Skip unless something on the display needs
-it; then find its bitrate (250 or 500 kbit/s) and sweep it the same way.
+CAN3 goes to the radio, LECM and steering wheel module. Skip unless something
+on the display needs it; then find its bitrate (250 or 500 kbit/s) and sweep
+it the same way.
 
 ## Checking without a camera
 
 - `la_capture.py capture` alongside, then `sweep_crosscheck.py --la <csv>`
   lists candidates that changed the cluster's own J1708 output.
-- The sweep's own bus watch flags fault-report changes. Hits on PIDs 0x2C,
-  0x2F, 0x36 and 0xC3 so far were the cluster's own fault counts and
-  diagnostic replies, not controls.
+- The sweep's own bus watch flags fault-report changes.

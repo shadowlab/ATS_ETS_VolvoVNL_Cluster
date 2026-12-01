@@ -5,20 +5,20 @@ warning lights, turn signals and the driver display are the hard part.
 Expect a moderate-to-hard hobby project: a weekend to get RPM, speed and
 temperature moving, then several weeks of trial and error for the rest.
 
-## Status (October 2026)
-
-All hardware for bench testing is in hand and the cluster has been powered
-on the bench; the full A/B/C pinout is from the wiring diagram.
+## Status (December 2026)
 
 | Area | Known | Still open |
 |---|---|---|
-| Power and ground | Battery on A:1 (F20), F15 key-switch circuit on A:3, ground on A:2 (the only cluster ground) | Whether the cluster wakes on A:1 + A:3 alone or needs bus traffic |
-| J1939 CAN1 | A:15 (H) and A:16 (L), 250 kbit/s | Cluster's own source address; whether it terminates CAN1 (measure A:15 to A:16) |
-| J1708/J1587 | A:17 (A, +) and A:18 (B, −), 9600 baud; cluster is MID 140 | What it needs from the VECU (the cluster logs SID 201, VECU lost) |
-| CAN3 | A:10 (H) and A:22 (L); radio and sleeper climate only; 120 Ω inside the cluster | Not needed for gauges |
-| Analog gauges | Fuel sender on B:3; five air pressure gauges each on a supply + signal pair on connector B; sensor ground on A:12 and B:1 | Which pin of each pair is supply; resistance and voltage ranges |
-| Telltales and display | Seat belt, diff lock, air filter and fifth wheel are switch inputs on connector C | Turn signals, high beam, warnings and display pages, probably proprietary messages |
-| Menu buttons | Stalk buttons on A:4 to A:7 (switch +12 V in); steering wheel buttons on C:22 / C:25 with C:30 return | — |
+| Power and ground | A:1 battery (always on), A:2 the only ground, A:3 key-switch feed; A:1 + A:3 wake it, A:3 acts as the key | — |
+| J1939 CAN1 | A:15/A:16, 250 kbit/s; cluster is SA 0x17; bench needs the CANable's 120 Ω | — |
+| J1708/J1587 | A:17/A:18, 9600 baud; cluster is MID 140; VECU, engine and airbag "present" via PID 44 | — |
+| Engine gauges | Tach, oil pressure, coolant from SA 00; DEF from FE56 | Speedometer, odometer, gear display |
+| Analog gauges | Fuel and both brake air gauges mapped ([analog.md](analog.md)) | Build the MCP4728 drive |
+| Telltales and display | Most lamps and LCD warnings mapped ([messages.md](messages.md)) | Turn signals, high beam, battery, low-DEF, diff locks |
+| CAN3 | Radio, LECM, steering wheel module | Not needed for gauges |
+
+What's left survived every J1587 and J1939 sweep; the next step is logging a
+real VECU (ordered).
 
 Full pin tables: [pinout.md](pinout.md). Parts: [parts.md](parts.md).
 
@@ -41,21 +41,18 @@ the 2011–2013 VNL wiring diagram (bridgeplan 21849527, sheets BA and BB).
   (250 kbit/s), J1708/J1587 (9600 baud) and a CAN3 subnet. CAN3 only goes to
   the radio and sleeper climate module (LECM), so one CAN channel plus one
   J1708 transceiver covers the gauges.
-- **The cluster wants its VECU.** Volvo service bulletins for 2013–2015 and
-  2018–2019 trucks describe "J1587 Communication Error with Vehicle ECU" when
-  the cluster (MID 140) loses its J1587 partner. The bridge may have to fake
-  it. The pop-up has not appeared on the bench; the cluster logs the VECU as
-  lost instead (SID 201).
+- **The cluster wants its VECU.** Without it the cluster logs SID 201 and
+  shows "J1587 Communication Error with Vehicle ECU" when a menu opens.
+  `90 2C C0` (MID 144 PID 44) clears it. The speedometer likely needs more
+  from the VECU than that.
 - **ACC input, no ignition input.** B:23 is fed from the accessory (ACC)
   rail through fuse F02, but no cluster pin connects to the ignition rail.
   A:3 is fed from F15, the battery supply to the key switch, which stays
-  live with the key off. The cluster probably learns RUN/START over the data
-  links, so it may stay dark until it sees traffic. B:23 goes on its own
-  switch on the bench to test this.
+  live with the key off. On the bench A:1 + A:3 wake it, B:23 changes
+  nothing, and the needles follow the engine heartbeat with no key message.
 - **Some gauges are wired straight to sensors.** Fuel level and the five air
   pressures are analog inputs on connector B, not network messages. They need
-  stand-in signals: the decade box first to find ranges, then digital pots or
-  a DAC.
+  stand-in signals: a DAC for air, a DAC plus sink buffer for fuel.
 - **No existing project.** No published project drives this cluster from ATS.
   Closest relatives: [CarCluster](https://github.com/jakka351/carcluster)
   (ESP32 + CAN + SimHub), and a VW Constellation truck cluster on xsimulator
@@ -72,11 +69,11 @@ the 2011–2013 VNL wiring diagram (bridgeplan 21849527, sheets BA and BB).
 | J1708 transceiver | XY-485 (auto direction, 4.7 kΩ bias already fitted; remove R9) |
 | Sniffing | CANable 2.0 with SavvyCAN; 8-channel logic analyzer for J1708 |
 | Spare | ESP32-CAN-X2, for CAN3 or as a second sniffer |
-| Analog stand-ins | Decade box now; digital pots or DAC once ranges are known |
+| Analog stand-ins | MCP4728 DAC; op-amp + MOSFET sink buffer for fuel |
 
 **Cost so far:** about $241 for the cluster and harness, plus about $60 for
-the transceivers, CANable and logic analyzer. Only the digital pots or DAC
-(about $10) remain, so the whole build lands around **$310 to $320**, well
+the transceivers, CANable and logic analyzer. Only the DAC and fuel buffer
+(about $12) remain, so the whole build lands around **$310 to $320**, well
 under the original $360 to $650 estimate.
 
 ## ATS side
@@ -89,23 +86,18 @@ beams and backlight.
 
 ## Phases
 
-| Phase | Goal | Difficulty | Rough time |
+| Phase | Goal | Difficulty | State |
 |---|---|---|---|
-| 1. Bench power | Cluster wakes; learn whether A:3 or bus traffic wakes it | Easy | 1 evening |
-| 2. Listen | Log what the cluster sends on CAN1 and J1708, including requests | Easy | 1 evening |
-| 3. Standard J1939 | Tach, speedo, coolant, oil, voltage move | Moderate | A weekend |
-| 4. J1587 and VECU | VECU lost fault (SID 201) cleared | Moderate to hard | 1–3 weeks |
-| 5. Analog gauges | Fuel and air pressure needles | Moderate | A weekend |
-| 6. Telltales and display | Blinkers, high beam, warnings, display pages | Hard | Weeks, open-ended |
-| 7. ATS link | SimHub feeding everything | Easy | 1–2 evenings |
-
-Phase 1 is shorter than first estimated because the power, ground and data
-pins are now known from the diagram rather than found by probing.
+| 1. Bench power | Cluster wakes | Easy | Done |
+| 2. Listen | Log what the cluster sends on CAN1 and J1708, including requests | Easy | Done |
+| 3. Standard J1939 | Tach, speedo, coolant, oil, voltage move | Moderate | Done except speedo |
+| 4. J1587 and VECU | VECU lost fault (SID 201) cleared | Moderate to hard | Done (`90 2C C0`) |
+| 5. Analog gauges | Fuel and air pressure needles | Moderate | Mapped; drive hardware to build |
+| 6. Telltales and display | Blinkers, high beam, warnings, display pages | Hard | Most mapped; blinkers, high beam and a few lamps open |
+| 7. ATS link | SimHub feeding everything | Easy | Not started |
 
 ## Risks and fallbacks
 
-- **The cluster may not wake on power alone.** If it needs a VECU on the
-  bus, phase 4 work moves ahead of phase 3.
 - **Proprietary messages for lights and the display may not crack by
   sweeping.** Fallback: drive those LEDs and the clip-in stepper motors
   directly and accept a dark display.

@@ -29,9 +29,14 @@ as a monitor and show exactly what the firmware sends.
 | From | Through | To | Notes |
 |---|---|---|---|
 | PSU + | F1 2 A, switch S1 BATT | A:1 battery +12 V | |
-| PSU + | F2 1 A, switch S2 KEY | A:3 F15 key-switch +12 V | |
+| PSU + | F2 1 A, switch S2 KEY or the USB relay | A:3 F15 key-switch +12 V | The bench key; see below |
 | PSU + | F3 1 A, switch S3 ACC | B:23 ACC +12 V | Its own switch, so key off and key at ACC can be simulated |
 | PSU − | | A:2 ground | The cluster's only ground |
+
+A:1 stays live; only A:3 is switched. For unattended sweeps an LCUS-1 USB
+relay (CH340, 9600 baud) takes S2's place: NC contact between PSU +12 V and
+the A:3 fuse, so the relay idle means key on. `auto_sweep.py --relay COMx`
+and `relay_latch_test.py` drive it ([tab5_camera.md](tab5_camera.md)).
 
 Bench supply at 12–13.5 V with the current limit around 1 A. The fuse
 values are a starting guess sized above what the cluster should draw; the
@@ -54,9 +59,8 @@ end. First measure A:15 to A:16 on the cluster alone, power off:
 
 - About 120 Ω: the cluster terminates its own end.
 - About 60–70 Ω: not a plain 120 Ω terminator. Lab's cluster reads about
-  68 Ω, and on this bench the CANable's 120 Ω jumper still had to be fitted
-  (the cluster doesn't terminate the bus by itself). Don't skip it because
-  of this reading.
+  68 Ω, and the CANable's 120 Ω jumper still has to be fitted for traffic
+  to work. Don't skip it because of this reading.
 - Open: add a loose 120 Ω across A:15/A:16 at the cluster.
 
 The other end depends on the stage:
@@ -127,10 +131,10 @@ Notes:
   transceiver could hold the bus dominant. That's why the SN65HVD230 stays
   off the bus in stage 1. If it has to stay wired, pull CTX up to 3.3 V
   with 10 kΩ.
-- In stage 1, J1708 reaches the PC through the ESP32, which needs a small
-  UART-to-USB passthrough sketch. A 3.3 V USB-serial adapter can take the
-  ESP32's place on the XY-485 (VCC, TXD, RXD, GND) for `j1708_listen.py`
-  instead.
+- In stage 1, J1708 reaches the PC through the ESP32 running the bridge
+  firmware ([firmware/](../firmware/README.md)). A 3.3 V USB-serial adapter
+  can take the ESP32's place on the XY-485 (VCC, TXD, RXD, GND) for
+  `j1708_listen.py` instead.
 
 ## Logic analyzer (8 channels)
 

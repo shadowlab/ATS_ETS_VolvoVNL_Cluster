@@ -21,6 +21,12 @@ Use the board's native USB port (often labelled USB, not COM or UART). The
 baud rate set on the PC side is ignored. If the XY-485 echoes what it sends,
 those frames come back to the PC too.
 
+## Stage 2
+
+Drives the cluster without the PC tools: CAN1 on the TWAI controller plus
+J1708 and the analog outputs. What it must send is listed in
+[docs/plan.md](../docs/plan.md#3-esp32-s3-firmware-stage-1-done).
+
 ## Builds and flashing
 
 GitHub Actions builds every PR and push that touches `firmware/`. Each merge

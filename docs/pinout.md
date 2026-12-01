@@ -11,9 +11,9 @@ A, B, C below).
 
 | Pin | Wire | Function | Bench hookup |
 |---|---|---|---|
-| A:1 | F20A3 | Battery +12 V (F20, 15 A) | +12 V |
+| A:1 | F20A3 | Battery +12 V (F20, 15 A), always live | +12 V, always on |
 | A:2 | X03DA17 | Ground (cab ground stud) | Ground |
-| A:3 | F15D10 | F15 key-switch battery circuit | +12 V |
+| A:3 | F15D10 | F15 key-switch battery circuit | +12 V through the key switch or relay: this is the bench "key" |
 | A:4 / A:5 / A:6 / A:7 | HA4A1 / HA5A1 / HA6A1 / HA7A1 | Stalk buttons Select / Esc / Up / Down, each switching +12 V in | Push buttons to +12 V |
 | A:10 / A:22 | DL3HB17 / DL3LB17 | CAN3 H / L: radio and sleeper climate (LECM) bus; 120 Ω inside the cluster | Leave open |
 | A:12 | HA12A1 | Sensor ground (common return for analog sensors) | Return for the sensor stand-ins |
@@ -73,7 +73,7 @@ with a meter before wiring a switch to it.
 | Pins | For |
 |---|---|
 | A:1, A:2, A:3 | Battery +12 V, ground, key-switch +12 V |
-| B:23 | ACC +12 V (switched) |
+| B:23 | ACC +12 V (switched); optional, no visible effect so far |
 | A:15, A:16 | J1939 CAN1 H / L |
 | A:17, A:18 | J1708/J1587 A / B |
 | B:3, plus the B air pressure pairs, with A:12 / B:1 sensor ground | Analog gauges (fuel and air), when you get to phase 4 |
@@ -86,7 +86,10 @@ connects to the ignition (IGN) rail, so the cluster most likely learns
 RUN/START over the data links from the VECU.
 
 Bench result: the cluster powers up and talks on CAN1 and J1708 with A:1
-and A:3 alone; B:23 made no visible difference.
+and A:3 alone; B:23 made no visible difference. A:1 stays on; switching A:3
+alone is a full key cycle (it clears stuck data link faults and refills the
+fuel gauge). The needles follow the engine heartbeat with no key-position
+message.
 
 ## Termination
 

@@ -40,7 +40,7 @@ display probably arrive there.
 | 249 | Body builder module |
 | 250 | Steering wheel module |
 
-The bulletin gives no J1939 source addresses.
+The bulletin gives no J1939 source addresses; the ones found on the bench are below.
 
 ## The cluster depends on the VECU
 
@@ -76,6 +76,26 @@ FMI 9 vs FMI 12 is a useful test signal: if the cluster's SID 201 moves from
 FMI 12 to FMI 9, it has started hearing the VECU, even if the data isn't
 right yet. `tools/j1587.py` decodes these codes from the cluster's frames.
 
+## On the bench
+
+Each data link fault clears when the module's J1587 PID 44 (warning lamps,
+`C0` = all off) arrives every 0.5 s, followed by an A:3 cycle. The MID 140
+DTC guide defines SID 201 as "PID 44 missing > 30 s".
+
+| Fault | Clears with |
+|---|---|
+| SID 200, engine | Engine heartbeat on CAN from SA 00, plus `80 2C C0` |
+| SID 201, VECU | `90 2C C0` |
+| SID 235, airbag | `E8 2C C0` |
+
+SID 200 FMI 9 comes back when: the cluster was rebooted by FF00-FF02 from
+SA 00; CAN was sent while A:3 was off (no ACKs); or SA 00 once sent
+FEC0-FEFF and then stopped (keep that fill running, all FF, 1 s).
+
+J1939 source addresses the cluster responds to: 0x00 engine (heartbeat,
+DM1, FE56, DPFC1), 0x03 transmission (TRF1), 0x11 VECU (CCVS1 cruise).
+Details in [messages.md](messages.md).
+
 ## Electrical
 
 - J1939: wire 406 CAN_H yellow, 407 CAN_L green, twisted. Key on, CAN_H 2-5 V
@@ -83,9 +103,8 @@ right yet. `tools/j1587.py` decodes these codes from the cluster's frames.
 - Two 120 Ω terminators, 60 Ω between H and L with the key off (50-70 Ω is
   fine; ~120 Ω means one is missing; ~40 Ω means three). One sits in the
   fuse/relay center near the VECU, the other inside a Volvo engine ECU. The
-  cluster is a stub, so it should not terminate CAN1. Our bench reading of
-  ~68 Ω on A:15/A:16 with nothing else attached doesn't fit that and is
-  worth re-measuring with the cluster unpowered.
+  cluster is a stub, so it should not terminate CAN1. Our cluster reads
+  ~68 Ω on A:15/A:16 alone, yet the bench still needs the CANable's 120 Ω.
 - J1708: wires 400 (A) and 401 (B). Key on, each 0-5 V to ground and 2-5 V
   between A and B, varying with traffic.
 - 9-pin diagnostic connector: A ground, B battery, C CAN_H (406), D CAN_L
