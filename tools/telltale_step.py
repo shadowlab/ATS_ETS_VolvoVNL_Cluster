@@ -11,6 +11,8 @@ just Enter for "nothing". At the prompt:
     <text> Enter   note it, go to the next step
     Enter          nothing changed, next step
     r              send this step again from the start
+    p              pause: stop this step's frames (heartbeat keeps going) until
+                   Enter, e.g. to cycle A:3 cleanly; then the step runs again
     w              restart the CAN heartbeat now (it also restarts by itself
                    when CAN stops or the cluster goes quiet, e.g. after a reboot)
     b              back one step
@@ -453,6 +455,13 @@ def main():
             j_sender.step = ""
             if seen.lower() == "q":
                 break
+            if seen.lower() == "p":
+                runner.stop()
+                try:
+                    input("  paused: heartbeat and background only. Cycle A:3 now if needed, Enter to send this step again> ")
+                except EOFError:
+                    pass
+                continue
             if seen.lower() == "w":
                 watchdog.restart("asked for at the prompt")
                 continue
