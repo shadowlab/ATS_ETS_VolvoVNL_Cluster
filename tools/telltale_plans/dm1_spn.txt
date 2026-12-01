@@ -1,0 +1,15 @@
+# DM1 fault codes that should light the lamps still missing. Lamp byte 04 (amber) unless noted.
+# Bytes 3-6: SPN low, SPN mid, SPN high 3 bits << 5 | FMI, occurrence count.
+say: Watch the battery lamp, DEF lamp and the LCD.
+DM1 SA 00: battery potential low, SPN 168 FMI 1 | C FECA:00:04 FF A8 00 01 01 FF FF @1
+DM1 SA 00: battery potential low, SPN 168 FMI 18 | C FECA:00:04 FF A8 00 12 01 FF FF @1
+DM1 SA 00: charging system low, SPN 167 FMI 1 | C FECA:00:04 FF A7 00 01 01 FF FF @1
+DM1 SA 00: charging system low, SPN 167 FMI 18 | C FECA:00:04 FF A7 00 12 01 FF FF @1
+DM1 SA 00: alternator status, SPN 3353 FMI 1 | C FECA:00:04 FF 19 0D 01 01 FF FF @1
+DM1 SA 00: DEF tank level low, SPN 1761 FMI 1 | C FECA:00:04 FF E1 06 01 01 FF FF @1
+DM1 SA 00: DEF tank level low, SPN 1761 FMI 17 | C FECA:00:04 FF E1 06 11 01 FF FF @1
+DM1 SA 00: DEF tank level low, SPN 1761 FMI 18 | C FECA:00:04 FF E1 06 12 01 FF FF @1
+DM1 SA 3D: DEF tank level low from aftertreatment, SPN 1761 FMI 18 | C FECA:3D:04 FF E1 06 12 01 FF FF @1
+DM1 SA 3D: DEF tank level low from aftertreatment, SPN 1761 FMI 1 | C FECA:3D:04 FF E1 06 01 01 FF FF @1
+DEF level 5% (FE56 from SA 00 and 01) | C FE56:00:0C FF FF FF FF FF FF FF @0.1 | C FE56:01:0C FF FF FF FF FF FF FF @0.1
+DEF level 0% (FE56 from SA 00 and 01) | C FE56:00:00 FF FF FF FF FF FF FF @0.1 | C FE56:01:00 FF FF FF FF FF FF FF @0.1
