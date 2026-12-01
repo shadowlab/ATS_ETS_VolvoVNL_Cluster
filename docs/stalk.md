@@ -19,29 +19,30 @@ part numbers.
 | Password-protected items (key symbol): Fleet Limits, Fleet ID, Reset. 4 digits, default 0000, entered with Up/Down + Enter | DID manual |
 | Driving menu "Vehicle Messages" shows active faults | DID manual |
 
-## 5D rocker board
+## Bench stalk board
 
-Bench stalk: a 5D rocker board (5-way switch plus SET and RST). Pins COM,
-UP, DWN, LFT, RHT, MID, SET, RST; each switch closes its pin to COM.
-**COM = +12 V** (bench tested: +12 V through a resistor into A:4-A:7 works).
-Each output goes through its own 1 kΩ to the cluster pin. Never hold a
+A 4-button board (S1-S4, 5-pin header: KEY1-KEY4 plus a common pin
+silkscreened GND; optional capacitor pads C1-C4 across each switch). Each
+button closes its KEY pin to the common pin.
+**Common pin = +12 V** despite its GND label (bench tested: +12 V through a
+resistor into A:4-A:7 works). Each KEY pin goes through its own inline 1 kΩ
+axial resistor (1/4 W or more, heat shrink) to the cluster pin. Never hold a
 button longer than 60 s (PSID 47-50 FMI 12).
 
 | Board pin | Cluster pin | DID function |
 |---|---|---|
-| COM | +12 V rail (fused, same as A:3) | |
-| MID | A:4 Enter | Open menu, select |
-| SET | A:4 Enter (parallel with MID) | Select |
-| RST | A:5 Esc | Back, cancel |
-| UP | A:6 Up | Scroll up, value + |
-| DWN | A:7 Down | Scroll down, value − |
-| LFT, RHT | not connected | Unused |
+| GND (common) | +12 V rail (fused, same as A:3) | |
+| KEY1 | A:4 Enter | Open menu, select |
+| KEY2 | A:5 Esc | Back, cancel |
+| KEY3 | A:6 Up | Scroll up, value + |
+| KEY4 | A:7 Down | Scroll down, value − |
 
-Two board pins on one cluster pin share the 1 kΩ; no diodes needed (both
-only ever switch +12 V). The cluster has only four stalk inputs; the
+Header order doesn't follow KEY numbers on every batch: ring out each
+button to its pin with a meter before wiring. Leave C1-C4 empty (if fitted,
+they must be rated 25 V or more).
+
+No firmware involved: the board is wired straight to the harness. The
 steering wheel buttons (C:22/C:25/C:30) are PWM and not on this board.
-
-No firmware involved: the board is wired straight to the harness.
 
 ## Inferred, not yet checked
 
