@@ -14,7 +14,7 @@ resumes a stage where it stopped. --only picks stages by name. --plan plan.json 
 (write it with `plan --save plan.json` and edit; each stage is a name plus sweep_watch.py sweep arguments).
 
 Lamps on this cluster latch until it is power cycled. With --relay COMx (an LCUS-1 USB relay, NC contact in
-the cluster's +12 V feed) the runner power cycles the cluster at the start of each stage and whenever a
+the A:3 key-switch feed) the runner power cycles the cluster at the start of each stage and whenever a
 region stays changed (the sweep stops, the cluster restarts, a new baseline is taken, the sweep resumes).
 Without it, a lamp that latched early can't show again later in the run.
 """
@@ -147,8 +147,8 @@ def bus_args(args, transport):
 
 
 class Relay:
-    """LCUS-1 USB relay (CH340, 9600 baud) wired with its NC contact in the cluster's +12 V feed (ahead of
-    the A:1 and A:3 fuses): energized = cluster off."""
+    """LCUS-1 USB relay (CH340, 9600 baud) wired with its NC contact in the A:3 key-switch feed (A:1 stays
+    on the PSU): energized = key off."""
     ON, OFF = bytes.fromhex("A00101A2"), bytes.fromhex("A00100A1")
 
     def __init__(self, port):
@@ -377,7 +377,7 @@ def main(argv=None):
     r.add_argument("--camera-wait", type=float, default=300, help="seconds to wait for the Tab5 before a stage")
     r.add_argument("--margin", type=float, default=0.5, help="seconds after a candidate a change still counts")
     r.add_argument("--delay", type=float, default=5, help="seconds to wait for windows.csv before matching")
-    r.add_argument("--relay", help="LCUS-1 USB relay port (NC contact in the cluster's +12 V): power cycle the "
+    r.add_argument("--relay", help="LCUS-1 USB relay port (NC contact in the A:3 key feed): key cycle the "
                                    "cluster at each stage start and whenever a region stays changed")
     r.add_argument("--relay-off", type=float, default=3, help="seconds the cluster stays off (default 3)")
     r.add_argument("--relay-boot", type=float, default=20, help="seconds to let it boot (default 20)")
