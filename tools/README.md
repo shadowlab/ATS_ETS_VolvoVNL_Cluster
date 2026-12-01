@@ -17,6 +17,7 @@ PC-side scripts for the bench. Install with `pip install -r requirements.txt`
 | `can_wake.py` | Plays a simulated truck: engine and VECU heartbeats, key-on, VECU address cycling |
 | `tab5_cam.py` | The Tab5 camera: Wi-Fi setup, regions to watch, fixed exposure, and `watch`, which logs its hits against a sweep's candidates ([docs/tab5_camera.md](../docs/tab5_camera.md)) |
 | `auto_sweep.py` | Unattended sweep of every range in a plan, with the Tab5 logging and picturing every change; one review.html at the end ([docs/tab5_camera.md](../docs/tab5_camera.md)) |
+| `relay_latch_test.py` | Heartbeat on, latches the parking brake lamp (`90 46 FF`), key cycles A:3 through the USB relay, asks if it cleared: is the relay on A:3 enough for `auto_sweep.py --relay` |
 | `flash_tab5.ps1` | Flashes the Tab5 camera from a CI build and checks its boot log |
 | `telltale_step.py` | Hand test of lamps: heartbeat on, sends one plan step at a time (`telltale_plans/`; CAN steps take PGN and SA lists, e.g. `can_groups`), you type what lit; answers in `telltales/<plan>.csv`, resumable |
 | `sweep_watch.py` | J1939 or J1587 sweep, with engine heartbeat and a bus check first; camera, bus watch or the GPIO41 button catch changes; logs hits |

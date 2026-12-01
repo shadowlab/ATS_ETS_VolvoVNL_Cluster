@@ -153,7 +153,7 @@ class Relay:
 
     def __init__(self, port):
         import serial
-        self.s = serial.Serial(port, 9600, timeout=1)
+        self.s = serial.serial_for_url(port, 9600, timeout=1)
         self.s.write(self.OFF)        # cluster powered
 
     def cycle(self, off_s):
