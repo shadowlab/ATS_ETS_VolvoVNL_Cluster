@@ -21,19 +21,6 @@ Use the board's native USB port (often labelled USB, not COM or UART). The
 baud rate set on the PC side is ignored. If the XY-485 echoes what it sends,
 those frames come back to the PC too.
 
-## Stage 2: stalk buttons (planned)
-
-The 5D rocker board drives A:4-A:7 itself at +12 V
-([docs/stalk.md](../docs/stalk.md#5d-rocker-board)), so the firmware needs
-nothing for the menus. Optional, each through a PC817:
-
-- Inputs: SET and RST (pressed = low, internal pull-up, debounce).
-- Outputs: one per cluster input (Enter, Esc, Up, Down), high = pressed;
-  release within 60 s or the cluster stores PSID 47-50 FMI 12.
-
-GPIOs to be chosen when this is built; keep clear of the pins in
-[docs/wiring.md](../docs/wiring.md#esp32-s3).
-
 ## Builds and flashing
 
 GitHub Actions builds every PR and push that touches `firmware/`. Each merge

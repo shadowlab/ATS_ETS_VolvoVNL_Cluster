@@ -31,9 +31,8 @@ or by pressing the GPIO41 button when a lamp changes. Bit-by-bit sweeps then pin
 
 The bridge in `firmware/` sends the CAN1 and J1708 traffic the cluster
 expects, drives the analog inputs through digital pots or a DAC, and takes
-gauge values over USB serial. Stalk buttons come from the 5D rocker board
-wired straight to A:4-A:7 at +12 V; the firmware reads SET/RST and can press
-cluster buttons through PC817s ([stalk.md](stalk.md#5d-rocker-board)).
+gauge values over USB serial. Stalk buttons need no firmware: the 5D rocker
+board is wired straight to A:4-A:7 at +12 V ([stalk.md](stalk.md#5d-rocker-board)).
 
 ## 4. Game link
 

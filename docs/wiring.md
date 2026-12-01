@@ -141,10 +141,10 @@ Notes:
 | LFT | 1 kΩ | A:5 Esc |
 | UP | 1 kΩ | A:6 Up |
 | DWN | 1 kΩ | A:7 Down |
-| SET, RST | | Spare (ESP32 inputs via PC817) |
+| SET, RST | | Unused |
 
-COM is +12 V; the stalk inputs are active-high. ESP32 read and drive
-circuits: [stalk.md](stalk.md#5d-rocker-board).
+COM is +12 V; the stalk inputs are active-high. Not connected to the
+ESP32-S3.
 
 ## Logic analyzer (8 channels)
 

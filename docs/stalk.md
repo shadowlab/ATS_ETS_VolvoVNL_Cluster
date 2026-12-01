@@ -35,22 +35,14 @@ button longer than 60 s (PSID 47-50 FMI 12).
 | UP | A:6 Up | Scroll up, value + |
 | DWN | A:7 Down | Scroll down, value − |
 | LFT | A:5 Esc | Back, cancel |
-| SET | not to the cluster | Spare, ESP32 input (optocoupler) |
-| RST | not to the cluster | Spare, ESP32 input (optocoupler) |
+| SET | not to the cluster | Unused |
+| RST | not to the cluster | Unused |
 
 Two board pins on one cluster pin share the 1 kΩ; no diodes needed (both
 only ever switch +12 V). The cluster has only four stalk inputs; the
 steering wheel buttons (C:22/C:25/C:30) are PWM and not on this board.
 
-ESP32-S3 (3.3 V GPIO) never connects to the 12 V side directly:
-
-- **Read a button** (SET, RST, or to log stalk presses): PC817 per input.
-  LED: board pin, 2.2 kΩ, LED, GND. Transistor: collector to the GPIO
-  (internal pull-up), emitter to GND. Pressed = GPIO low.
-- **Press a cluster button from firmware:** PC817 per input as a high-side
-  switch, wired in parallel with the board switch: collector to +12 V,
-  emitter through 1 kΩ to the cluster pin. LED: GPIO, 330 Ω, LED, GND.
-  GPIO high = pressed. Same +12 V + 1 kΩ method as the board.
+No firmware involved: the board is wired straight to the harness.
 
 ## Inferred, not yet checked
 
