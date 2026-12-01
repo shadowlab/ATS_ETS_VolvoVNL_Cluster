@@ -137,10 +137,10 @@ Notes:
 | From | Through | To |
 |---|---|---|
 | PSU + (after F2, so off with KEY) | | Board common pin (silkscreened GND) |
-| KEY1 | 1 kΩ | A:4 Enter |
-| KEY2 | 1 kΩ | A:5 Esc |
-| KEY3 | 1 kΩ | A:6 Up |
-| KEY4 | 1 kΩ | A:7 Down |
+| KEY1 | 1 kΩ | A:6 Up |
+| KEY2 | 1 kΩ | A:7 Down |
+| KEY3 | 1 kΩ | A:5 Esc |
+| KEY4 | 1 kΩ | A:4 Enter |
 
 The common pin is +12 V; the stalk inputs are active-high. Not connected to
 the ESP32-S3. Details: [stalk.md](stalk.md#bench-stalk-board).

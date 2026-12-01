@@ -32,10 +32,10 @@ button longer than 60 s (PSID 47-50 FMI 12).
 | Board pin | Cluster pin | DID function |
 |---|---|---|
 | GND (common) | +12 V rail (fused, same as A:3) | |
-| KEY1 | A:4 Enter | Open menu, select |
-| KEY2 | A:5 Esc | Back, cancel |
-| KEY3 | A:6 Up | Scroll up, value + |
-| KEY4 | A:7 Down | Scroll down, value − |
+| KEY1 | A:6 Up | Scroll up, value + |
+| KEY2 | A:7 Down | Scroll down, value − |
+| KEY3 | A:5 Esc | Back, cancel |
+| KEY4 | A:4 Enter | Open menu, select |
 
 Header order doesn't follow KEY numbers on every batch: ring out each
 button to its pin with a meter before wiring. Leave C1-C4 empty (if fitted,
