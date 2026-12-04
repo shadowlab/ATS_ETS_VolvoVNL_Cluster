@@ -18,9 +18,9 @@ circuit code; match the pigtail wires by that code.
 | C:5 | J1939LN1 | J1939 CAN-L | cluster A:16 (CAN1 L) |
 | C:2 | J1587HN7 | J1587 + | cluster A:17 (J1708 +) |
 | C:1 | J1587LN7 | J1587 − | cluster A:18 (J1708 −) |
-| B:6 | CB6A1 | Vehicle speed sensor + | ESP32 GPIO7 through 1 kΩ + 1 µF (below) |
-| B:20 | CB20A1 | Vehicle speed sensor − (Eaton/Meritor trucks) | empty in Lab's pigtail, see below |
-| B:25 | CB25A1 | Output-shaft speed sensor B68_B, second wire (I-Shift trucks) | see below |
+| B:6 | CB6A1 | Speed sensor signal | ESP32 GPIO7 through 1 kΩ (below) |
+| B:20 | CB20A1 | Speed sensor − (Eaton/Meritor trucks only) | empty in Lab's pigtail |
+| B:25 | CB25A1 | Speed sensor supply, ~8 V (I-Shift trucks) | leave open |
 | B:15 | MB15A1 | EMS relay coil output | leave open |
 | A:6 | F15E4 | Key feed for Allison/I-Shift option | leave open |
 
@@ -30,24 +30,25 @@ bus keeps its two 120 Ω terminations.
 
 ## Speed-sensor drive
 
-The input is a magnetic-pickup pair (B:6/B:20, twisted). The ESP32 bridge puts
-a 3.3 V, 50% square wave on GPIO7 when the PC asks (firmware `FE 7E` command).
+The ESP32 bridge puts a 3.3 V, 50% square wave on GPIO7 when the PC asks
+(firmware `FE 7E` command). Lab's pigtail has no wire in B:20 but has one in
+B:25: on the US07 sheets, I-Shift trucks wire the output-shaft sensor (B68_B)
+to B:6 + B:25 (CB6A1, CB25A1, sensor ground X03GA) instead of B:6 + B:20.
 
-    GPIO7 ── 1 kΩ ── 1 µF ── VECU B:6
-    ESP32 GND ─────────────── VECU B:20 (and bench ground)
+Lab's VECU (2026-12-03): B:25 is CB25A1 and reads ~8 V key-on, so it is the
+sensor supply: leave it open, never ground it. B:6 idles at ~2.5 V (biased
+input), below 3.3 V, so the ESP32 can drive it directly:
 
-Lab's pigtail has no wire in B:20 but has one in B:25. On the US07 sheets,
-I-Shift trucks wire the output-shaft sensor (B68_B) to B:6 + B:25 (CB6A1,
-CB25A1, sensor ground X03GA) instead of B:6 + B:20. So check B:25's printed code:
+    GPIO7 ── 1 kΩ ── VECU B:6        (B:25 open, no capacitor)
+    ESP32 GND ────── bench ground
 
-- **CB25A1** (I-Shift wiring): key on, measure B:25 to ground first.
-  - About 5 V or 12 V: it is the sensor supply. Leave it unconnected, and drive B:6 straight from GPIO7 through 1 kΩ, with no capacitor.
-  - Near 0 V or floating: it is the sensor return. Tie it to ground and use the capacitor drive above.
-- **Anything else:** leave B:25 alone. Drive B:6 against bench ground with B:20 open. If that gets no reaction, move the unused B:15 wire's terminal into B:20 and ground it.
+The 0-3.3 V swing crosses the 2.5 V idle level both ways. If nothing reacts,
+make GPIO7 pull B:6 low instead: 2N7002 drain to B:6, source to ground, gate
+to GPIO7 through 100 Ω with 100 kΩ gate to ground.
 
 Rough scale: ~27,000 pulses per mile (16-tooth tone wheel, 3.36 axle,
 500 rev/mile tires), so ~370 Hz at 50 mph. The VECU's own pulses-per-mile
-setting decides the real scale. If nothing reacts, swap the two sensor wires.
+setting decides the real scale.
 
 ## Logging run
 
