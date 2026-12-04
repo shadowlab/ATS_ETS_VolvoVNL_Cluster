@@ -184,6 +184,7 @@ match each pigtail wire by its printed code and ring it out before power-up.
 | C:2 / C:1 | J1587HN7 / J1587LN7 | J1708 + / − | Cluster A:17 / A:18 |
 | B:6 | CB6A1 | Vehicle speed sensor + | ESP32 GPIO7 through 1 kΩ + 1 µF in series |
 | B:20 | CB20A1 | Vehicle speed sensor − | Common ground |
+| B:25 | CB25A1 (check) | Speed sensor − on I-Shift trucks; B:20 is empty in our pigtail | Check its code and measure its voltage before grounding |
 | B:15, A:6 | MB15A1, F15E4 | EMS relay coil out, I-Shift/Allison key feed | Leave open |
 
 Connector C is the small middle plug (yellow/green pairs). The VECU is a
@@ -192,5 +193,5 @@ The CANable and the ESP32 bridge stay on the bus as monitors.
 
 Speed input: magnetic-pickup pair, twisted. A 3.3 V 50% square wave from
 GPIO7, roughly 370 Hz at 50 mph (~27,000 pulses per mile; the VECU's own
-setting decides the real scale). If nothing reacts, swap B:6 and B:20. The
+setting decides the real scale). If nothing reacts, swap B:6 and the return. The
 square wave needs the bridge firmware from the speedo PR (#18).
