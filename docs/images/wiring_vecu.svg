@@ -174,7 +174,7 @@
   <text x="1010" y="740" class="small" text-anchor="middle">1 µF</text>
   <path class="w gndw" d="M900 785 H930 V795"/>
   <use href="#gnd" x="930" y="795"/>
-  <text x="30" y="840" class="small">VSS: ~370 Hz at 50 mph (~27,000 pulses/mile). B:20 is empty in our pigtail: B:25 is the likely return (I-Shift); check code and voltage first. No reaction: swap B:6 and the return.</text>
+  <text x="30" y="840" class="small">VSS: ~370 Hz at 50 mph (~27,000 pulses/mile). B:20 is empty in our pigtail: B:25 (CB25A1) is the return (I-Shift); measure its voltage before grounding. No reaction: swap B:6 and the return.</text>
 
   <!-- ===== Legend ===== -->
   <rect x="30" y="440" width="370" height="290" rx="6" fill="#fff" stroke="#999" stroke-width="1.5"/>

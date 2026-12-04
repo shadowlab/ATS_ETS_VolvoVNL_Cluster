@@ -184,7 +184,7 @@ match each pigtail wire by its printed code and ring it out before power-up.
 | C:2 / C:1 | J1587HN7 / J1587LN7 | J1708 + / − | Cluster A:17 / A:18 |
 | B:6 | CB6A1 | Vehicle speed sensor + | ESP32 GPIO7 through 1 kΩ + 1 µF in series |
 | B:20 | CB20A1 | Vehicle speed sensor − | Common ground |
-| B:25 | CB25A1 (check) | Speed sensor − on I-Shift trucks; B:20 is empty in our pigtail | Check its code and measure its voltage before grounding |
+| B:25 | CB25A1 | Speed sensor − on I-Shift trucks; B:20 is empty in our pigtail, B:25 has this wire | Measure its voltage before grounding |
 | B:15, A:6 | MB15A1, F15E4 | EMS relay coil out, I-Shift/Allison key feed | Leave open |
 
 Connector C is the small middle plug (yellow/green pairs). The VECU is a
