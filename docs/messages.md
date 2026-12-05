@@ -169,7 +169,10 @@ With the replay running through an ACC cycle, PID 84 never raised. Needle still 
 - Battery lamp: on at 0 and 700 rpm with 13-14 V everywhere tried. Next: DM1/PID 194 alternator faults cleared, other MIDs' PIDs 167/168.
 - Not yet found: DEF lamp, diff lock lamps, seat belt (wired C:3), low air lamps (analog), high beam. Not from any J1708 PID tried: likely CAN from an SA not yet swept; log the VECU when it arrives.
 - Retarder temperature message (MID 130, PIDs 80-BF): narrow with smaller groups if needed.
-- Speedo and gear box: log a real VNL VECU (21720493-P02, ordered) on the bench with its VSS input fed a square wave, then replay its frames ([vecu_bench.md](vecu_bench.md)). Still untested by sweep: PDU2 FExx/FDxx/F0xx from SA 11, J1587 page-2 PIDs.
+- Gear display (RNDM box blank, LCD PTO/gear numbers from FF2B byte 2): step FF2B byte 2 by hand, top 3 bits first, then the low bits:
+  `can_wake.py --interface gs_usb --channel 0 --replay vecu_can.csv --replay-sweep FF2B:2 --sweep-values 00,20,40,60,80,A0,C0,E0 --sweep-ask gear_ff2b.csv`
+  then `--sweep-values C1,C2,C4,C8,D0`, with `j1708_listen.py --port COM11 --send "90 2C C0"` alongside. If the RNDM box stays blank: the same on FF2B bytes 1, 3, 5, 6 and FF3C bytes 1, 5, 6, 7.
+- Still untested by sweep: PDU2 FExx/FDxx/F0xx from SA 11, J1587 page-2 PIDs.
 - Ask the cluster for Component ID (PGN 0xFEEB) and Software ID (0xFEDA): `can_send.py --pgn EA00 --sa F9 --da 17 --data "EB FE 00" --period 0`.
 
 ## J1939 notes (from memory, not the paid spec)

@@ -1,6 +1,8 @@
 """Offline checks for the helpers. Run with: python -m unittest test_tools"""
 
 import argparse
+import csv
+import time
 import unittest
 
 import can_listen
@@ -169,6 +171,26 @@ class VecuBenchTest(unittest.TestCase):
         self.assertEqual(row[-1], "f3 00 32")
         pdu1 = can_wake.log_row(can.Message(arbitration_id=0x18EF1711, data=b"\x01", is_extended_id=True))
         self.assertEqual(pdu1[2:5], ["11", "17", "EF00"])
+
+    def test_sweep_answers(self):
+        import io, os, tempfile
+        path = os.path.join(tempfile.mkdtemp(), "ans.csv")
+        answers = can_wake.SweepAnswers(path, stream=io.StringIO("PTO 1\n"))
+        answers.ask("FF2B:2", 0x20)
+        line = None
+        for _ in range(100):
+            line = answers.poll()
+            if line is not None:
+                break
+            time.sleep(0.01)
+        self.assertEqual(line, "PTO 1")
+        self.assertFalse(answers.waiting)
+        answers.record("FF2B:2", 0x20, line)
+        answers.close()
+        with open(path) as f:
+            rows = list(csv.reader(f))
+        self.assertEqual(rows[0], ["time", "byte", "value", "bits", "seen"])
+        self.assertEqual(rows[1][1:], ["FF2B:2", "20", "00100000", "PTO 1"])
 
     def test_load_replay(self):
         import os
