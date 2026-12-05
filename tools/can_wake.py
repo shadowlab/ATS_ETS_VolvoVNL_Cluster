@@ -1,6 +1,6 @@
 """Play a simulated truck to the cluster: key-on, then engine and VECU heartbeats.
 
-    python can_wake.py --interface gs_usb --channel 0 --vecu 27,21,31 --dwell 30 --rpm 1000 --kmh 50
+    python can_wake.py --interface gs_usb --channel 0 --rpm 1000 --kmh 80
 
 Starts with the key off (nothing sent) for --off seconds, then sends all the
 frames below together, at their usual J1939 rates. With several --vecu
@@ -13,12 +13,18 @@ sends everything from one place, in one loop that also reads (and so drains)
 the adapter. A status line every --status seconds shows frames sent, send
 errors and frames heard from the cluster. Ctrl+C stops.
 
+--replay vecu_can.csv sends every frame SA --replay-sa (default 11) sent in
+an earlier --log, at its logged id and period, so a real VECU's traffic can
+be played back without it; --replay-set "FEF1:F3 00 32 ..." changes one PGN.
+
 Which frames the cluster needs is not known yet; this is a test, see
 docs/messages.md.
 """
 
 import argparse
+import csv
 import threading
+from collections import Counter
 import time
 
 import can
@@ -40,8 +46,11 @@ def parse_vecu(text, group=16):
     """--vecu into a list of turns, each a list of source addresses sent together.
 
     "27,21,31" is three turns of one address. "01-3F" is one turn with every
-    address in that range. "sweep" is 01-FD in groups of `group`.
+    address in that range. "sweep" is 01-FD in groups of `group`. "none" is
+    one turn with no VECU frames, for a bench with a real VECU on the bus.
     """
+    if text.strip().lower() == "none":
+        return [[]]
     turns = []
     for item in text.replace(" ", "").split(","):
         if item.lower() == "sweep":
@@ -73,10 +82,63 @@ def parse_extra(text):
         raise argparse.ArgumentTypeError(f"expected PGN:SA:DATA in hex (SA may be a range like 00-FD), got {text!r}")
 
 
+def load_replay(path, sa, overrides=()):
+    """Frames from SA `sa` in a can_wake/--log CSV, as (name, period s, message).
+
+    Each CAN id is sent with its most common payload at its median period, with
+    the id (priority, PDU1 destination) exactly as logged. Ids that cycle
+    through many payloads (more than 4, like a rotating fault list) are left
+    out. overrides are
+    "PGN:DATA" strings that replace that PGN's payload, e.g. a speed in CCVS1.
+    """
+    times, payloads = {}, {}
+    with open(path, newline="") as f:
+        for row in csv.DictReader(f):
+            if row.get("sa", "").upper() != f"{sa:02X}" or not row.get("data"):
+                continue
+            can_id = int(row["id"], 16)
+            times.setdefault(can_id, []).append(float(row["time"]))
+            payloads.setdefault(can_id, Counter())[row["data"]] += 1
+    swaps = {}
+    for text in overrides:
+        try:
+            pgn, data = text.split(":", 1)
+            swaps[int(pgn, 16)] = can_send.parse_hex(data)
+        except ValueError:
+            raise argparse.ArgumentTypeError(f"expected PGN:DATA in hex, got {text!r}")
+    frames = []
+    for can_id, ts in sorted(times.items()):
+        if len(payloads[can_id]) > 4:
+            continue
+        gaps = sorted(b - a for a, b in zip(ts, ts[1:]))
+        period = max(0.01, round(gaps[len(gaps) // 2], 2)) if gaps else 1.0
+        _, pgn, _, _ = j1939.parse_id(can_id)
+        data = swaps.pop(pgn, None)
+        if data is None:
+            data = bytes.fromhex(payloads[can_id].most_common(1)[0][0].replace(" ", ""))
+        data = data + b"\xFF" * (8 - len(data))
+        frames.append((f"replay {pgn:04X}", period,
+                       can.Message(arbitration_id=can_id, data=data, is_extended_id=True)))
+    if swaps:
+        raise argparse.ArgumentTypeError(f"--replay-set PGN not in the log: {', '.join(f'{p:04X}' for p in swaps)}")
+    if not frames:
+        raise argparse.ArgumentTypeError(f"no frames from SA {sa:02X} in {path}")
+    return frames
+
+
 def describe_turn(sas):
+    if not sas:
+        return "none (real VECU on the bus)"
     if len(sas) == 1:
         return f"SA 0x{sas[0]:02X}"
     return f"{len(sas)} SAs 0x{sas[0]:02X}-0x{sas[-1]:02X}"
+
+
+def log_row(msg):
+    """One --log CSV row: wall-clock time (to line up with j1708_listen --log), id, SA, DA, PGN, name, data."""
+    _, pgn, sa, da = j1939.parse_id(msg.arbitration_id)
+    return [f"{time.time():.4f}", f"{msg.arbitration_id:08X}", f"{sa:02X}", f"{da:02X}",
+            f"{pgn:04X}", j1939.pgn_name(pgn), msg.dlc, bytes(msg.data).hex(" ")]
 
 
 def heartbeats(vecu, rpm, kmh, volts, park=False):
@@ -100,6 +162,11 @@ def heartbeats(vecu, rpm, kmh, volts, park=False):
             # CCVS1: parking brake (SPN 70, byte 1 bits 4-3: 00 released, 01 set), wheel-based speed.
             ("CCVS1" + tag(sa), 0.1, build_message(0xFEF1, sa, bytes([0xF7 if park else 0xF3])
                                                    + speed_raw.to_bytes(2, "little"))),
+            # Volvo VECU FF02: bytes 5-6 road speed, 1/256 km/h. This is what the speedo shows
+            # (2026-12-04); the other bytes are as a real VECU 21720493 sends them.
+            ("FF02" + tag(sa), 0.01 if len(vecus) == 1 else 0.1, build_message(0xFF02, sa, bytes([0xFC, 0x81, 0x01, 0xFE])
+                                                  + speed_raw.to_bytes(2, "little") + bytes([0x00, 0xFF]),
+                                                  priority=3)),
         ]
     return vecu_frames + [
         # EEC1 with real-looking torque fields, as an engine sends it.
@@ -229,9 +296,10 @@ class CanSender:
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     canbus.add_bus_args(ap)
-    ap.add_argument("--vecu", default="27",
-                    help="VECU source addresses in hex, comma separated, tried in turn (default 27). "
-                         "A range like 01-0F sends from all of them at once; 'sweep' covers 01-FD in groups")
+    ap.add_argument("--vecu", default="11",
+                    help="VECU source addresses in hex, comma separated, tried in turn (default 11, the real VECU's). "
+                         "A range like 01-0F sends from all of them at once; 'sweep' covers 01-FD in groups; "
+                         "'none' sends no VECU frames (a real VECU is on the bus)")
     ap.add_argument("--group", type=int, default=16, help="addresses per turn for --vecu sweep (default 16)")
     ap.add_argument("--dwell", type=float, default=30, help="seconds per VECU address when several are given")
     ap.add_argument("--off", type=float, default=2, help="seconds of silence before key-on")
@@ -244,17 +312,60 @@ def main():
                          "SA may be a range, e.g. FE56:00-FD:7D, to send it from every address at once")
     ap.add_argument("--extra-period", type=float, default=0.1, help="seconds between --extra frames (default 0.1)")
     ap.add_argument("--status", type=float, default=5, help="seconds between status lines (default 5)")
+    ap.add_argument("--replay", metavar="CSV", help="also send every frame one source sent in a --log CSV "
+                    "(most common payload, logged period and id), e.g. a real VECU's log")
+    ap.add_argument("--replay-sa", default="11", help="source address to replay from --replay, hex (default 11, VECU)")
+    ap.add_argument("--replay-set", action="append", default=[], metavar="PGN:DATA",
+                    help="replace that PGN's payload in the replay, e.g. FEF1:F3 00 32 10 00 FF 00 FF; repeatable")
+    ap.add_argument("--replay-skip", default="", metavar="PGN,PGN",
+                    help="leave these PGNs out of the replay, e.g. 0000,FF2B, to find which frames are needed")
+    ap.add_argument("--replay-sweep", metavar="PGN:BYTE[,PGN:BYTE...]",
+                    help="step bytes (1-8) of replayed PGNs through 00-FF, one after another, e.g. FF02:3,FF02:5; "
+                         "PGN:* sweeps every byte that isn't FF. Each byte goes back to its logged value when done. "
+                         "Press the button when something changes")
+    ap.add_argument("--sweep-values", metavar="HEX,HEX",
+                    help="with --replay-sweep: send only these values (hex), e.g. 00,20,40,60,80,A0,C0,E0")
+    ap.add_argument("--sweep-step", type=float, default=1.0, help="seconds per --replay-sweep value (default 1)")
+    ap.add_argument("--log", help="CSV file to write every frame heard on the bus to (not our own)")
     args = ap.parse_args()
     try:
         turns = parse_vecu(args.vecu, args.group)
         extras = [(f"extra {i + 1}", args.extra_period, msg)
                   for i, text in enumerate(args.extra) for msg in parse_extra(text)]
+        if args.replay:
+            skip = {f"replay {int(p, 16):04X}" for p in args.replay_skip.replace(" ", "").split(",") if p}
+            extras += [f for f in load_replay(args.replay, int(args.replay_sa, 16), args.replay_set)
+                       if f[0] not in skip]
+        sweeps = []   # (label, message, byte index)
+        for item in (args.replay_sweep or "").replace(" ", "").split(","):
+            if not item:
+                continue
+            pgn_text, byte_text = item.split(":")
+            msg = next((m for name, _, m in extras if name == f"replay {int(pgn_text, 16):04X}"), None)
+            if msg is None:
+                raise ValueError(f"--replay-sweep PGN {pgn_text} is not in --replay")
+            indexes = [i for i in range(8) if msg.data[i] != 0xFF] if byte_text == "*" else [int(byte_text) - 1]
+            for i in indexes:
+                if not 0 <= i < 8:
+                    raise ValueError(f"--replay-sweep byte must be 1-8, got {item!r}")
+                sweeps.append((f"{int(pgn_text, 16):04X}:{i + 1}", msg, i))
+        values = [int(v, 16) for v in args.sweep_values.replace(" ", "").split(",") if v] if args.sweep_values \
+            else list(range(256))
+        if any(not 0 <= v <= 0xFF for v in values):
+            raise ValueError("--sweep-values must be hex bytes 00-FF")
+        if sweeps:
+            print(f"Sweeping {len(sweeps)} bytes, about {len(sweeps) * len(values) * args.sweep_step / 60:.0f} min: "
+                  + " ".join(label for label, _, _ in sweeps))
     except (ValueError, argparse.ArgumentTypeError) as exc:
         ap.error(str(exc))
     if len(turns) > 1:
         print(f"{len(turns)} turns of {args.dwell:g} s, about {len(turns) * args.dwell / 60:.0f} min per pass")
 
     bus = canbus.open_bus(args)
+    log_file = open(args.log, "w", newline="") if args.log else None
+    log = csv.writer(log_file) if log_file else None
+    if log:
+        log.writerow(["time", "id", "sa", "da", "pgn", "name", "dlc", "data"])
     sent = errors = heard = 0
     last_error = ""
     try:
@@ -264,6 +375,8 @@ def main():
         turn = -1
         next_switch = now
         next_status = now + args.status
+        sweep_index, sweep_value, sweep_orig = 0, -1, None
+        next_sweep = now + 2
         while True:
             now = time.monotonic()
             if now >= next_switch:
@@ -273,7 +386,7 @@ def main():
                 print(time.strftime("%H:%M:%S"), f"turn {turn % len(turns) + 1}/{len(turns)}: VECU at {describe_turn(vecus)}")
                 shown = set()
                 for name, period, msg in frames:
-                    if len(vecus) > 1 and name[:4] in ("VEP1", "CCVS"):
+                    if len(vecus) > 1 and name[:4] in ("VEP1", "CCVS", "FF02"):
                         continue
                     if name.startswith("extra") and name in shown:
                         continue
@@ -290,8 +403,27 @@ def main():
                 else:
                     sched.swap(frames, now)
                 if len(vecus) > 1:
-                    print(f"  VEP1 and CCVS1 every 100 ms from each of {' '.join(f'{sa:02X}' for sa in vecus)}")
+                    print(f"  VEP1, CCVS1 and FF02 every 100 ms from each of {' '.join(f'{sa:02X}' for sa in vecus)}")
                 next_switch = now + args.dwell if len(turns) > 1 else float("inf")
+            if sweep_index < len(sweeps) and now >= next_sweep:
+                label, smsg, sbyte = sweeps[sweep_index]
+                if sweep_orig is None:
+                    sweep_orig = smsg.data[sbyte]
+                sweep_value += 1
+                if sweep_value >= len(values):
+                    smsg.data[sbyte] = sweep_orig
+                    print(time.strftime("%H:%M:%S"), f"  sweep {label} done, back to {sweep_orig:02X}", flush=True)
+                    sweep_index, sweep_value, sweep_orig = sweep_index + 1, -1, None
+                    next_sweep = now + 2
+                    if sweep_index == len(sweeps):
+                        print(time.strftime("%H:%M:%S"), "  all sweeps done; replay keeps running", flush=True)
+                else:
+                    smsg.data[sbyte] = values[sweep_value]
+                    print(time.strftime("%H:%M:%S"), f"  sweep {label} = {values[sweep_value]:02X}  {bytes(smsg.data).hex(' ')}",
+                          flush=True)
+                    if log:
+                        log.writerow([f"{time.time():.4f}", "SWEEP", "", "", "", label, "", bytes(smsg.data).hex(" ")])
+                    next_sweep = now + args.sweep_step
             for msg in sched.due(now):
                 try:
                     bus.send(msg)
@@ -314,13 +446,18 @@ def main():
             for _ in range(200):
                 if msg is None:
                     break
-                if msg.is_rx and not msg.is_error_frame and msg.arbitration_id & 0xFF == CLUSTER_SA:
-                    heard += 1
+                if msg.is_rx and not msg.is_error_frame:
+                    if msg.arbitration_id & 0xFF == CLUSTER_SA:
+                        heard += 1
+                    if log:
+                        log.writerow(log_row(msg))
                 msg = bus.recv(timeout=0.001)
     except KeyboardInterrupt:
         pass
     finally:
         canbus.close_bus(bus)
+        if log_file:
+            log_file.close()
 
 
 if __name__ == "__main__":
