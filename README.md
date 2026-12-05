@@ -8,36 +8,46 @@ Simulator   ──────► SimHub     ────► bridge    ───
                                                        (fuel, air)        21844839-P01
 ```
 
-> **Status: bench testing (November 2026).** The cluster is powered on the
-> bench and both buses work in both directions. A scripted engine heartbeat
-> (`tools/can_wake.py`) moves the tach, oil pressure and coolant gauges; the
-> parking brake and "i" lamps are found. The speedo, odometer and the other
-> lamps are still open. See [messages.md](docs/messages.md) for what is
-> confirmed.
+> **Status: bench testing (December 2026).** Both buses work in both
+> directions. With a scripted engine and VECU heartbeat (`tools/can_wake.py`)
+> the tach, speedometer, oil pressure, coolant and DEF gauges follow the bus,
+> fuel and air follow analog inputs, and most telltales and LCD warnings are
+> mapped ([messages.md](docs/messages.md)). Not found yet: odometer, gear
+> display (in progress), turn signals, high beam, battery lamp, low-DEF lamp
+> and diff lock lamps.
 
 ## The vehicle ECU
 
-The cluster also expects to hear from the truck's vehicle ECU (VECU, MID 144).
-On the bench it logs the VECU as lost (SID 201), so the bridge may have to
-fake that ECU too. Volvo bulletins describe a "J1587 Communication Error"
-pop-up for this; it has not appeared on the bench.
+The cluster expects the truck's vehicle ECU (VECU, SA 0x11 / MID 144).
+Without it the cluster stores SID 201 (VECU lost) and the DID shows "J1587
+Communication Error with Vehicle ECU" when a menu is opened. J1587 PID 44
+from MID 144 (`90 2C C0`) plus an A:3 cycle clears it; `80 2C C0` (engine,
+SID 200) and `E8 2C C0` (airbag, SID 235) do the same.
+
+Road speed comes from the VECU's proprietary frame FF02 (ID `0CFF0211`),
+bytes 5-6, 1/256 km/h, low byte first. FF02 alone (10 ms) plus `90 2C C0`
+drives the speedometer; `can_wake.py --kmh` sends it. A real VECU
+(21720493-P02) on the bench sends `00 FE` (error) there, so its frames were
+logged and replayed to find this ([vecu_bench.md](docs/vecu_bench.md)).
 
 ## Repository layout
 
 | Path | What it is |
 |---|---|
-| [`docs/plan.md`](docs/plan.md) | The four-step plan from bench to game |
+| [`docs/plan.md`](docs/plan.md) | The four-step plan from bench to game, what is done and what the firmware must send |
 | [`docs/feasibility.md`](docs/feasibility.md) | Can it be done, what it costs, phases and risks |
 | [`docs/pinout.md`](docs/pinout.md) | Connector A/B/C pins confirmed so far, and what still needs a meter |
+| [`docs/wiring.md`](docs/wiring.md) | Bench wiring: power and the A:3 key relay, CAN1, J1708, ESP32-S3, logic analyzer, VECU, stalk board |
 | [`docs/harness.md`](docs/harness.md) | Annotated photos of the harness connectors, with wire colors and codes per cavity |
 | [`docs/parts.md`](docs/parts.md) | Parts list: bought, on hand, still to buy |
-| [`docs/sweep_plan.md`](docs/sweep_plan.md) | How to find the cluster's messages without a real truck |
-| [`docs/messages.md`](docs/messages.md) | Candidate J1939 PGNs and J1587 PIDs per gauge, plus a log of what's confirmed |
+| [`docs/sweep_plan.md`](docs/sweep_plan.md) | How messages are found without a real truck, sweep status, what is left |
+| [`docs/messages.md`](docs/messages.md) | Confirmed J1939 PGNs and J1587 PIDs per gauge and lamp, what was tried, what's left |
 | [`docs/data_links.md`](docs/data_links.md) | Notes from Volvo bulletin 371-44: bus topology, MIDs, data link fault codes, voltages, termination |
-| [`docs/stalk.md`](docs/stalk.md) | Stalk buttons, DID menus, cluster self test and fault code screens, with bench steps |
+| [`docs/stalk.md`](docs/stalk.md) | Stalk buttons and the 4-button bench board, DID menus, cluster self test and fault code screens |
 | [`docs/analog.md`](docs/analog.md) | Fuel, air and DEF gauge inputs, measured needle maps, MCP4728 drive |
-| [`firmware/`](firmware/README.md) | ESP32-S3 firmware: J1708 to USB bridge and a bench button on GPIO41 (stage 1 only) |
-| [`tools/`](tools/) | Bus listeners and senders, the engine heartbeat, the sweep (camera, bus watch, button), logic analyzer capture and cross-check |
+| [`docs/vecu_bench.md`](docs/vecu_bench.md) | Real VECU on the bench: pins, logging, replay, how road speed was found |
+| [`firmware/`](firmware/README.md) | ESP32-S3 firmware (stage 1): J1708 to USB bridge, GPIO41 button, GPIO7 speed-sensor output, GPIO48 J1708 status LED |
+| [`tools/`](tools/) | Bus listeners and senders, the engine/VECU heartbeat with replay and replay sweeps, sweeps (bus watch, button), the telltale hand test, logic analyzer capture and cross-check |
 
 ## Hardware
 
@@ -48,7 +58,10 @@ pop-up for this; it has not appeared on the bench.
 - XY-485 style RS-485 module (TVS protected, 4.7 kΩ bias fitted, auto
   direction) for J1708, with its 120 Ω terminator (R9, "121") removed
 - CANable 2.0 (120 Ω jumper fitted) with python-can or SavvyCAN for listening and sweeping from a PC
-- 8-channel logic analyzer, and a push button on GPIO41 to mark changes during sweeps
+- 8-channel logic analyzer, and a push button on GPIO41 to mark changes during sweeps and hand tests
+- LCUS-1 USB relay on A:3 (the key), for scripted key cycles
+- 4-button board on the stalk inputs A:4-A:7 (menu buttons)
+- Used VECU 21720493-P02 with pigtails (logged once to find road speed; not needed to drive the cluster)
 - Bench power supply, current-limited to about 1 A for the first power-up
 
 Full list with prices in [docs/parts.md](docs/parts.md).
@@ -59,9 +72,13 @@ The goal is every gauge and telltale the cluster supports working in game.
 Details in [docs/plan.md](docs/plan.md).
 
 1. **Bench bring-up and listen:** done.
-2. **Sweep and map:** in progress. Standard PGNs done; J1587 PIDs partly swept; analog gauges (fuel, air) and DEF mapped; proprietary CAN range still to do.
-3. **ESP32-S3 firmware:** CAN1 and J1708 traffic, analog stand-ins, values over USB serial.
-4. **Game link:** SimHub or scs-sdk bridge from ATS/ETS2 telemetry.
+2. **Sweep and map:** mostly done. Engine gauges, speedometer, DEF, fuel,
+   air, and most telltales and LCD warnings are mapped. Gear display (FF2B
+   byte 2) is being mapped. Left: odometer, turn signals, high beam, battery,
+   low-DEF and diff lock lamps.
+3. **ESP32-S3 firmware:** stage 1 (J1708 bridge, button, VSS output, status
+   LED) done; stage 2, which drives the cluster on its own, is next.
+4. **Game link:** SimHub or scs-sdk bridge from ATS/ETS2 telemetry; not started.
 
 ## License
 

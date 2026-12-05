@@ -1,0 +1,189 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1560 900" width="1560" height="900" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14">
+  <title>VECU bench wiring: 2012 Volvo VNL cluster with a real VECU</title>
+  <defs>
+    <g id="gnd">
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#111" stroke-width="2.5"/>
+      <line x1="-12" y1="10" x2="12" y2="10" stroke="#111" stroke-width="2.5"/>
+      <line x1="-8" y1="15" x2="8" y2="15" stroke="#111" stroke-width="2.5"/>
+      <line x1="-4" y1="20" x2="4" y2="20" stroke="#111" stroke-width="2.5"/>
+    </g>
+  </defs>
+  <style>
+    .box { fill: #f7f7f4; stroke: #333; stroke-width: 2; }
+    .title { font-weight: 700; font-size: 16px; }
+    .small { font-size: 12.5px; fill: #333; }
+    .pin { font-size: 13px; font-weight: 600; }
+    .warn { font-size: 12.5px; fill: #b00020; font-weight: 600; }
+    .w { fill: none; stroke-width: 3; stroke-linejoin: round; }
+    .v12 { stroke: #d62828; }
+    .key { stroke: #e85d04; }
+    .gndw { stroke: #111; }
+    .canh { stroke: #d4a000; }
+    .canl { stroke: #1a9b3c; }
+    .ja { stroke: #7b3fbf; }
+    .jb { stroke: #2a6fdb; }
+    .v33 { stroke: #f08c00; }
+    .sig { stroke: #555; }
+    .vss { stroke: #0a8f8f; }
+    .dot { fill: #111; }
+  </style>
+
+  <rect x="0" y="0" width="1560" height="900" fill="#ffffff"/>
+
+  <text x="30" y="40" font-size="22" font-weight="700">VECU bench: real VECU on the same power, CAN1 and J1708 as the cluster</text>
+  <text x="30" y="64" class="small">VECU 21720493-P02 pins from the Volvo VN/VHD US07 wiring diagram (doc 20758328). Match each pigtail wire by its printed code and ring it out before power-up. Logic analyzer and B:23 as in stage 1, not shown.</text>
+
+  <!-- ===== Bench PSU ===== -->
+  <rect class="box" x="30" y="100" width="170" height="230" rx="6"/>
+  <text x="115" y="128" class="title" text-anchor="middle">Bench PSU</text>
+  <text x="115" y="150" class="small" text-anchor="middle">12–13.5 V</text>
+  <text x="115" y="168" class="small" text-anchor="middle">raise the current limit</text>
+  <text x="115" y="186" class="small" text-anchor="middle">if the VECU needs it</text>
+  <text x="115" y="204" class="small" text-anchor="middle">output floating</text>
+  <text x="188" y="135" class="pin" text-anchor="end" fill="#d62828">+</text>
+  <text x="188" y="305" class="pin" text-anchor="end">−</text>
+  <path class="w gndw" d="M200 300 H215 V310"/>
+  <use href="#gnd" x="215" y="310"/>
+
+  <!-- + rail -->
+  <path class="w v12" d="M200 130 H240 V370"/>
+  <circle class="dot" cx="240" cy="130" r="4"/><circle class="dot" cx="240" cy="190" r="4"/>
+
+  <!-- Row 1: cluster A:1, always on -->
+  <path class="w v12" d="M240 130 H280 M330 130 H620"/>
+  <!-- Row 2: key -->
+  <path class="w v12" d="M240 190 H280 M330 190 H380"/>
+  <path class="w key" d="M480 190 H620"/>
+  <circle class="dot" cx="580" cy="190" r="4"/>
+  <path class="w key" d="M580 190 V520 H620"/>
+  <!-- Row 3: VECU battery -->
+  <path class="w v12" d="M240 370 H280 M330 370 H520 V580 H620"/>
+
+  <!-- fuses -->
+  <g stroke="#333" stroke-width="2" fill="#fff">
+    <rect x="280" y="122" width="50" height="16" rx="3"/><rect x="280" y="182" width="50" height="16" rx="3"/><rect x="280" y="362" width="50" height="16" rx="3"/>
+  </g>
+  <g stroke="#333" stroke-width="1.5"><line x1="280" y1="130" x2="330" y2="130"/><line x1="280" y1="190" x2="330" y2="190"/><line x1="280" y1="370" x2="330" y2="370"/></g>
+  <text x="305" y="114" class="small" text-anchor="middle">F1 2 A</text>
+  <text x="305" y="174" class="small" text-anchor="middle">F2 1 A</text>
+  <text x="305" y="354" class="small" text-anchor="middle">F4 10 A</text>
+  <text x="420" y="122" class="small">always on</text>
+  <text x="380" y="352" class="small">always on</text>
+
+  <!-- key switch / relay -->
+  <rect x="380" y="170" width="100" height="40" rx="4" fill="#fff" stroke="#333" stroke-width="2"/>
+  <text x="430" y="186" class="small" text-anchor="middle">S2 KEY or</text>
+  <text x="430" y="202" class="small" text-anchor="middle">USB relay (NC)</text>
+  <text x="430" y="228" class="small" text-anchor="middle">idle = key on</text>
+
+  <!-- ===== Cluster ===== -->
+  <rect class="box" x="620" y="100" width="280" height="280" rx="8"/>
+  <text x="760" y="260" class="title" text-anchor="middle" font-size="18">Volvo VNL cluster</text>
+  <text x="760" y="282" class="small" text-anchor="middle">21844839-P01 · SA 0x17 / MID 140</text>
+  <text x="630" y="135" class="pin">A:1 Battery +12 V</text>
+  <text x="630" y="195" class="pin">A:3 F15 key +12 V</text>
+  <text x="630" y="335" class="pin">A:2 Ground</text>
+  <path class="w gndw" d="M620 330 H600 V340"/>
+  <use href="#gnd" x="600" y="340"/>
+  <text x="890" y="175" class="pin" text-anchor="end">A:15 CAN1 H</text>
+  <text x="890" y="215" class="pin" text-anchor="end">A:16 CAN1 L</text>
+  <text x="890" y="305" class="pin" text-anchor="end">A:17 J1708 +</text>
+  <text x="890" y="345" class="pin" text-anchor="end">A:18 J1708 −</text>
+
+  <!-- ===== VECU ===== -->
+  <rect class="box" x="620" y="480" width="280" height="320" rx="8"/>
+  <text x="760" y="690" class="title" text-anchor="middle" font-size="18">VECU (A17)</text>
+  <text x="760" y="712" class="small" text-anchor="middle">21720493-P02 · SA 0x11 / MID 144</text>
+  <text x="760" y="730" class="small" text-anchor="middle">B:15, A:6: leave open</text>
+  <text x="630" y="525" class="pin">A:7 + A:14 key</text>
+  <text x="630" y="585" class="pin">A:13 Battery +12 V</text>
+  <text x="630" y="645" class="pin">A:12 Ground</text>
+  <path class="w gndw" d="M620 640 H600 V650"/>
+  <use href="#gnd" x="600" y="650"/>
+  <text x="890" y="535" class="pin" text-anchor="end">C:4 CAN1 H</text>
+  <text x="890" y="575" class="pin" text-anchor="end">C:5 CAN1 L</text>
+  <text x="890" y="635" class="pin" text-anchor="end">C:2 J1587 +</text>
+  <text x="890" y="675" class="pin" text-anchor="end">C:1 J1587 −</text>
+  <text x="890" y="765" class="pin" text-anchor="end">B:6 VSS +</text>
+  <text x="890" y="790" class="pin" text-anchor="end">B:25 ~8 V supply: open</text>
+
+  <!-- ===== CAN1 rails ===== -->
+  <path class="w canh" d="M900 170 H1180 M960 170 V530 M900 530 H960"/>
+  <path class="w canl" d="M900 210 H1180 M990 210 V570 M900 570 H990"/>
+  <circle class="dot" cx="960" cy="170" r="4"/><circle class="dot" cx="990" cy="210" r="4"/>
+  <circle class="dot" cx="960" cy="530" r="4"/><circle class="dot" cx="990" cy="570" r="4"/>
+
+  <!-- ===== J1708 rails ===== -->
+  <path class="w ja" d="M900 300 H1180 M1040 300 V630 M900 630 H1040"/>
+  <path class="w jb" d="M900 340 H1180 M1070 340 V670 M900 670 H1070"/>
+  <circle class="dot" cx="1040" cy="300" r="4"/><circle class="dot" cx="1070" cy="340" r="4"/>
+  <circle class="dot" cx="1040" cy="630" r="4"/><circle class="dot" cx="1070" cy="670" r="4"/>
+  <text x="30" y="862" class="small">CAN1: twisted pair, 120 Ω CANable jumper fitted, ≈60 Ω H to L with power off. J1708: twisted pair, no terminator.</text>
+
+  <!-- ===== CANable ===== -->
+  <rect class="box" x="1180" y="130" width="220" height="110" rx="6"/>
+  <text x="1192" y="175" class="small">H</text>
+  <text x="1192" y="215" class="small">L</text>
+  <text x="1300" y="160" class="title" text-anchor="middle">CANable 2.0</text>
+  <text x="1300" y="196" class="small" text-anchor="middle">logs CAN1 · engine frames</text>
+  <text x="1300" y="214" class="small" text-anchor="middle">120 Ω jumper: ON</text>
+  <text x="1300" y="232" class="small" text-anchor="middle">USB → PC</text>
+  <path class="w gndw" d="M1400 220 H1430 V230"/>
+  <use href="#gnd" x="1430" y="230"/>
+
+  <!-- ===== XY-485 ===== -->
+  <rect class="box" x="1180" y="280" width="220" height="130" rx="6"/>
+  <text x="1192" y="305" class="small">A</text>
+  <text x="1192" y="345" class="small">B</text>
+  <text x="1300" y="310" class="title" text-anchor="middle">XY-485</text>
+  <text x="1300" y="330" class="warn" text-anchor="middle">R9 120 Ω removed</text>
+  <text x="1300" y="348" class="small" text-anchor="middle">as in stage 1</text>
+  <text x="1226" y="402" class="small" text-anchor="middle">VCC</text>
+  <text x="1286" y="402" class="small" text-anchor="middle">TXD</text>
+  <text x="1346" y="402" class="small" text-anchor="middle">RXD</text>
+  <path class="w gndw" d="M1400 390 H1430 V400"/>
+  <use href="#gnd" x="1430" y="400"/>
+
+  <!-- XY-485 to ESP32 -->
+  <path class="w v33" d="M1226 410 V520"/>
+  <path class="w sig" d="M1286 410 V520"/>
+  <path class="w sig" d="M1346 410 V520"/>
+
+  <!-- ===== ESP32-S3 ===== -->
+  <rect class="box" x="1180" y="520" width="300" height="240" rx="8"/>
+  <text x="1226" y="540" class="small" text-anchor="middle">3V3</text>
+  <text x="1286" y="540" class="small" text-anchor="middle">IO17</text>
+  <text x="1346" y="540" class="small" text-anchor="middle">IO18</text>
+  <text x="1330" y="580" class="title" text-anchor="middle">ESP32-S3 bridge</text>
+  <text x="1200" y="606" class="small">J1708 ↔ USB, GPIO41 button</text>
+  <text x="1200" y="624" class="small">IO7: VSS square wave, 3.3 V, 50%</text>
+  <text x="1200" y="642" class="small">(not needed: speed comes from FF02)</text>
+  <text x="1200" y="668" class="warn">GPIOs are 3.3 V only</text>
+  <text x="1192" y="765" class="small" dy="-12">IO7</text>
+  <text x="1420" y="740" class="small" text-anchor="middle">USB → PC</text>
+  <path class="w gndw" d="M1330 760 V780"/>
+  <use href="#gnd" x="1330" y="780"/>
+  <text x="1350" y="796" class="small">GND</text>
+
+  <!-- ===== Speed sensor drive ===== -->
+  <path class="w vss" d="M1180 760 H1130 M1080 760 H900"/>
+  <rect x="1080" y="751" width="50" height="18" rx="2" fill="#fff" stroke="#333" stroke-width="2"/>
+  <text x="1105" y="745" class="small" text-anchor="middle">1 kΩ</text>
+  <text x="30" y="840" class="small">VSS: B:6 idles ~2.5 V; GPIO7 via 1 kΩ, no capacitor. B:20 empty in this pigtail; B:25 (CB25A1) is the ~8 V sensor supply, never ground it. The VECU ignored the square wave (CCVS1/FF02 speed stayed error).</text>
+
+  <!-- ===== Legend ===== -->
+  <rect x="30" y="440" width="370" height="290" rx="6" fill="#fff" stroke="#999" stroke-width="1.5"/>
+  <text x="46" y="466" class="title">Legend</text>
+  <g>
+    <line x1="46" y1="488" x2="96" y2="488" class="w v12"/><text x="108" y="493" class="small">+12 V battery, fused, always on</text>
+    <line x1="46" y1="512" x2="96" y2="512" class="w key"/><text x="108" y="517" class="small">+12 V key (switch or relay)</text>
+    <line x1="46" y1="536" x2="96" y2="536" class="w canh"/><text x="108" y="541" class="small">CAN1 H</text>
+    <line x1="46" y1="560" x2="96" y2="560" class="w canl"/><text x="108" y="565" class="small">CAN1 L</text>
+    <line x1="46" y1="584" x2="96" y2="584" class="w ja"/><text x="108" y="589" class="small">J1708 + (A)</text>
+    <line x1="46" y1="608" x2="96" y2="608" class="w jb"/><text x="108" y="613" class="small">J1708 − (B)</text>
+    <line x1="46" y1="632" x2="96" y2="632" class="w vss"/><text x="108" y="637" class="small">Speed sensor drive</text>
+    <line x1="46" y1="656" x2="96" y2="656" class="w sig"/><text x="108" y="661" class="small">3.3 V logic / supply</text>
+    <circle class="dot" cx="71" cy="680" r="4"/><text x="108" y="685" class="small">Joined (a crossing without a dot is not)</text>
+    <use href="#gnd" x="71" y="694"/><text x="108" y="709" class="small">Common ground: one bench ground for all</text>
+  </g>
+</svg>

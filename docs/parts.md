@@ -5,6 +5,7 @@
 | Part | Cost (USD) | Notes |
 |---|---|---|
 | Volvo VNL cluster 21844839-P01 (2012) | 144 | Arrived 2026-10-29 |
+| Used VECU 21720493-P02 with harness pigtails | | Arrived 2026-12-03. Logged and replayed to find road speed (FF02); not needed to drive the cluster ([vecu_bench.md](vecu_bench.md)) |
 | Matching harness set | ~97 | Separate source |
 | SN65HVD230 CAN transceiver module | ~5 | The S3 has a CAN controller but no transceiver |
 | XY-485 RS-485 module (TVS, 3–30 V, auto direction) | ~8 | J1708. Remove R9 ("121", 120 Ω). Bias R1/R2 ("472", 4.7 kΩ) are already right for J1708 |
@@ -21,16 +22,16 @@
 | 120 Ω resistors | CAN1 termination (see [pinout](pinout.md#termination)) |
 | Resistance decade box | Find the range each analog gauge wants |
 | Inline fuses | Fused 12 V to the cluster |
-| Push button on GPIO41 | Marks a lamp or needle change during sweeps |
-| 4-button board (KEY1-KEY4 + common) | Stalk/menu buttons, common pin at +12 V ([stalk.md](stalk.md#bench-stalk-board)) |
+| Push button on GPIO41 | Marks a lamp or needle change during sweeps and hand tests |
+| 4-button board (KEY1-KEY4 + common) + 4x 1 kΩ axial | Stalk/menu buttons, common pin at +12 V, 1 kΩ inline per KEY ([stalk.md](stalk.md#bench-stalk-board)) |
+| LCUS-1 USB relay (CH340) | Key cycles on A:3 from scripts (`relay_latch_test.py`) ([wiring.md](wiring.md#power)) |
 
 ## Still to buy
 
 | Part | Approx. cost | Use |
 |---|---|---|
-| MCP4728 DAC + BSS138 I2C level shifter | $10 | Fuel and both brake air gauges ([analog.md](analog.md)); MCP6002 + 2N7002 if fuel needs a sink buffer |
-| Toggle switches, twisted pair wire (if not on hand) | $5–10 | Separate switches for A:1 and A:3, bus wiring |
-| 4x 1 kΩ axial, 1/4 W+ | <$1 | Inline on stalk inputs A:4-A:7 |
+| MCP4728 DAC + BSS138 I2C level shifter | $10 | Both brake air gauges and fuel ([analog.md](analog.md)) |
+| MCP6002 op-amp + 2N7002 MOSFET | $2 | Fuel sink buffer: the MCP4728 can't sink the fuel input's ~20 mA |
 
 ## Notes on the J1708 transceiver
 

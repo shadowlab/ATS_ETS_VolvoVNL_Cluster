@@ -18,6 +18,7 @@ part numbers.
 | Self tests: Telltales light about 5 s; Gauge test drives every needle between its end stops; Display test lights the whole LCD until Esc; Speaker test plays each sound and names it. Esc cancels any test | DID manual p. 73 |
 | Password-protected items (key symbol): Fleet Limits, Fleet ID, Reset. 4 digits, default 0000, entered with Up/Down + Enter | DID manual |
 | Driving menu "Vehicle Messages" shows active faults | DID manual |
+| On this bench the Non-Driving menu locks only while engine rpm > 0 (EEC1); road speed and parking brake make no difference | Bench |
 
 ## Bench stalk board
 
@@ -46,12 +47,6 @@ steering wheel buttons (C:22/C:25/C:30) are PWM and not on this board.
 
 ## Inferred, not yet checked
 
-- "Parked" most likely means road speed 0 plus parking brake set, from
-  CCVS1 (VECU, SA 0x27 on our bench) or J1587 PID 70 from MID 144
-  (`90 46 80`). `can_wake.py` sends parking brake *released* by default;
-  `--park` sets it.
-- Gauge test should move the speedometer even though no speed message has
-  moved it yet, which would show whether the motor and pointer work.
 - Older VNL clusters drop the engine data link during self test and need a
   key cycle (A:3) afterwards for the needles to follow data again.
 - The steering wheel buttons may instead go through the steering wheel
@@ -61,10 +56,9 @@ steering wheel buttons (C:22/C:25/C:30) are PWM and not on this board.
 
 Cluster on A:1, A:2, A:3, B:23; CAN1 and J1708 connected.
 
-1. Meter, cluster on, nothing on A:4-A:7: measure each pin to A:2. Near 0 V:
-   go on. Near 12 V: stop, the inputs are active-low; report the reading.
-2. Wire four momentary push buttons, each from the +12 V rail through a
-   1 kΩ resistor to A:4 (Enter), A:5 (Esc), A:6 (Up), A:7 (Down). Never hold
+1. Inputs are active-high (+12 V through 1 kΩ works).
+2. Wire the [4-button board](#bench-stalk-board): common to +12 V, each KEY
+   through 1 kΩ to A:4 (Enter), A:5 (Esc), A:6 (Up), A:7 (Down). Never hold
    one longer than 60 s.
 3. Start the heartbeat, parked, and log J1708 in a second window:
    ```
@@ -141,8 +135,9 @@ Cluster on A:1, A:2, A:3, B:23; CAN1 and J1708 connected.
   pop-up no longer shows when the menu opens.
 - Same setup plus `can_wake.py --kmh 50` (brake released) and an A:3 cycle:
   speedometer stays at 0. The cluster's fault list still shows SID 201
-  FMI 12 active with the count frozen at 4, so it looks like a stored code
-  that isn't re-evaluated.
+  FMI 12 active with the count frozen at 4. (Later found: `90 2C C0`, PID 44
+  from MID 144, every 0.5 s plus an A:3 cycle clears SID 201; the speedo
+  reads FF02 from SA 11, not CCVS1, see [messages.md](messages.md).)
 - Plain J1587 clear-all from MID 172 (`AC C3 03 8C 00 C0`, PID 195, 1 s for
   ~5 s, MID 144 replies running): ignored, fault list unchanged.
 
@@ -153,9 +148,8 @@ Cluster on A:1, A:2, A:3, B:23; CAN1 and J1708 connected.
 - Same two replies for the other modules (MIDs 130, 136, 146, 216, 223, 232).
 - Wrapped clear-all from MID 172: `AC FE 8C 06 D4 C3 03 8C 00 C0`.
 
-- Speedometer: find the message that drives it (motor proven by Gauge test).
-- DEF lamp: find what lights it (low-DEF threshold or a DM1 lamp).
-- Map the lamps in the telltale photo to messages ([messages.md](messages.md)).
+- Lamps in the telltale photo not yet mapped: turn signals, high beam,
+  battery, low-DEF, diff locks ([messages.md](messages.md)).
 - Steering wheel buttons on C:22 / C:25 / C:30: PWM coding unknown; low
   priority.
 
