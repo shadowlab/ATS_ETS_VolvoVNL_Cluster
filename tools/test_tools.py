@@ -168,6 +168,29 @@ class VecuBenchTest(unittest.TestCase):
         pdu1 = can_wake.log_row(can.Message(arbitration_id=0x18EF1711, data=b"\x01", is_extended_id=True))
         self.assertEqual(pdu1[2:5], ["11", "17", "EF00"])
 
+    def test_load_replay(self):
+        import os
+        import tempfile
+        rows = ["time,id,sa,da,pgn,name,dlc,data"]
+        for i in range(20):
+            t = 100 + i * 0.01
+            rows.append(f"{t:.4f},0CFF0211,11,FF,FF02,,8,fc 81 01 fe 00 fe 00 ff")
+            rows.append(f"{t:.4f},0C000011,11,00,0000,,8,ef ff ff af ff ff ff ff")
+            if i % 10 == 0:
+                rows.append(f"{t:.4f},18FEF111,11,FF,FEF1,CCVS1,8,f3 00 fe 10 00 ff 00 ff")
+            rows.append(f"{t:.4f},18FEF117,17,FF,FEF1,,8,00 00 00 00 00 00 00 00")
+        with tempfile.NamedTemporaryFile("w", suffix=".csv", delete=False) as f:
+            f.write("\n".join(rows))
+        try:
+            frames = can_wake.load_replay(f.name, 0x11, ["FEF1:F3 00 32"])
+        finally:
+            os.unlink(f.name)
+        by_id = {msg.arbitration_id: (period, bytes(msg.data)) for _, period, msg in frames}
+        self.assertEqual(set(by_id), {0x0CFF0211, 0x0C000011, 0x18FEF111})
+        self.assertEqual(by_id[0x0C000011][0], 0.01)
+        self.assertAlmostEqual(by_id[0x18FEF111][0], 0.1)
+        self.assertEqual(by_id[0x18FEF111][1], bytes([0xF3, 0x00, 0x32]) + b"\xff" * 5)
+
     def test_vss_frame(self):
         frame = j1708_listen.vss_frame(400)
         self.assertEqual(frame[:4], bytes([0xFE, 0x7E, 0x90, 0x01]))

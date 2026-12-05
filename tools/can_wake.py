@@ -13,6 +13,10 @@ sends everything from one place, in one loop that also reads (and so drains)
 the adapter. A status line every --status seconds shows frames sent, send
 errors and frames heard from the cluster. Ctrl+C stops.
 
+--replay vecu_can.csv sends every frame SA --replay-sa (default 11) sent in
+an earlier --log, at its logged id and period, so a real VECU's traffic can
+be played back without it; --replay-set "FEF1:F3 00 32 ..." changes one PGN.
+
 Which frames the cluster needs is not known yet; this is a test, see
 docs/messages.md.
 """
@@ -20,6 +24,7 @@ docs/messages.md.
 import argparse
 import csv
 import threading
+from collections import Counter
 import time
 
 import can
@@ -75,6 +80,50 @@ def parse_extra(text):
         return [can_send.build_message(int(pgn, 16), a, payload) for a in sas]
     except ValueError:
         raise argparse.ArgumentTypeError(f"expected PGN:SA:DATA in hex (SA may be a range like 00-FD), got {text!r}")
+
+
+def load_replay(path, sa, overrides=()):
+    """Frames from SA `sa` in a can_wake/--log CSV, as (name, period s, message).
+
+    Each CAN id is sent with its most common payload at its median period, with
+    the id (priority, PDU1 destination) exactly as logged. Ids that cycle
+    through many payloads (more than 4, like a rotating fault list) are left
+    out. overrides are
+    "PGN:DATA" strings that replace that PGN's payload, e.g. a speed in CCVS1.
+    """
+    times, payloads = {}, {}
+    with open(path, newline="") as f:
+        for row in csv.DictReader(f):
+            if row.get("sa", "").upper() != f"{sa:02X}" or not row.get("data"):
+                continue
+            can_id = int(row["id"], 16)
+            times.setdefault(can_id, []).append(float(row["time"]))
+            payloads.setdefault(can_id, Counter())[row["data"]] += 1
+    swaps = {}
+    for text in overrides:
+        try:
+            pgn, data = text.split(":", 1)
+            swaps[int(pgn, 16)] = can_send.parse_hex(data)
+        except ValueError:
+            raise argparse.ArgumentTypeError(f"expected PGN:DATA in hex, got {text!r}")
+    frames = []
+    for can_id, ts in sorted(times.items()):
+        if len(payloads[can_id]) > 4:
+            continue
+        gaps = sorted(b - a for a, b in zip(ts, ts[1:]))
+        period = max(0.01, round(gaps[len(gaps) // 2], 2)) if gaps else 1.0
+        _, pgn, _, _ = j1939.parse_id(can_id)
+        data = swaps.pop(pgn, None)
+        if data is None:
+            data = bytes.fromhex(payloads[can_id].most_common(1)[0][0].replace(" ", ""))
+        data = data + b"\xFF" * (8 - len(data))
+        frames.append((f"replay {pgn:04X}", period,
+                       can.Message(arbitration_id=can_id, data=data, is_extended_id=True)))
+    if swaps:
+        raise argparse.ArgumentTypeError(f"--replay-set PGN not in the log: {', '.join(f'{p:04X}' for p in swaps)}")
+    if not frames:
+        raise argparse.ArgumentTypeError(f"no frames from SA {sa:02X} in {path}")
+    return frames
 
 
 def describe_turn(sas):
@@ -258,12 +307,19 @@ def main():
                          "SA may be a range, e.g. FE56:00-FD:7D, to send it from every address at once")
     ap.add_argument("--extra-period", type=float, default=0.1, help="seconds between --extra frames (default 0.1)")
     ap.add_argument("--status", type=float, default=5, help="seconds between status lines (default 5)")
+    ap.add_argument("--replay", metavar="CSV", help="also send every frame one source sent in a --log CSV "
+                    "(most common payload, logged period and id), e.g. a real VECU's log")
+    ap.add_argument("--replay-sa", default="11", help="source address to replay from --replay, hex (default 11, VECU)")
+    ap.add_argument("--replay-set", action="append", default=[], metavar="PGN:DATA",
+                    help="replace that PGN's payload in the replay, e.g. FEF1:F3 00 32 10 00 FF 00 FF; repeatable")
     ap.add_argument("--log", help="CSV file to write every frame heard on the bus to (not our own)")
     args = ap.parse_args()
     try:
         turns = parse_vecu(args.vecu, args.group)
         extras = [(f"extra {i + 1}", args.extra_period, msg)
                   for i, text in enumerate(args.extra) for msg in parse_extra(text)]
+        if args.replay:
+            extras += load_replay(args.replay, int(args.replay_sa, 16), args.replay_set)
     except (ValueError, argparse.ArgumentTypeError) as exc:
         ap.error(str(exc))
     if len(turns) > 1:
