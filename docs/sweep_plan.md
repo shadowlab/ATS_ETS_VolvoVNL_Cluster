@@ -7,9 +7,9 @@ swept. Results go in [messages.md](messages.md#confirmed-on-the-bench).
 Tools: CANable 2.0 (python-can), the ESP32 J1708 bridge on COM11, the logic
 analyzer, and in `tools/`: `telltale_step.py` (hand tests, one plan step at a
 time), `can_wake.py --replay-sweep` (VECU frames) and `sweep_watch.py`
-([runbook](../tools/README.md#camera-sweep)). Changes are caught by bus
-watch (`--camera none`) and the GPIO41 button (presses logged next to the
-value being sent); no camera.
+([runbook](../tools/README.md#sweeps)). Changes are caught by the bus
+watch (the cluster's own CAN/J1708 output) and the GPIO41 button (presses
+logged next to the value being sent).
 
 ## Status (2026-12-05)
 
@@ -75,7 +75,7 @@ CAN3 goes to the radio, LECM and steering wheel module. Skip unless something
 on the display needs it; then find its bitrate (250 or 500 kbit/s) and sweep
 it the same way.
 
-## Checking without a camera
+## Cross-checking from logs
 
 - `la_capture.py capture` alongside, then `sweep_crosscheck.py --la <csv>`
   lists candidates that changed the cluster's own J1708 output.
