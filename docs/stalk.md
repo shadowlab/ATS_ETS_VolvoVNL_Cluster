@@ -19,10 +19,33 @@ part numbers.
 | Password-protected items (key symbol): Fleet Limits, Fleet ID, Reset. 4 digits, default 0000, entered with Up/Down + Enter | DID manual |
 | Driving menu "Vehicle Messages" shows active faults | DID manual |
 
+## Bench stalk board
+
+A 4-button board (S1-S4, 5-pin header: KEY1-KEY4 plus a common pin
+silkscreened GND; optional capacitor pads C1-C4 across each switch). Each
+button closes its KEY pin to the common pin.
+**Common pin = +12 V** despite its GND label (bench tested: +12 V through a
+resistor into A:4-A:7 works). Each KEY pin goes through its own inline 1 kΩ
+axial resistor (1/4 W or more, heat shrink) to the cluster pin. Never hold a
+button longer than 60 s (PSID 47-50 FMI 12).
+
+| Board pin | Cluster pin | DID function |
+|---|---|---|
+| GND (common) | +12 V rail (fused, same as A:3) | |
+| KEY1 | A:6 Up | Scroll up, value + |
+| KEY2 | A:7 Down | Scroll down, value − |
+| KEY3 | A:5 Esc | Back, cancel |
+| KEY4 | A:4 Enter | Open menu, select |
+
+Header order doesn't follow KEY numbers on every batch: ring out each
+button to its pin with a meter before wiring. Leave C1-C4 empty (if fitted,
+they must be rated 25 V or more).
+
+No firmware involved: the board is wired straight to the harness. The
+steering wheel buttons (C:22/C:25/C:30) are PWM and not on this board.
+
 ## Inferred, not yet checked
 
-- Stalk inputs are active-high with a pull-down inside the cluster, so an
-  idle pin reads near 0 V. Check with a meter before wiring buttons.
 - "Parked" most likely means road speed 0 plus parking brake set, from
   CCVS1 (VECU, SA 0x27 on our bench) or J1587 PID 70 from MID 144
   (`90 46 80`). `can_wake.py` sends parking brake *released* by default;

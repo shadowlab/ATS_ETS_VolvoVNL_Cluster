@@ -22,6 +22,7 @@
 | Resistance decade box | Find the range each analog gauge wants |
 | Inline fuses | Fused 12 V to the cluster |
 | Push button on GPIO41 | Marks a lamp or needle change during sweeps |
+| 4-button board (KEY1-KEY4 + common) | Stalk/menu buttons, common pin at +12 V ([stalk.md](stalk.md#bench-stalk-board)) |
 
 ## Still to buy
 
@@ -29,6 +30,7 @@
 |---|---|---|
 | MCP4728 DAC + BSS138 I2C level shifter | $10 | Fuel and both brake air gauges ([analog.md](analog.md)); MCP6002 + 2N7002 if fuel needs a sink buffer |
 | Toggle switches, twisted pair wire (if not on hand) | $5–10 | Separate switches for A:1 and A:3, bus wiring |
+| 4x 1 kΩ axial, 1/4 W+ | <$1 | Inline on stalk inputs A:4-A:7 |
 
 ## Notes on the J1708 transceiver
 

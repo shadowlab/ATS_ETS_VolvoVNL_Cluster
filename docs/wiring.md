@@ -134,6 +134,19 @@ Notes:
   ESP32's place on the XY-485 (VCC, TXD, RXD, GND) for `j1708_listen.py`
   instead.
 
+## Stalk buttons (4-button board)
+
+| From | Through | To |
+|---|---|---|
+| PSU + (after F2, so off with KEY) | | Board common pin (silkscreened GND) |
+| KEY1 | 1 kΩ | A:6 Up |
+| KEY2 | 1 kΩ | A:7 Down |
+| KEY3 | 1 kΩ | A:5 Esc |
+| KEY4 | 1 kΩ | A:4 Enter |
+
+The common pin is +12 V; the stalk inputs are active-high. Not connected to
+the ESP32-S3. Details: [stalk.md](stalk.md#bench-stalk-board).
+
 ## Logic analyzer (8 channels)
 
 | Channel | Probe | What you see |

@@ -30,7 +30,8 @@ the GPIO41 button when a lamp changes. Bit-by-bit sweeps then pin down which byt
 
 The bridge in `firmware/` sends the CAN1 and J1708 traffic the cluster
 expects, drives the analog inputs through digital pots or a DAC, and takes
-gauge values over USB serial.
+gauge values over USB serial. Stalk buttons need no firmware: the 4-button
+board is wired straight to A:4-A:7 at +12 V ([stalk.md](stalk.md#bench-stalk-board)).
 
 ## 4. Game link
 
