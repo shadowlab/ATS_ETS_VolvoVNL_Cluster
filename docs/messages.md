@@ -124,6 +124,7 @@ frames from `can_wake.py --vecu none --rpm 700`):
 Square wave GPIO7 → 1 kΩ → B:6 (B:25 = ~8 V sensor supply, open; B:6 idles
 2.5 V) at 0/50/100/200 Hz: no frame changed, CCVS1 speed stayed 0xFE00.
 Same with the square wave running through a key cycle, and with fake TECU ETC1 (F002 SA 03, output shaft 1200 rpm) + ETC2 (F005, gear 8, D): every VECU frame unchanged.
+Fake ABS EBC2 (FEBF SA 0B, front axle 50 km/h): unchanged too. Next: VECU unplugged, `can_wake.py --replay vecu_can.csv --replay-set "FEF1:F3 00 32 10 00 FF 00 FF"`.
 
 ## Tried without effect
 
