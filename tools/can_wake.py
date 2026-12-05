@@ -312,6 +312,8 @@ def main():
     ap.add_argument("--replay-sa", default="11", help="source address to replay from --replay, hex (default 11, VECU)")
     ap.add_argument("--replay-set", action="append", default=[], metavar="PGN:DATA",
                     help="replace that PGN's payload in the replay, e.g. FEF1:F3 00 32 10 00 FF 00 FF; repeatable")
+    ap.add_argument("--replay-skip", default="", metavar="PGN,PGN",
+                    help="leave these PGNs out of the replay, e.g. 0000,FF2B, to find which frames are needed")
     ap.add_argument("--replay-sweep", metavar="PGN:BYTE[,PGN:BYTE...]",
                     help="step bytes (1-8) of replayed PGNs through 00-FF, one after another, e.g. FF02:3,FF02:5; "
                          "PGN:* sweeps every byte that isn't FF. Each byte goes back to its logged value when done. "
@@ -324,7 +326,9 @@ def main():
         extras = [(f"extra {i + 1}", args.extra_period, msg)
                   for i, text in enumerate(args.extra) for msg in parse_extra(text)]
         if args.replay:
-            extras += load_replay(args.replay, int(args.replay_sa, 16), args.replay_set)
+            skip = {f"replay {int(p, 16):04X}" for p in args.replay_skip.replace(" ", "").split(",") if p}
+            extras += [f for f in load_replay(args.replay, int(args.replay_sa, 16), args.replay_set)
+                       if f[0] not in skip]
         sweeps = []   # (label, message, byte index)
         for item in (args.replay_sweep or "").replace(" ", "").split(","):
             if not item:
