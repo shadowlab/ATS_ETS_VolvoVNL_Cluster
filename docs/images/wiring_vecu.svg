@@ -104,8 +104,8 @@
   <text x="890" y="575" class="pin" text-anchor="end">C:5 CAN1 L</text>
   <text x="890" y="635" class="pin" text-anchor="end">C:2 J1587 +</text>
   <text x="890" y="675" class="pin" text-anchor="end">C:1 J1587 −</text>
-  <text x="890" y="765" class="pin" text-anchor="end">B:6 VSS +</text>
-  <text x="890" y="790" class="pin" text-anchor="end">B:25 ~8 V supply: open</text>
+  <text x="890" y="765" class="pin" text-anchor="end">B:6 VSS signal</text>
+  <text x="890" y="790" class="pin" text-anchor="end">B:25 VSS supply</text>
 
   <!-- ===== CAN1 rails ===== -->
   <path class="w canh" d="M900 170 H1180 M960 170 V530 M900 530 H960"/>
@@ -157,7 +157,7 @@
   <text x="1330" y="580" class="title" text-anchor="middle">ESP32-S3 bridge</text>
   <text x="1200" y="606" class="small">J1708 ↔ USB, GPIO41 button</text>
   <text x="1200" y="624" class="small">IO7: VSS square wave, 3.3 V, 50%</text>
-  <text x="1200" y="642" class="small">(not needed: speed comes from FF02)</text>
+  <text x="1200" y="642" class="small">(bridge firmware FE 7E command)</text>
   <text x="1200" y="668" class="warn">GPIOs are 3.3 V only</text>
   <text x="1192" y="765" class="small" dy="-12">IO7</text>
   <text x="1420" y="740" class="small" text-anchor="middle">USB → PC</text>
@@ -169,7 +169,9 @@
   <path class="w vss" d="M1180 760 H1130 M1080 760 H900"/>
   <rect x="1080" y="751" width="50" height="18" rx="2" fill="#fff" stroke="#333" stroke-width="2"/>
   <text x="1105" y="745" class="small" text-anchor="middle">1 kΩ</text>
-  <text x="30" y="840" class="small">VSS: B:6 idles ~2.5 V; GPIO7 via 1 kΩ, no capacitor. B:20 empty in this pigtail; B:25 (CB25A1) is the ~8 V sensor supply, never ground it. The VECU ignored the square wave (CCVS1/FF02 speed stayed error).</text>
+  <path class="w" stroke="#999" stroke-dasharray="6 4" d="M900 785 H950"/>
+  <text x="960" y="790" class="warn">open: ~8 V supply, never ground</text>
+  <text x="30" y="840" class="small">Speed input: B:6 idles ~2.5 V; the 3.3 V square wave from IO7 crosses it. B:20 is empty in this pigtail. The VECU is only needed for logging; replaying its frames drives the speedo without it.</text>
 
   <!-- ===== Legend ===== -->
   <rect x="30" y="440" width="370" height="290" rx="6" fill="#fff" stroke="#999" stroke-width="1.5"/>

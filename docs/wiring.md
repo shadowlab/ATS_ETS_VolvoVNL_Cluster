@@ -184,9 +184,12 @@ don't fight.
 ## VECU (logging only)
 
 A real VECU (21720493-P02, SA 0x11 / MID 144) goes on the same power,
-CAN1 and J1708 lines as the cluster, to log what it sends. Pins from the
-Volvo VN/VHD US07 wiring diagram (doc 20758328, VECU = A17, sheets AE-AH);
-match each pigtail wire by its printed code and ring it out before power-up.
+CAN1 and J1708 lines as the cluster, to log what it sends. Only needed for
+logging: the cluster runs without it once its frames are replayed. Pins from
+the Volvo VN/VHD US07 wiring diagram (doc 20758328, VECU = A17, sheets
+AE-AH); match each pigtail wire by its printed code
+(annotated photos: [A](images/harness/vecu_A.jpg), [B](images/harness/vecu_B.jpg), [C](images/harness/vecu_C.jpg)). Logging and replay steps:
+[vecu_bench.md](vecu_bench.md).
 
 ![VECU bench wiring](images/wiring_vecu.svg)
 
@@ -197,16 +200,16 @@ match each pigtail wire by its printed code and ring it out before power-up.
 | A:7, A:14 | F15F1, F15D2 | Key-switch feed (F15) | Same switch or relay output as cluster A:3 |
 | C:4 / C:5 | J1939HN1 / J1939LN1 | CAN1 H / L | Cluster A:15 / A:16 |
 | C:2 / C:1 | J1587HN7 / J1587LN7 | J1708 + / − | Cluster A:17 / A:18 |
-| B:6 | CB6A1 | Vehicle speed sensor signal (idles ~2.5 V) | ESP32 GPIO7 through 1 kΩ, no capacitor |
-| B:20 | CB20A1 | Speed sensor − (Eaton/Meritor) | Empty in this pigtail |
-| B:25 | CB25A1 | Speed sensor supply, ~8 V key-on (I-Shift) | Leave open, never ground |
+| B:6 | CB6A1 | Speed sensor signal (idles ~2.5 V) | ESP32 GPIO7 through 1 kΩ |
+| B:25 | CB25A1 | Speed sensor supply, ~8 V key-on (I-Shift wiring) | **Leave open, never ground** |
+| B:20 | CB20A1 | Speed sensor − (Eaton/Meritor wiring) | Empty in this pigtail |
 | B:15, A:6 | MB15A1, F15E4 | EMS relay coil out, I-Shift/Allison key feed | Leave open |
 
-Connector C is the small middle plug (yellow/green pairs). The VECU is a
-stub on CAN1, so the termination stays as above (two 120 Ω, ~60 Ω total).
-The CANable and the ESP32 bridge stay on the bus as monitors.
+Connector C is the small 5-cavity plug (C:3 empty; yellow/green CAN pair).
+The VECU is a stub on CAN1, so the termination stays as above (two 120 Ω,
+~60 Ω total). The CANable and the ESP32 bridge stay on the bus as monitors.
 
-Speed input: a 3.3 V 50% square wave from GPIO7 (`j1708_listen.py --vss`).
-The VECU ignored it at 0-200 Hz (CCVS1 and FF02 speed stayed at error), so
-the speedo is driven by sending FF02 instead and the VECU is not needed on
-the final bench ([vecu_bench.md](vecu_bench.md)).
+Speed input: a 3.3 V 50% square wave from GPIO7 (bridge firmware `FE 7E`
+command) crosses B:6's 2.5 V idle level. At 0-200 Hz no VECU frame changed
+([messages.md](messages.md)); the speedo was found by replaying the log
+instead.
