@@ -32,6 +32,7 @@ against the paid SAE documents.
 | 2026-11-03 | J1708 | `90 47 FF` (MID 144, PID 71, data FF) | White "i" lamp on |
 | 2026-11-25 | J1708 | `90 2C C0` (MID 144, PID 44 warning lamps off) every 0.5 s, running before an A:3 cycle | SID 201 (VECU lost) goes inactive, then leaves the fault report. MID 140 DTC guide: SID 201 = "PID 44 missing >30 s" |
 | 2026-12-04 | CAN | Real-VECU replay (`can_wake.py --replay vecu_can.csv`, SA 0x11) with FF02 `0CFF0211` bytes 5-6 = road speed, 1/256 km/h, low byte first (`FC 81 01 FE 00 50 00 FF` = 80 km/h) | **Speedo follows** (80 and 160 km/h checked); seat belt lamp comes on when moving. Real VECU sends `00 FE` (error) |
+| 2026-12-04 | CAN | FF02 alone from SA 0x11 (replay of the other VECU frames off; J1708 `90 2C C0` running) | Speedo follows. `can_wake.py` now sends FF02 with `--kmh` (default VECU SA 11) |
 | 2026-11-30 | J1708 | `90 46 00`, `90 47 00` | P and "i" lamps off again |
 
 The cluster holds the last value it got (P still on 30 s after the send

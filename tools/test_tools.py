@@ -93,6 +93,8 @@ class WakeTest(unittest.TestCase):
         self.assertEqual(bytes(frames["CCVS1"].data[:3]), b"\xf3\x00\x32")
         self.assertEqual(bytes(frames["VEP1"].data[4:]), b"\x14\x01\x14\x01")
         self.assertEqual(frames["VEP1"].arbitration_id, 0x18FEF727)
+        self.assertEqual(frames["FF02"].arbitration_id, 0x0CFF0227)
+        self.assertEqual(bytes(frames["FF02"].data), bytes([0xFC, 0x81, 0x01, 0xFE, 0x00, 0x32, 0x00, 0xFF]))
         parked = {name: msg for name, _, msg in can_wake.heartbeats(0x27, 0, 0, 13.8, park=True)}
         self.assertEqual(parked["CCVS1"].data[0], 0xF7)
 

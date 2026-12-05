@@ -1,6 +1,6 @@
 """Play a simulated truck to the cluster: key-on, then engine and VECU heartbeats.
 
-    python can_wake.py --interface gs_usb --channel 0 --vecu 27,21,31 --dwell 30 --rpm 1000 --kmh 50
+    python can_wake.py --interface gs_usb --channel 0 --rpm 1000 --kmh 80
 
 Starts with the key off (nothing sent) for --off seconds, then sends all the
 frames below together, at their usual J1939 rates. With several --vecu
@@ -162,6 +162,11 @@ def heartbeats(vecu, rpm, kmh, volts, park=False):
             # CCVS1: parking brake (SPN 70, byte 1 bits 4-3: 00 released, 01 set), wheel-based speed.
             ("CCVS1" + tag(sa), 0.1, build_message(0xFEF1, sa, bytes([0xF7 if park else 0xF3])
                                                    + speed_raw.to_bytes(2, "little"))),
+            # Volvo VECU FF02: bytes 5-6 road speed, 1/256 km/h. This is what the speedo shows
+            # (2026-12-04); the other bytes are as a real VECU 21720493 sends them.
+            ("FF02" + tag(sa), 0.01 if len(vecus) == 1 else 0.1, build_message(0xFF02, sa, bytes([0xFC, 0x81, 0x01, 0xFE])
+                                                  + speed_raw.to_bytes(2, "little") + bytes([0x00, 0xFF]),
+                                                  priority=3)),
         ]
     return vecu_frames + [
         # EEC1 with real-looking torque fields, as an engine sends it.
@@ -291,8 +296,8 @@ class CanSender:
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     canbus.add_bus_args(ap)
-    ap.add_argument("--vecu", default="27",
-                    help="VECU source addresses in hex, comma separated, tried in turn (default 27). "
+    ap.add_argument("--vecu", default="11",
+                    help="VECU source addresses in hex, comma separated, tried in turn (default 11, the real VECU's). "
                          "A range like 01-0F sends from all of them at once; 'sweep' covers 01-FD in groups; "
                          "'none' sends no VECU frames (a real VECU is on the bus)")
     ap.add_argument("--group", type=int, default=16, help="addresses per turn for --vecu sweep (default 16)")
@@ -375,7 +380,7 @@ def main():
                 print(time.strftime("%H:%M:%S"), f"turn {turn % len(turns) + 1}/{len(turns)}: VECU at {describe_turn(vecus)}")
                 shown = set()
                 for name, period, msg in frames:
-                    if len(vecus) > 1 and name[:4] in ("VEP1", "CCVS"):
+                    if len(vecus) > 1 and name[:4] in ("VEP1", "CCVS", "FF02"):
                         continue
                     if name.startswith("extra") and name in shown:
                         continue
@@ -392,7 +397,7 @@ def main():
                 else:
                     sched.swap(frames, now)
                 if len(vecus) > 1:
-                    print(f"  VEP1 and CCVS1 every 100 ms from each of {' '.join(f'{sa:02X}' for sa in vecus)}")
+                    print(f"  VEP1, CCVS1 and FF02 every 100 ms from each of {' '.join(f'{sa:02X}' for sa in vecus)}")
                 next_switch = now + args.dwell if len(turns) > 1 else float("inf")
             if sweep_index < len(sweeps) and now >= next_sweep:
                 label, smsg, sbyte = sweeps[sweep_index]
