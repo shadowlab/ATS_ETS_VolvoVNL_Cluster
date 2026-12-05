@@ -10,13 +10,13 @@ against the paid SAE documents.
 | Gauge or light | J1939 (PGN, SPN) | J1587 PID | In ATS telemetry |
 |---|---|---|---|
 | Tachometer | EEC1 61444 (0xF004), SPN 190 | 190 | Yes |
-| Speedometer | CCVS1 65265 (0xFEF1), SPN 84 | 84 | Yes |
+| Speedometer | **Confirmed:** Volvo FF02 from SA 0x11 (VECU), bytes 5-6 = 1/256 km/h, low byte first (below). CCVS1 does not move it | 84: no effect | Yes |
 | Coolant temperature | ET1 65262 (0xFEEE), SPN 110 | 110 | Yes |
 | Oil pressure | EFL/P1 65263 (0xFEEF), SPN 100 | 100 | Yes |
 | Battery voltage | VEP1 65271 (0xFEF7), SPN 168 | 168 | Yes |
 | Odometer | VDHR 65217 (0xFEC1), SPN 917 | 245 | Yes |
-| DEF level | AT1T1I 65110 (0xFE56), SPN 1761, byte 1 0.4 %/bit; **confirmed, needs SA 00 and SA 01** | n/a | Yes (AdBlue) |
-| Parking brake, cruise | CCVS1 65265 | n/a | Yes |
+| DEF level | AT1T1I 65110 (0xFE56), SPN 1761, byte 1 0.4 %/bit; **confirmed, from SA 00 alone** | n/a | Yes (AdBlue) |
+| Parking brake, cruise | Cruise: CCVS1 65265 from SA 0x11, **confirmed** (below) | Parking brake: MID 144 PID 70, **confirmed** (below) | Yes |
 | Check engine / stop lamps | DM1 65226 (0xFECA) lamp bits | n/a | Partly |
 | Fuel level, air pressures | Analog on connector B ([analog.md](analog.md)) | 96, 117, 118 | Yes |
 | Airbag (SRS) | n/a: the SRS module (A15) is on J1587 only | MID 232 PID 44 (`E8 2C ..`), see below | No |

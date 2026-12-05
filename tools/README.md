@@ -14,9 +14,9 @@ PC-side scripts for the bench. Install with `pip install -r requirements.txt`
 | `flash_ci.ps1` | Flashes the ESP32-S3 J1708 bridge from a CI build and logs J1708 for a few seconds ([firmware/](../firmware/README.md)) |
 | `button_test.py` | Checks the ESP32's GPIO41 "I saw a change" button reaches the PC once per press |
 | `sweep_crosscheck.py` | Finds sweep candidates that changed the cluster's own CAN/J1708 traffic, from the logs, without the camera |
-| `can_wake.py` | Plays a simulated truck: engine and VECU heartbeats, key-on, VECU address cycling |
+| `can_wake.py` | Plays a simulated truck: engine and VECU heartbeats, key-on, VECU address cycling; `--extra` adds frames (DEF: `--extra "FE56:00:7D 41"`) |
 | `relay_latch_test.py` | Heartbeat on, latches the parking brake lamp (`90 46 FF`), key cycles A:3 through the USB relay, asks if it cleared: does a key cycle on A:3 clear latched lamps |
-| `telltale_step.py` | Hand test of lamps: heartbeat on, sends one plan step at a time (`telltale_plans/`; CAN steps take PGN and SA lists, e.g. `can_groups`), you type what lit; answers in `telltales/<plan>.csv`, resumable |
+| `telltale_step.py` | Hand test of lamps: heartbeat with the engine FEC0-FEFF fill, `80/90/E8 2C C0` and `88 31 00` in the background (keeps SID 200/201/235 and the ABS lamp clear), sends one plan step at a time (`telltale_plans/`; CAN steps take PGN and SA lists, e.g. `can_groups`), you type what lit; answers in `telltales/<plan>.csv`, resumable |
 | `sweep_watch.py` | J1939 or J1587 sweep, with engine heartbeat and a bus check first; camera, bus watch or the GPIO41 button catch changes; logs hits |
 | `canbus.py`, `j1939.py`, `j1587.py` | Shared helpers; `canbus.py` opens the CAN adapter, including candleLight on Windows |
 | `test_*.py` | Offline checks: `python -m unittest test_tools test_canbus test_selftest test_j1708_selftest test_la_capture test_sweep_watch test_sweep_crosscheck test_button test_telltale_step` |
@@ -253,8 +253,10 @@ remove or rename it, so only the copy from `libusb-package` gets loaded.
 ## Camera sweep
 
 `sweep_watch.py` sends each candidate frame for a second, watches the
-cluster through a camera, and records anything that changes. It's built
-around DroidCam over USB, which shows up as a normal camera number.
+cluster, and records anything that changes. The current setup is
+`--camera none`: the bus watch and the GPIO41 button catch changes. The PC
+camera mode below (DroidCam over USB) still works but glare gives false
+hits.
 
 Setup:
 
