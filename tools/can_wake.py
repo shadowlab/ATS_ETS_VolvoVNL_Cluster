@@ -323,6 +323,8 @@ def main():
                     help="step bytes (1-8) of replayed PGNs through 00-FF, one after another, e.g. FF02:3,FF02:5; "
                          "PGN:* sweeps every byte that isn't FF. Each byte goes back to its logged value when done. "
                          "Press the button when something changes")
+    ap.add_argument("--sweep-values", metavar="HEX,HEX",
+                    help="with --replay-sweep: send only these values (hex), e.g. 00,20,40,60,80,A0,C0,E0")
     ap.add_argument("--sweep-step", type=float, default=1.0, help="seconds per --replay-sweep value (default 1)")
     ap.add_argument("--log", help="CSV file to write every frame heard on the bus to (not our own)")
     args = ap.parse_args()
@@ -347,8 +349,12 @@ def main():
                 if not 0 <= i < 8:
                     raise ValueError(f"--replay-sweep byte must be 1-8, got {item!r}")
                 sweeps.append((f"{int(pgn_text, 16):04X}:{i + 1}", msg, i))
+        values = [int(v, 16) for v in args.sweep_values.replace(" ", "").split(",") if v] if args.sweep_values \
+            else list(range(256))
+        if any(not 0 <= v <= 0xFF for v in values):
+            raise ValueError("--sweep-values must be hex bytes 00-FF")
         if sweeps:
-            print(f"Sweeping {len(sweeps)} bytes, about {len(sweeps) * 256 * args.sweep_step / 60:.0f} min: "
+            print(f"Sweeping {len(sweeps)} bytes, about {len(sweeps) * len(values) * args.sweep_step / 60:.0f} min: "
                   + " ".join(label for label, _, _ in sweeps))
     except (ValueError, argparse.ArgumentTypeError) as exc:
         ap.error(str(exc))
@@ -404,7 +410,7 @@ def main():
                 if sweep_orig is None:
                     sweep_orig = smsg.data[sbyte]
                 sweep_value += 1
-                if sweep_value > 0xFF:
+                if sweep_value >= len(values):
                     smsg.data[sbyte] = sweep_orig
                     print(time.strftime("%H:%M:%S"), f"  sweep {label} done, back to {sweep_orig:02X}", flush=True)
                     sweep_index, sweep_value, sweep_orig = sweep_index + 1, -1, None
@@ -412,8 +418,8 @@ def main():
                     if sweep_index == len(sweeps):
                         print(time.strftime("%H:%M:%S"), "  all sweeps done; replay keeps running", flush=True)
                 else:
-                    smsg.data[sbyte] = sweep_value
-                    print(time.strftime("%H:%M:%S"), f"  sweep {label} = {sweep_value:02X}  {bytes(smsg.data).hex(' ')}",
+                    smsg.data[sbyte] = values[sweep_value]
+                    print(time.strftime("%H:%M:%S"), f"  sweep {label} = {values[sweep_value]:02X}  {bytes(smsg.data).hex(' ')}",
                           flush=True)
                     if log:
                         log.writerow([f"{time.time():.4f}", "SWEEP", "", "", "", label, "", bytes(smsg.data).hex(" ")])
