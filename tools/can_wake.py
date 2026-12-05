@@ -141,6 +141,50 @@ def log_row(msg):
             f"{pgn:04X}", j1939.pgn_name(pgn), msg.dlc, bytes(msg.data).hex(" ")]
 
 
+class SweepAnswers:
+    """Reads what the person saw for each --replay-sweep value without stopping the send loop.
+
+    stdin is read in a thread; the main loop polls. Answers go to a CSV
+    (byte, value hex, value binary, what was seen), appended so a run can be split.
+    """
+
+    def __init__(self, path, stream=None):
+        import queue
+        import sys
+        self._lines = queue.Queue()
+        self._file = open(path, "a", newline="")
+        self._csv = csv.writer(self._file)
+        if self._file.tell() == 0:
+            self._csv.writerow(["time", "byte", "value", "bits", "seen"])
+        self.waiting = False
+        stream = stream or sys.stdin
+        threading.Thread(target=self._read, args=(stream,), daemon=True).start()
+
+    def _read(self, stream):
+        for line in stream:
+            self._lines.put(line.rstrip("\r\n"))
+
+    def ask(self, label, value):
+        print(f"  >> {label} = {value:02X} ({value:08b}): what does the LCD / gear box show? "
+              "(Enter = nothing, r = previous value)", flush=True)
+        self.waiting = True
+
+    def poll(self):
+        try:
+            line = self._lines.get_nowait()
+        except Exception:
+            return None
+        self.waiting = False
+        return line
+
+    def record(self, label, value, seen):
+        self._csv.writerow([time.strftime("%H:%M:%S"), label, f"{value:02X}", f"{value:08b}", seen])
+        self._file.flush()
+
+    def close(self):
+        self._file.close()
+
+
 def heartbeats(vecu, rpm, kmh, volts, park=False):
     """(name, period in s, message) for every frame of one simulated truck.
 
@@ -326,6 +370,9 @@ def main():
     ap.add_argument("--sweep-values", metavar="HEX,HEX",
                     help="with --replay-sweep: send only these values (hex), e.g. 00,20,40,60,80,A0,C0,E0")
     ap.add_argument("--sweep-step", type=float, default=1.0, help="seconds per --replay-sweep value (default 1)")
+    ap.add_argument("--sweep-ask", metavar="CSV",
+                    help="with --replay-sweep: hold each value until you type what the cluster shows and press "
+                         "Enter (empty = nothing changed), saved to this CSV; 'r' repeats the previous value")
     ap.add_argument("--log", help="CSV file to write every frame heard on the bus to (not our own)")
     args = ap.parse_args()
     try:
@@ -377,6 +424,7 @@ def main():
         next_status = now + args.status
         sweep_index, sweep_value, sweep_orig = 0, -1, None
         next_sweep = now + 2
+        answers = SweepAnswers(args.sweep_ask) if args.sweep_ask and sweeps else None
         while True:
             now = time.monotonic()
             if now >= next_switch:
@@ -405,6 +453,14 @@ def main():
                 if len(vecus) > 1:
                     print(f"  VEP1, CCVS1 and FF02 every 100 ms from each of {' '.join(f'{sa:02X}' for sa in vecus)}")
                 next_switch = now + args.dwell if len(turns) > 1 else float("inf")
+            if answers and answers.waiting:
+                line = answers.poll()
+                if line is not None:
+                    if line.strip().lower() == "r":
+                        sweep_value -= 2 if sweep_value > 0 else 1   # the step below adds one back
+                    else:
+                        answers.record(sweeps[sweep_index][0], values[sweep_value], line.strip())
+                    next_sweep = now
             if sweep_index < len(sweeps) and now >= next_sweep:
                 label, smsg, sbyte = sweeps[sweep_index]
                 if sweep_orig is None:
@@ -423,7 +479,11 @@ def main():
                           flush=True)
                     if log:
                         log.writerow([f"{time.time():.4f}", "SWEEP", "", "", "", label, "", bytes(smsg.data).hex(" ")])
-                    next_sweep = now + args.sweep_step
+                    if answers:
+                        answers.ask(label, values[sweep_value])
+                        next_sweep = float("inf")
+                    else:
+                        next_sweep = now + args.sweep_step
             for msg in sched.due(now):
                 try:
                     bus.send(msg)
@@ -456,6 +516,8 @@ def main():
         pass
     finally:
         canbus.close_bus(bus)
+        if answers:
+            answers.close()
         if log_file:
             log_file.close()
 
