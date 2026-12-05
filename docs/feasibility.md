@@ -12,13 +12,14 @@ temperature moving, then several weeks of trial and error for the rest.
 | Power and ground | A:1 battery (always on), A:2 the only ground, A:3 key-switch feed; A:1 + A:3 wake it, A:3 acts as the key | — |
 | J1939 CAN1 | A:15/A:16, 250 kbit/s; cluster is SA 0x17; bench needs the CANable's 120 Ω | — |
 | J1708/J1587 | A:17/A:18, 9600 baud; cluster is MID 140; VECU, engine and airbag "present" via PID 44 | — |
-| Gauges | Tach, oil pressure, coolant from SA 00; DEF from FE56; speedometer from FF02 (SA 11) | Odometer, gear display |
+| Gauges on the bus | Tach, oil pressure, coolant from SA 00; DEF from FE56; speedometer from VECU FF02 (SA 11) | Odometer, gear display (FF2B byte 2, in progress) |
 | Analog gauges | Fuel and both brake air gauges mapped ([analog.md](analog.md)) | Build the MCP4728 drive |
 | Telltales and display | Most lamps and LCD warnings mapped ([messages.md](messages.md)) | Turn signals, high beam, battery, low-DEF, diff locks |
 | CAN3 | Radio, LECM, steering wheel module | Not needed for gauges |
 
-What's left survived every J1587 and J1939 sweep; the next step is more
-replay sweeps of the real VECU's frames.
+What's left survived every J1587 and blind J1939 sweep. A real VECU was
+logged and its frames replayed with one byte swept at a time; that found road
+speed and the gear/PTO LCD field, and is the method for the rest.
 
 Full pin tables: [pinout.md](pinout.md). Parts: [parts.md](parts.md).
 
@@ -43,8 +44,8 @@ the 2011–2013 VNL wiring diagram (bridgeplan 21849527, sheets BA and BB).
   J1708 transceiver covers the gauges.
 - **The cluster wants its VECU.** Without it the cluster logs SID 201 and
   shows "J1587 Communication Error with Vehicle ECU" when a menu opens.
-  `90 2C C0` (MID 144 PID 44) clears it. Road speed also comes from the
-  VECU, as Volvo proprietary FF02 (SA 0x11), found by logging a real VECU.
+  `90 2C C0` (MID 144 PID 44) clears it. Road speed comes from the VECU's
+  proprietary FF02, not CCVS1, so the bridge fakes the VECU (SA 0x11) too.
 - **ACC input, no ignition input.** B:23 is fed from the accessory (ACC)
   rail through fuse F02, but no cluster pin connects to the ignition rail.
   A:3 is fed from F15, the battery supply to the key switch, which stays
@@ -58,7 +59,8 @@ the 2011–2013 VNL wiring diagram (bridgeplan 21849527, sheets BA and BB).
   (ESP32 + CAN + SimHub), and a VW Constellation truck cluster on xsimulator
   that drives the steppers directly.
 - **No real truck to capture from.** Messages are found by listening first,
-  then sweeping. See [sweep_plan.md](sweep_plan.md).
+  then sweeping; VECU frames by logging a used VECU on the bench and
+  replaying them. See [sweep_plan.md](sweep_plan.md).
 
 ## Hardware
 
@@ -67,12 +69,13 @@ the 2011–2013 VNL wiring diagram (bridgeplan 21849527, sheets BA and BB).
 | Bridge | ESP32-S3: CAN1 on the built-in TWAI controller, J1708 on a UART |
 | CAN1 transceiver | SN65HVD230 module |
 | J1708 transceiver | XY-485 (auto direction, 4.7 kΩ bias already fitted; remove R9) |
-| Sniffing | CANable 2.0 with SavvyCAN; 8-channel logic analyzer for J1708 |
+| Sniffing | CANable 2.0 with python-can; 8-channel logic analyzer for J1708 |
+| Reference | Used VECU 21720493-P02, logged once; not needed to drive the cluster |
 | Spare | ESP32-CAN-X2, for CAN3 or as a second sniffer |
 | Analog stand-ins | MCP4728 DAC; op-amp + MOSFET sink buffer for fuel |
 
 **Cost so far:** about $241 for the cluster and harness, plus about $60 for
-the transceivers, CANable and logic analyzer. Only the DAC and fuel buffer
+the transceivers, CANable and logic analyzer, plus the used VECU. Only the DAC and fuel buffer
 (about $12) remain, so the whole build lands around **$310 to $320**, well
 under the original $360 to $650 estimate.
 
@@ -90,11 +93,12 @@ beams and backlight.
 |---|---|---|---|
 | 1. Bench power | Cluster wakes | Easy | Done |
 | 2. Listen | Log what the cluster sends on CAN1 and J1708, including requests | Easy | Done |
-| 3. Standard J1939 | Tach, speedo, coolant, oil, voltage move | Moderate | Done (speedo via the VECU's FF02) |
+| 3. Standard J1939 | Tach, speedo, coolant, oil, voltage move | Moderate | Done; speedo needed Volvo FF02 |
 | 4. J1587 and VECU | VECU lost fault (SID 201) cleared | Moderate to hard | Done (`90 2C C0`) |
 | 5. Analog gauges | Fuel and air pressure needles | Moderate | Mapped; drive hardware to build |
-| 6. Telltales and display | Blinkers, high beam, warnings, display pages | Hard | Most mapped; blinkers, high beam and a few lamps open |
-| 7. ATS link | SimHub feeding everything | Easy | Not started |
+| 6. Telltales and display | Blinkers, high beam, warnings, display pages | Hard | Most mapped; gear display in progress; blinkers, high beam and a few lamps open |
+| 7. ESP32-S3 bridge | Drives the cluster on its own | Moderate | Stage 1 (J1708 bridge) done |
+| 8. ATS link | SimHub feeding everything | Easy | Not started |
 
 ## Risks and fallbacks
 

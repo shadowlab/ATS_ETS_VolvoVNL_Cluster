@@ -5,7 +5,7 @@
 | Part | Cost (USD) | Notes |
 |---|---|---|
 | Volvo VNL cluster 21844839-P01 (2012) | 144 | Arrived 2026-10-29 |
-| Used VECU 21720493-P02 with harness pigtails | | Arrived 2026-12-03; its log found the speedo message ([vecu_bench.md](vecu_bench.md)) |
+| Used VECU 21720493-P02 with harness pigtails | | Arrived 2026-12-03. Logged and replayed to find road speed (FF02); not needed to drive the cluster ([vecu_bench.md](vecu_bench.md)) |
 | Matching harness set | ~97 | Separate source |
 | SN65HVD230 CAN transceiver module | ~5 | The S3 has a CAN controller but no transceiver |
 | XY-485 RS-485 module (TVS, 3–30 V, auto direction) | ~8 | J1708. Remove R9 ("121", 120 Ω). Bias R1/R2 ("472", 4.7 kΩ) are already right for J1708 |
@@ -22,8 +22,9 @@
 | 120 Ω resistors | CAN1 termination (see [pinout](pinout.md#termination)) |
 | Resistance decade box | Find the range each analog gauge wants |
 | Inline fuses | Fused 12 V to the cluster |
-| Push button on GPIO41 | Marks a lamp or needle change during sweeps |
-| LCUS-1 USB relay (CH340) | Power-cycles A:3 (the key) from the PC ([wiring.md](wiring.md#power)) |
+| Push button on GPIO41 | Marks a lamp or needle change during sweeps and hand tests |
+| 4-button board (KEY1-KEY4 + common) + 4x 1 kΩ axial | Stalk/menu buttons, common pin at +12 V, 1 kΩ inline per KEY ([stalk.md](stalk.md#bench-stalk-board)) |
+| LCUS-1 USB relay (CH340) | Key cycles on A:3 from scripts (`relay_latch_test.py`) ([wiring.md](wiring.md#power)) |
 
 ## Still to buy
 

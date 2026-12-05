@@ -1,8 +1,9 @@
 # VECU bench
 
 Goal: log what a real VECU (P/N 21720493-P02, SA 0x11 / MID 144) sends to the
-cluster while its speed-sensor input sees a square wave, then replay those
-frames without it. Pins are from the Volvo VN/VHD US07 wiring diagram
+cluster, then replay those frames without it. Done: road speed is FF02
+bytes 5-6 (results in [messages.md](messages.md)); the VECU is no longer
+needed on the bench. Pins are from the Volvo VN/VHD US07 wiring diagram
 (doc 20758328), VECU = A17, sheets AE-AH. Each wire carries its printed
 circuit code; match the pigtail wires by that code.
 
@@ -52,7 +53,7 @@ setting decides the real scale.
 
 ## Logging run
 
-Flash the bridge with this PR's build first (`.\flash_ci.ps1 -Port COM11 -Pr 18`).
+Bridge firmware from main (`.\flash_ci.ps1 -Port COM11`).
 Two windows, both logging with wall-clock times so the CSVs line up:
 
     python can_wake.py --interface gs_usb --channel 0 --vecu none --rpm 700 --log vecu_can.csv
@@ -63,9 +64,26 @@ only one sending VECU messages. Press the GPIO41 button when the speedo moves;
 the press lands in vecu_j1708.csv. Repeat with `--rpm 0` to see whether the
 VECU only reports speed with the engine running.
 
-## After the log
+## Results
 
-- Frames from SA 11 / MID 144 that only appear, or change, after the VSS step
-  are the speed candidates.
-- Replay them with the VECU unplugged: `can_wake.py --vecu none --extra PGN:11:DATA`
-  and `j1708_listen.py --send "90 ..."`.
+- The VECU sends FF02 every 10 ms with road speed `00 FE` (error) and CCVS1
+  with speed 0xFE00 (error). The square wave on B:6 (0-200 Hz, also through
+  a key cycle), fake TECU (ETC1/ETC2 from SA 03) and fake ABS (EBC2 from
+  SA 0B) changed nothing: it never reported a speed.
+- Replay with the VECU unplugged (`can_wake.py --replay vecu_can.csv`) plus a
+  full `--replay-sweep` of FF02/FF2B/FF3C moved the speedo at FF02 byte 6.
+- Confirmed: FF02 bytes 5-6 = road speed, 1/256 km/h, low byte first
+  (`FC 81 01 FE 00 50 00 FF` = 80 km/h; 80 and 160 km/h checked). FF02 alone
+  from SA 11 plus J1708 `90 2C C0` is enough; `can_wake.py --kmh` sends it.
+  Seat belt lamp comes on with speed (C:3 unwired).
+- Also found by the sweep: FF02 byte 2 (status field, unmapped) and FF2B
+  byte 2 (LCD PTO and gear numbers, being mapped).
+
+Frame table and the full list of what was tried: [messages.md](messages.md).
+Replay options: [tools README](../tools/README.md#vecu-replay).
+
+## Left
+
+- Minimum frame set: which other SA 11 frames (TSC1, FF2B, FF3C, FFA1,
+  FFBA, AMB) the cluster needs at all (`--replay-skip`).
+- FF2B byte 2 map (gear display / RNDM box), FF02 byte 2, FF3C.

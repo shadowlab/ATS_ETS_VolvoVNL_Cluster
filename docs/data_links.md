@@ -93,7 +93,8 @@ SA 00; CAN was sent while A:3 was off (no ACKs); or SA 00 once sent
 FEC0-FEFF and then stopped (keep that fill running, all FF, 1 s).
 
 J1939 source addresses the cluster responds to: 0x00 engine (heartbeat,
-DM1, FE56, DPFC1), 0x03 transmission (TRF1), 0x11 VECU (CCVS1 cruise, FF02 road speed).
+DM1, FE56, DPFC1), 0x03 transmission (TRF1), 0x11 VECU (FF02 road speed,
+FF2B LCD gear/PTO field, CCVS1 cruise).
 Details in [messages.md](messages.md).
 
 ## Electrical

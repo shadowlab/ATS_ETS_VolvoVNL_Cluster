@@ -10,7 +10,7 @@ against the paid SAE documents.
 | Gauge or light | J1939 (PGN, SPN) | J1587 PID | In ATS telemetry |
 |---|---|---|---|
 | Tachometer | EEC1 61444 (0xF004), SPN 190 | 190 | Yes |
-| Speedometer | **Confirmed:** Volvo FF02 from SA 0x11 (VECU), bytes 5-6 = 1/256 km/h, low byte first (below). CCVS1 does not move it | 84: no effect | Yes |
+| Speedometer | Volvo FF02 (0x0CFF0211) from SA 0x11, bytes 5-6, 1/256 km/h LE; **confirmed** (below). CCVS1 SPN 84 ignored | 84 ignored | Yes |
 | Coolant temperature | ET1 65262 (0xFEEE), SPN 110 | 110 | Yes |
 | Oil pressure | EFL/P1 65263 (0xFEEF), SPN 100 | 100 | Yes |
 | Battery voltage | VEP1 65271 (0xFEF7), SPN 168 | 168 | Yes |
@@ -177,7 +177,7 @@ With the replay running through an ACC cycle, PID 84 never raised. Needle still 
 | Item | Detail |
 |---|---|
 | Parking brake | CCVS1 (0xFEF1) SPN 70, byte 1 bits 4-3 (01 set). Not PGN 0xFE6E (wheel speed) |
-| Road speed | CCVS1 bytes 2-3, 1/256 km/h |
+| Road speed | CCVS1 bytes 2-3, 1/256 km/h (standard; this cluster reads FF02 from SA 11 instead) |
 | Key / battery | VEP1 (0xFEF7): SPN 168 bytes 5-6, SPN 158 keyswitch bytes 7-8, 0.05 V/bit (13.8 V = `14 01`) |
 | Air pressure | AIR1 (0xFEAE) SPN 1087/1088, 8 kPa/bit; the cluster sends it itself because its air sensors are analog |
 | Oil pressure | EFL/P1 (0xFEEF) byte 4, 4 kPa/bit |

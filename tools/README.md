@@ -8,13 +8,13 @@ PC-side scripts for the bench. Install with `pip install -r requirements.txt`
 | `can_selftest.py` | Checks the CANable, with or without the cluster: opens it, loops frames back through it, tests sending, and checks whether anything on CAN1 ACKs |
 | `can_listen.py` | Logs CAN1 and summarizes each source and PGN, with Requests (0xEA00) and Address Claimed (0xEE00) decoded; `--live` for a table that updates in place; error frames counted and explained |
 | `can_send.py` | Sends one PGN on repeat, for hand tests and waking the cluster |
-| `j1708_listen.py` | Logs J1708/J1587 frames from a USB-serial adapter or the ESP32 bridge on the XY-485; `--send` repeats a frame of your own onto the bus |
+| `j1708_listen.py` | Logs J1708/J1587 frames from a USB-serial adapter or the ESP32 bridge on the XY-485; `--send` repeats a frame of your own onto the bus; `--vss` steps the bridge's GPIO7 speed-sensor output |
 | `j1708_selftest.py` | Checks the J1708 wiring through the ESP32 bridge: listens for valid frames and the cluster (MID 140), then sends test frames and looks for an echo |
 | `la_capture.py` | Captures with the 8-channel logic analyzer through sigrok-cli, saves a PulseView file, and decodes J1708 to CSV; `selftest` checks it through the ESP32 bridge with no cluster |
 | `flash_ci.ps1` | Flashes the ESP32-S3 J1708 bridge from a CI build and logs J1708 for a few seconds ([firmware/](../firmware/README.md)) |
 | `button_test.py` | Checks the ESP32's GPIO41 "I saw a change" button reaches the PC once per press |
 | `sweep_crosscheck.py` | Finds sweep candidates that changed the cluster's own CAN/J1708 traffic, from the logs, without the camera |
-| `can_wake.py` | Plays a simulated truck: engine and VECU heartbeats, key-on, VECU address cycling; `--extra` adds frames (DEF: `--extra "FE56:00:7D 41"`) |
+| `can_wake.py` | Plays a simulated truck: engine and VECU heartbeats (FF02 road speed from SA 11 with `--kmh`), key-on, VECU address cycling; `--extra` adds frames (DEF: `--extra "FE56:00:7D 41"`); `--log` records the bus; `--replay`, `--replay-set`, `--replay-skip`, `--replay-sweep`, `--sweep-values` play back and sweep a logged VECU ([VECU replay](#vecu-replay)) |
 | `relay_latch_test.py` | Heartbeat on, latches the parking brake lamp (`90 46 FF`), key cycles A:3 through the USB relay, asks if it cleared: does a key cycle on A:3 clear latched lamps |
 | `telltale_step.py` | Hand test of lamps: heartbeat with the engine FEC0-FEFF fill, `80/90/E8 2C C0` and `88 31 00` in the background (keeps SID 200/201/235 and the ABS lamp clear), sends one plan step at a time (`telltale_plans/`; CAN steps take PGN and SA lists, e.g. `can_groups`), you type what lit; answers in `telltales/<plan>.csv`, resumable |
 | `sweep_watch.py` | J1939 or J1587 sweep, with engine heartbeat and a bus check first; camera, bus watch or the GPIO41 button catch changes; logs hits |
@@ -250,13 +250,36 @@ If Python crashes with an access violation when a tool exits, look for a
 stray `libusb-1.0.dll` next to `python.exe` (or anywhere else on PATH) and
 remove or rename it, so only the copy from `libusb-package` gets loaded.
 
+## VECU replay
+
+`can_wake.py --log` records every frame heard; with a real VECU on the bus
+and `--vecu none` that is the VECU's traffic ([docs/vecu_bench.md](../docs/vecu_bench.md)).
+Then, VECU unplugged:
+
+```
+python can_wake.py --interface gs_usb --channel 0 --replay vecu_can.csv
+```
+
+sends every SA 11 frame from the log at its logged id and period (most common
+payload). `--replay-sa` picks another source.
+
+- `--replay-set "FEF1:F3 00 32 10 00 FF 00 FF"` replaces one PGN's payload.
+- `--replay-skip FF02,FEF1` leaves PGNs out (to find the minimum set, or
+  because the heartbeat already sends them).
+- `--replay-sweep FF2B:2` steps that byte through 00-FF, `--sweep-step` s per
+  value, then restores it; `PGN:*` sweeps every byte that isn't FF.
+  `--sweep-values 00,20,40` sends only those values.
+
+Run `j1708_listen.py --port COM11 --log ... --send "90 2C C0" --send-period 0.5`
+alongside, and press the GPIO41 button when something changes; presses land
+in its log with wall-clock times that line up with the sweep's status lines.
+
 ## Camera sweep
 
 `sweep_watch.py` sends each candidate frame for a second, watches the
-cluster, and records anything that changes. The current setup is
-`--camera none`: the bus watch and the GPIO41 button catch changes. The PC
-camera mode below (DroidCam over USB) still works but glare gives false
-hits.
+cluster, and records anything that changes. Use `--camera none`: bus watch
+plus the GPIO41 button. The PC camera mode below (DroidCam over USB) still
+works but glare gives false hits.
 
 Setup:
 

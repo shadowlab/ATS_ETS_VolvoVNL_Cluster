@@ -33,10 +33,10 @@ as a monitor and show exactly what the firmware sends.
 | PSU + | F3 1 A, switch S3 ACC | B:23 ACC +12 V | Its own switch, so key off and key at ACC can be simulated |
 | PSU − | | A:2 ground | The cluster's only ground |
 
-A:1 stays live; only A:3 is switched. For unattended sweeps an LCUS-1 USB
+A:1 stays live; only A:3 is switched. For scripted key cycles an LCUS-1 USB
 relay (CH340, 9600 baud) takes S2's place: NC contact between PSU +12 V and
-the A:3 fuse, so the relay idle means key on. `relay_latch_test.py
---relay COMx` drives it.
+the A:3 fuse, so the relay idle means key on. `relay_latch_test.py` drives
+it (on `A0 01 01 A2`, off `A0 01 00 A1`).
 
 Bench supply at 12–13.5 V with the current limit around 1 A. The fuse
 values are a starting guess sized above what the cluster should draw; the
@@ -138,6 +138,19 @@ Notes:
   can take the ESP32's place on the XY-485 (VCC, TXD, RXD, GND) for
   `j1708_listen.py` instead.
 
+## Stalk buttons (4-button board)
+
+| From | Through | To |
+|---|---|---|
+| PSU + (after F2, so off with KEY) | | Board common pin (silkscreened GND) |
+| KEY1 | 1 kΩ | A:6 Up |
+| KEY2 | 1 kΩ | A:7 Down |
+| KEY3 | 1 kΩ | A:5 Esc |
+| KEY4 | 1 kΩ | A:4 Enter |
+
+The common pin is +12 V; the stalk inputs are active-high. Not connected to
+the ESP32-S3. Details: [stalk.md](stalk.md#bench-stalk-board).
+
 ## Logic analyzer (8 channels)
 
 | Channel | Probe | What you see |
@@ -168,7 +181,7 @@ rather than relying on the USB cables. Keep the bench supply's output
 floating (− not strapped to earth) so the PC's USB ground and the supply
 don't fight.
 
-## VECU (when fitted)
+## VECU (logging only)
 
 A real VECU (21720493-P02, SA 0x11 / MID 144) goes on the same power,
 CAN1 and J1708 lines as the cluster, to log what it sends. Only needed for
