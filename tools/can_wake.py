@@ -312,9 +312,10 @@ def main():
     ap.add_argument("--replay-sa", default="11", help="source address to replay from --replay, hex (default 11, VECU)")
     ap.add_argument("--replay-set", action="append", default=[], metavar="PGN:DATA",
                     help="replace that PGN's payload in the replay, e.g. FEF1:F3 00 32 10 00 FF 00 FF; repeatable")
-    ap.add_argument("--replay-sweep", metavar="PGN:BYTE",
-                    help="step one byte (1-8) of a replayed PGN through 00-FF, e.g. FF02:3, "
-                         "printing each value; press the button when something changes")
+    ap.add_argument("--replay-sweep", metavar="PGN:BYTE[,PGN:BYTE...]",
+                    help="step bytes (1-8) of replayed PGNs through 00-FF, one after another, e.g. FF02:3,FF02:5; "
+                         "PGN:* sweeps every byte that isn't FF. Each byte goes back to its logged value when done. "
+                         "Press the button when something changes")
     ap.add_argument("--sweep-step", type=float, default=1.0, help="seconds per --replay-sweep value (default 1)")
     ap.add_argument("--log", help="CSV file to write every frame heard on the bus to (not our own)")
     args = ap.parse_args()
@@ -324,13 +325,22 @@ def main():
                   for i, text in enumerate(args.extra) for msg in parse_extra(text)]
         if args.replay:
             extras += load_replay(args.replay, int(args.replay_sa, 16), args.replay_set)
-        sweep_msg, sweep_byte = None, 0
-        if args.replay_sweep:
-            pgn_text, byte_text = args.replay_sweep.split(":")
-            sweep_byte = int(byte_text) - 1
-            sweep_msg = next((m for name, _, m in extras if name == f"replay {int(pgn_text, 16):04X}"), None)
-            if sweep_msg is None or not 0 <= sweep_byte < 8:
-                raise ValueError(f"--replay-sweep needs a PGN from --replay and a byte 1-8, got {args.replay_sweep!r}")
+        sweeps = []   # (label, message, byte index)
+        for item in (args.replay_sweep or "").replace(" ", "").split(","):
+            if not item:
+                continue
+            pgn_text, byte_text = item.split(":")
+            msg = next((m for name, _, m in extras if name == f"replay {int(pgn_text, 16):04X}"), None)
+            if msg is None:
+                raise ValueError(f"--replay-sweep PGN {pgn_text} is not in --replay")
+            indexes = [i for i in range(8) if msg.data[i] != 0xFF] if byte_text == "*" else [int(byte_text) - 1]
+            for i in indexes:
+                if not 0 <= i < 8:
+                    raise ValueError(f"--replay-sweep byte must be 1-8, got {item!r}")
+                sweeps.append((f"{int(pgn_text, 16):04X}:{i + 1}", msg, i))
+        if sweeps:
+            print(f"Sweeping {len(sweeps)} bytes, about {len(sweeps) * 256 * args.sweep_step / 60:.0f} min: "
+                  + " ".join(label for label, _, _ in sweeps))
     except (ValueError, argparse.ArgumentTypeError) as exc:
         ap.error(str(exc))
     if len(turns) > 1:
@@ -350,7 +360,8 @@ def main():
         turn = -1
         next_switch = now
         next_status = now + args.status
-        sweep_value, next_sweep = -1, now + args.off + 2
+        sweep_index, sweep_value, sweep_orig = 0, -1, None
+        next_sweep = now + 2
         while True:
             now = time.monotonic()
             if now >= next_switch:
@@ -379,15 +390,25 @@ def main():
                 if len(vecus) > 1:
                     print(f"  VEP1 and CCVS1 every 100 ms from each of {' '.join(f'{sa:02X}' for sa in vecus)}")
                 next_switch = now + args.dwell if len(turns) > 1 else float("inf")
-            if sweep_msg is not None and now >= next_sweep:
-                sweep_value = (sweep_value + 1) % 256
-                sweep_msg.data[sweep_byte] = sweep_value
-                print(time.strftime("%H:%M:%S"), f"  sweep {args.replay_sweep} = {sweep_value:02X}  "
-                      f"{bytes(sweep_msg.data).hex(' ')}", flush=True)
-                if log:
-                    log.writerow([f"{time.time():.4f}", "SWEEP", "", "", "", args.replay_sweep, "",
-                                  bytes(sweep_msg.data).hex(" ")])
-                next_sweep = now + args.sweep_step
+            if sweep_index < len(sweeps) and now >= next_sweep:
+                label, smsg, sbyte = sweeps[sweep_index]
+                if sweep_orig is None:
+                    sweep_orig = smsg.data[sbyte]
+                sweep_value += 1
+                if sweep_value > 0xFF:
+                    smsg.data[sbyte] = sweep_orig
+                    print(time.strftime("%H:%M:%S"), f"  sweep {label} done, back to {sweep_orig:02X}", flush=True)
+                    sweep_index, sweep_value, sweep_orig = sweep_index + 1, -1, None
+                    next_sweep = now + 2
+                    if sweep_index == len(sweeps):
+                        print(time.strftime("%H:%M:%S"), "  all sweeps done; replay keeps running", flush=True)
+                else:
+                    smsg.data[sbyte] = sweep_value
+                    print(time.strftime("%H:%M:%S"), f"  sweep {label} = {sweep_value:02X}  {bytes(smsg.data).hex(' ')}",
+                          flush=True)
+                    if log:
+                        log.writerow([f"{time.time():.4f}", "SWEEP", "", "", "", label, "", bytes(smsg.data).hex(" ")])
+                    next_sweep = now + args.sweep_step
             for msg in sched.due(now):
                 try:
                     bus.send(msg)

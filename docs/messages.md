@@ -125,7 +125,7 @@ Square wave GPIO7 → 1 kΩ → B:6 (B:25 = ~8 V sensor supply, open; B:6 idles
 2.5 V) at 0/50/100/200 Hz: no frame changed, CCVS1 speed stayed 0xFE00.
 Same with the square wave running through a key cycle, and with fake TECU ETC1 (F002 SA 03, output shaft 1200 rpm) + ETC2 (F005, gear 8, D): every VECU frame unchanged.
 Fake ABS EBC2 (FEBF SA 0B, front axle 50 km/h): unchanged too. Replay, VECU unplugged (`can_wake.py --replay vecu_can.csv --replay-set "FEF1:F3 00 32 10 00 FF 00 FF"` + J1708 `90 2C C0`, `90 55 20`): the cluster's PID 84 (road speed missing) went active → inactive once the replay started and stayed inactive; SID 201 absent. First message set the cluster accepts as a road speed.
-With the replay running through an ACC cycle, PID 84 never raised. Needle still 0, also with J1587 `90 54 64` (PID 84, 50 mph) added. Next: `--replay-sweep` bytes of FF02/FF2B/FF3C.
+With the replay running through an ACC cycle, PID 84 never raised. Needle still 0, also with J1587 `90 54 64` (PID 84, 50 mph) added. Partial `--replay-sweep` on SA 11 FF02 (byte 3 00-3F, bytes 1/5/7 00-07): needle 0, no cluster reaction. Next: full unattended sweep of FF02/FF2B/FF3C bytes.
 
 ## Tried without effect
 
