@@ -10,7 +10,7 @@ CANable. It then:
   2. key cycle with the heartbeat still running; you say if the lamp is still lit
   3. if it is: key cycle again with all traffic stopped while the key is off (as in a real truck)
 
-Answers go to telltales/relay_latch.csv. The verdict says whether auto_sweep.py --relay on A:3 is enough or
+Answers go to telltales/relay_latch.csv. The verdict says whether a key cycle on A:3 is enough or
 A:1 has to go on the relay too.
 """
 
@@ -19,10 +19,26 @@ import csv
 import os
 import time
 
-import auto_sweep
 import can_wake
 import canbus
 import telltale_step as ts
+
+
+class Relay:
+    """LCUS-1 USB relay (CH340, 9600 baud) wired with its NC contact in the A:3 key-switch feed (A:1 stays
+    on the PSU): energized = key off."""
+    ON, OFF = bytes.fromhex("A00101A2"), bytes.fromhex("A00100A1")
+
+    def __init__(self, port):
+        import serial
+        self.s = serial.serial_for_url(port, 9600, timeout=1)
+        self.s.write(self.OFF)        # cluster powered
+
+    def cycle(self, off_s):
+        self.s.write(self.ON)
+        time.sleep(off_s)
+        self.s.write(self.OFF)
+
 
 LATCH = "J 90 46 FF @0.1"
 
@@ -60,7 +76,7 @@ def main(argv=None):
 
     import serial
 
-    relay = auto_sweep.Relay(args.relay)           # key on
+    relay = Relay(args.relay)           # key on
     heartbeat = can_wake.heartbeats(int(args.vecu, 16), 0, 0, 13.8)
     background = [ts.parse_frame(t) for t in (ts.VECU_PRESENT, ts.SRS_PRESENT, ts.ENGINE_PRESENT)]
     bus = canbus.open_bus(args)
@@ -123,8 +139,7 @@ def main(argv=None):
         w.writerow([time.strftime("%Y-%m-%d %H:%M:%S"), results.get("latched", ""),
                     results.get("cleared_heartbeat_on", ""), results.get("cleared_traffic_off", "")])
     if results.get("cleared_heartbeat_on") or results.get("cleared_traffic_off"):
-        print("RESULT: a key cycle on A:3 clears latched lamps. auto_sweep.py --relay works as wired "
-              "(it stops all traffic during the cycle).")
+        print("RESULT: a key cycle on A:3 clears latched lamps.")
     elif "cleared_traffic_off" in results:
         print("RESULT: a key cycle on A:3 does not clear latched lamps. Put A:1 on the relay too "
               "(NC feeding both fuses).")

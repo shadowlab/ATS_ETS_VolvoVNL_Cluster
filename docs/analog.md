@@ -15,8 +15,11 @@ Fuel, front air, rear air and DEF. Measured on the bench 2026-11-04 with
 - Air sensor supply (B:20 / B:21): 4.889 V. Other air inputs follow the same
   pattern: B:17–B:21 supply, B:2 / B:6 / B:7 / B:13 / B:14 signal.
 - The cluster sends AIR1 (0xFEAE) itself; air comes only from the wires.
-- No low-fuel or low-DEF lamp on this cluster. Low air: "Low System Air
-  Pressure" on the LCD plus the buzzer.
+- No low-fuel lamp. A low-DEF lamp exists (lit by the telltale self test);
+  no message for it found yet ([messages.md](messages.md)).
+- Low air: "Low System Air Pressure" on the LCD, the buzzer and the red
+  STOP lamp. Keep both air inputs at ~80 psi for telltale tests (the bench
+  uses 1 kΩ resistors for this).
 
 ## Air (front and rear, same curve)
 
@@ -63,12 +66,11 @@ Fuel, front air, rear air and DEF. Measured on the bench 2026-11-04 with
 
 - AT1T1I (0xFE56) byte 1 = level, 0.4 %/bit; byte 2 = tank temp (41 =
   25 °C). Checked: 7D ½, 5E ~⅜, 9C ~⅝, DB ~⅞.
-- Needs FE56 from **SA 00** (the value shown) **and any frame from SA 01**
-  (FE56 or ET1 0xFEEE both work). Either alone: no reading, needle sits in
-  the red. Needle updates within seconds, no key cycle.
-- No effect: FE56 from 3D alone, 00 alone; J1708 page-2 PID 22 from MID 128
-  and 144. Different FE56 values from many SAs at once: no reading.
-- Bench: `can_wake.py ... --extra "FE56:00:7D 41" --extra "FEEE:01:7D"`.
+- FE56 from **SA 00** alone drives it, with the engine heartbeat running
+  (SA 01 is not needed). Needle updates within seconds, no key cycle.
+- No effect: FE56 from 3D alone; J1708 page-2 PID 22 from MID 128 and 144.
+  Different FE56 values from many SAs at once: no reading.
+- Bench: `can_wake.py ... --extra "FE56:00:7D 41"`.
 
 ## Drive hardware
 
@@ -93,6 +95,5 @@ Fuel, front air, rear air and DEF. Measured on the bench 2026-11-04 with
 
 - Build and check: MCP4728 at 4.89 V on the air pins; sink buffer holding
   B:3 at the fuel voltages.
-- Firmware: FE56 from 00 plus one frame from 01; air and fuel lookup
-  tables; decide how to handle fuel fast fill (relay on A:3, or accept the
-  slow track).
+- Firmware: FE56 from 00; air and fuel lookup tables; decide how to handle fuel fast fill (key cycle through the A:3
+  relay, or accept the slow track).

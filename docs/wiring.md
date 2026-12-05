@@ -29,9 +29,14 @@ as a monitor and show exactly what the firmware sends.
 | From | Through | To | Notes |
 |---|---|---|---|
 | PSU + | F1 2 A, switch S1 BATT | A:1 battery +12 V | |
-| PSU + | F2 1 A, switch S2 KEY | A:3 F15 key-switch +12 V | |
+| PSU + | F2 1 A, switch S2 KEY or the USB relay | A:3 F15 key-switch +12 V | The bench key; see below |
 | PSU + | F3 1 A, switch S3 ACC | B:23 ACC +12 V | Its own switch, so key off and key at ACC can be simulated |
 | PSU − | | A:2 ground | The cluster's only ground |
+
+A:1 stays live; only A:3 is switched. For unattended sweeps an LCUS-1 USB
+relay (CH340, 9600 baud) takes S2's place: NC contact between PSU +12 V and
+the A:3 fuse, so the relay idle means key on. `relay_latch_test.py
+--relay COMx` drives it.
 
 Bench supply at 12–13.5 V with the current limit around 1 A. The fuse
 values are a starting guess sized above what the cluster should draw; the
@@ -54,9 +59,8 @@ end. First measure A:15 to A:16 on the cluster alone, power off:
 
 - About 120 Ω: the cluster terminates its own end.
 - About 60–70 Ω: not a plain 120 Ω terminator. Lab's cluster reads about
-  68 Ω, and on this bench the CANable's 120 Ω jumper still had to be fitted
-  (the cluster doesn't terminate the bus by itself). Don't skip it because
-  of this reading.
+  68 Ω, and the CANable's 120 Ω jumper still has to be fitted for traffic
+  to work. Don't skip it because of this reading.
 - Open: add a loose 120 Ω across A:15/A:16 at the cluster.
 
 The other end depends on the stage:
@@ -94,6 +98,8 @@ and keep the 4.7 kΩ bias resistors R1/R2 ([parts.md](parts.md#notes-on-the-j170
 | GPIO18 | XY-485 RXD | UART1 RX |
 | GND | XY-485 GND, common ground | |
 | GPIO6 | logic analyzer CH4 only | Sweep marker, once firmware toggles it |
+| GPIO7 | VECU speed-sensor input (VECU bench only) | VSS square wave, see [vecu_bench.md](vecu_bench.md) |
+| GPIO48 | onboard RGB LED (no wiring) | J1708 status: red none, yellow partial, green cluster + VECU |
 | GPIO41 | push button to GND | "I saw a change" button; internal pull-up, reported to the PC (and clip analyzer CH5 here to see presses on the capture) |
 
 In stage 1 only the XY-485 rows (3V3, GPIO17, GPIO18, GND) are wired; the
@@ -127,16 +133,16 @@ Notes:
   transceiver could hold the bus dominant. That's why the SN65HVD230 stays
   off the bus in stage 1. If it has to stay wired, pull CTX up to 3.3 V
   with 10 kΩ.
-- In stage 1, J1708 reaches the PC through the ESP32, which needs a small
-  UART-to-USB passthrough sketch. A 3.3 V USB-serial adapter can take the
-  ESP32's place on the XY-485 (VCC, TXD, RXD, GND) for `j1708_listen.py`
-  instead.
+- In stage 1, J1708 reaches the PC through the ESP32 running the bridge
+  firmware ([firmware/](../firmware/README.md)). A 3.3 V USB-serial adapter
+  can take the ESP32's place on the XY-485 (VCC, TXD, RXD, GND) for
+  `j1708_listen.py` instead.
 
 ## Stalk buttons (4-button board)
 
 | From | Through | To |
 |---|---|---|
-| PSU + (after F2, so off with KEY) | | Board common pin (silkscreened GND) |
+| PSU + (after F2 and the key switch or relay, so off with the key) | | Board common pin (silkscreened GND) |
 | KEY1 | 1 kΩ | A:6 Up |
 | KEY2 | 1 kΩ | A:7 Down |
 | KEY3 | 1 kΩ | A:5 Esc |
@@ -174,3 +180,36 @@ the analyzer all share one ground. Wire each board's GND to the bench ground
 rather than relying on the USB cables. Keep the bench supply's output
 floating (− not strapped to earth) so the PC's USB ground and the supply
 don't fight.
+
+## VECU (when fitted)
+
+A real VECU (21720493-P02, SA 0x11 / MID 144) goes on the same power,
+CAN1 and J1708 lines as the cluster, to log what it sends. Only needed for
+logging: the cluster runs without it once its frames are replayed. Pins from
+the Volvo VN/VHD US07 wiring diagram (doc 20758328, VECU = A17, sheets
+AE-AH); match each pigtail wire by its printed code
+(annotated photos: [A](images/harness/vecu_A.jpg), [B](images/harness/vecu_B.jpg), [C](images/harness/vecu_C.jpg)). Logging and replay steps:
+[vecu_bench.md](vecu_bench.md).
+
+![VECU bench wiring](images/wiring_vecu.svg)
+
+| VECU pin | Wire code | Function | To |
+|---|---|---|---|
+| A:13 | F71A2 | Battery +12 V (F71, 10 A) | PSU + through a 10 A fuse, always on like cluster A:1 |
+| A:12 | X03EA28 | Ground | Common ground (cluster A:2) |
+| A:7, A:14 | F15F1, F15D2 | Key-switch feed (F15) | Same switch or relay output as cluster A:3 |
+| C:4 / C:5 | J1939HN1 / J1939LN1 | CAN1 H / L | Cluster A:15 / A:16 |
+| C:2 / C:1 | J1587HN7 / J1587LN7 | J1708 + / − | Cluster A:17 / A:18 |
+| B:6 | CB6A1 | Speed sensor signal (idles ~2.5 V) | ESP32 GPIO7 through 1 kΩ |
+| B:25 | CB25A1 | Speed sensor supply, ~8 V key-on (I-Shift wiring) | **Leave open, never ground** |
+| B:20 | CB20A1 | Speed sensor − (Eaton/Meritor wiring) | Empty in this pigtail |
+| B:15, A:6 | MB15A1, F15E4 | EMS relay coil out, I-Shift/Allison key feed | Leave open |
+
+Connector C is the small 5-cavity plug (C:3 empty; yellow/green CAN pair).
+The VECU is a stub on CAN1, so the termination stays as above (two 120 Ω,
+~60 Ω total). The CANable and the ESP32 bridge stay on the bus as monitors.
+
+Speed input: a 3.3 V 50% square wave from GPIO7 (bridge firmware `FE 7E`
+command) crosses B:6's 2.5 V idle level. At 0-200 Hz no VECU frame changed
+([messages.md](messages.md)); the speedo was found by replaying the log
+instead.
