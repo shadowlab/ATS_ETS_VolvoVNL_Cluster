@@ -105,6 +105,25 @@ CAN standard PDU2 (std_groups, std_narrow):
 
 No lamp from FC00-FEFF: no turn signal, high beam, cruise, battery, DEF or diff lock.
 
+Real VECU 21720493-P02 on the bench (2026-12-04, SA 0x11 / MID 144, engine
+frames from `can_wake.py --vecu none --rpm 700`):
+
+| Bus | Frame | Rate | Data |
+|---|---|---|---|
+| CAN | CCVS1 18FEF111 | 100 ms | `f3 00 fe 10 00 ff 00 ff` (speed 0xFE00 = error) |
+| CAN | TSC1 0C000011 (to SA 00) | 10 ms | `ef ff ff af ff ff ff ff` |
+| CAN | FF02 0CFF0211 | 10 ms | `fc 81 01 fe 00 fe 00 ff` |
+| CAN | FF2B 0CFF2B11 | 50 ms | `c7 c0 cf ff fb df ff ff` |
+| CAN | FF3C 0CFF3C11 | 100 ms | `cf ff ff ff 00 df c0 ff` |
+| CAN | FFA1 18FFA111 | ~0.5 s | rotating stored DTC list (SPN 70, 84, 91, 558, 2623, 2970) |
+| CAN | FFBA 1CFFBA11, AMB 18FEF511 | slow | `f2 13 ff..`, `ff ff ff 00 fe ff ff ff` |
+| J1708 | `90 2c c4` PID 44 | ~2 s | amber: DID "Maintenance Required Vehicle ECU" |
+| J1708 | PIDs 85, 65 block, 150; PID 254 to MIDs 127/136/185 | | |
+| J1708 | MID 128 PID 190/110 | | VECU relays the engine CAN data onto J1708 |
+
+Square wave GPIO7 → 1 kΩ → B:6 (B:25 = ~8 V sensor supply, open; B:6 idles
+2.5 V) at 0/50/100/200 Hz: no frame changed, CCVS1 speed stayed 0xFE00.
+
 ## Tried without effect
 
 - CAN CCVS1 (0xFEF1) from every SA except 0x00 and 0x17, and from SA 0x00: speedo and odometer unchanged.
