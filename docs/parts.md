@@ -5,7 +5,7 @@
 | Part | Cost (USD) | Notes |
 |---|---|---|
 | Volvo VNL cluster 21844839-P01 (2012) | 144 | Arrived 2026-10-29 |
-| Used VECU 21720493-P02 with harness pigtails | | Ordered 2026-11-26, to log what a real VECU sends (speedo) |
+| Used VECU 21720493-P02 with harness pigtails | | Arrived 2026-12-03; its log found the speedo message ([vecu_bench.md](vecu_bench.md)) |
 | Matching harness set | ~97 | Separate source |
 | SN65HVD230 CAN transceiver module | ~5 | The S3 has a CAN controller but no transceiver |
 | XY-485 RS-485 module (TVS, 3–30 V, auto direction) | ~8 | J1708. Remove R9 ("121", 120 Ω). Bias R1/R2 ("472", 4.7 kΩ) are already right for J1708 |
@@ -23,8 +23,7 @@
 | Resistance decade box | Find the range each analog gauge wants |
 | Inline fuses | Fused 12 V to the cluster |
 | Push button on GPIO41 | Marks a lamp or needle change during sweeps |
-| M5Stack Tab5 | Sweep camera with on-device change detection ([tab5_camera.md](tab5_camera.md)) |
-| LCUS-1 USB relay (CH340) | Power-cycles A:3 (the key) during unattended sweeps ([wiring.md](wiring.md#power)) |
+| LCUS-1 USB relay (CH340) | Power-cycles A:3 (the key) from the PC ([wiring.md](wiring.md#power)) |
 
 ## Still to buy
 

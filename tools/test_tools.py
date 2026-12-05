@@ -93,6 +93,8 @@ class WakeTest(unittest.TestCase):
         self.assertEqual(bytes(frames["CCVS1"].data[:3]), b"\xf3\x00\x32")
         self.assertEqual(bytes(frames["VEP1"].data[4:]), b"\x14\x01\x14\x01")
         self.assertEqual(frames["VEP1"].arbitration_id, 0x18FEF727)
+        self.assertEqual(frames["FF02"].arbitration_id, 0x0CFF0227)
+        self.assertEqual(bytes(frames["FF02"].data), bytes([0xFC, 0x81, 0x01, 0xFE, 0x00, 0x32, 0x00, 0xFF]))
         parked = {name: msg for name, _, msg in can_wake.heartbeats(0x27, 0, 0, 13.8, park=True)}
         self.assertEqual(parked["CCVS1"].data[0], 0xF7)
 
@@ -150,6 +152,55 @@ class WakeTest(unittest.TestCase):
         sched.due(0.0)
         burst = [m for m in sched.due(1.0) if m.arbitration_id == 0x0CF00400]
         self.assertEqual(len(burst), 1)
+
+
+class VecuBenchTest(unittest.TestCase):
+    def test_vecu_none_sends_engine_only(self):
+        self.assertEqual(can_wake.parse_vecu("none"), [[]])
+        names = [name for name, _, _ in can_wake.heartbeats([], 0, 0, 13.8)]
+        self.assertEqual(names, ["EEC1", "ET1", "EFL/P1", "DM1"])
+        self.assertIn("none", can_wake.describe_turn([]))
+
+    def test_log_row(self):
+        import can
+        msg = can.Message(arbitration_id=0x18FEF111, data=bytes([0xF3, 0x00, 0x32]), is_extended_id=True)
+        row = can_wake.log_row(msg)
+        self.assertEqual(row[1:5], ["18FEF111", "11", "FF", "FEF1"])
+        self.assertEqual(row[-1], "f3 00 32")
+        pdu1 = can_wake.log_row(can.Message(arbitration_id=0x18EF1711, data=b"\x01", is_extended_id=True))
+        self.assertEqual(pdu1[2:5], ["11", "17", "EF00"])
+
+    def test_load_replay(self):
+        import os
+        import tempfile
+        rows = ["time,id,sa,da,pgn,name,dlc,data"]
+        for i in range(20):
+            t = 100 + i * 0.01
+            rows.append(f"{t:.4f},0CFF0211,11,FF,FF02,,8,fc 81 01 fe 00 fe 00 ff")
+            rows.append(f"{t:.4f},0C000011,11,00,0000,,8,ef ff ff af ff ff ff ff")
+            if i % 10 == 0:
+                rows.append(f"{t:.4f},18FEF111,11,FF,FEF1,CCVS1,8,f3 00 fe 10 00 ff 00 ff")
+            rows.append(f"{t:.4f},18FEF117,17,FF,FEF1,,8,00 00 00 00 00 00 00 00")
+        with tempfile.NamedTemporaryFile("w", suffix=".csv", delete=False) as f:
+            f.write("\n".join(rows))
+        try:
+            frames = can_wake.load_replay(f.name, 0x11, ["FEF1:F3 00 32"])
+        finally:
+            os.unlink(f.name)
+        by_id = {msg.arbitration_id: (period, bytes(msg.data)) for _, period, msg in frames}
+        self.assertEqual(set(by_id), {0x0CFF0211, 0x0C000011, 0x18FEF111})
+        self.assertEqual(by_id[0x0C000011][0], 0.01)
+        self.assertAlmostEqual(by_id[0x18FEF111][0], 0.1)
+        self.assertEqual(by_id[0x18FEF111][1], bytes([0xF3, 0x00, 0x32]) + b"\xff" * 5)
+
+    def test_vss_frame(self):
+        frame = j1708_listen.vss_frame(400)
+        self.assertEqual(frame[:4], bytes([0xFE, 0x7E, 0x90, 0x01]))
+        self.assertEqual(sum(frame) & 0xFF, 0)
+        self.assertEqual(j1708_listen.parse_vss("0, 50,400.4"), [0, 50, 400])
+        for bad in ("", "abc", "70000", "-1"):
+            with self.assertRaises(argparse.ArgumentTypeError):
+                j1708_listen.parse_vss(bad)
 
 
 class SendArgTest(unittest.TestCase):

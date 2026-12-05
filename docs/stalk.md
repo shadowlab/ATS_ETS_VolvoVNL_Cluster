@@ -125,7 +125,6 @@ Cluster on A:1, A:2, A:3, B:23; CAN1 and J1708 connected.
 - Same two replies for the other modules (MIDs 130, 136, 146, 216, 223, 232).
 - Wrapped clear-all from MID 172: `AC FE 8C 06 D4 C3 03 8C 00 C0`.
 
-- Speedometer: find the message that drives it (motor proven by Gauge test).
 - Lamps in the telltale photo not yet mapped: turn signals, high beam,
   battery, low-DEF, diff locks ([messages.md](messages.md)).
 - Steering wheel buttons on C:22 / C:25 / C:30: PWM coding unknown; low

@@ -16,20 +16,21 @@ Results in [messages.md](messages.md) (bus) and [analog.md](analog.md)
 
 | Done | Left |
 |---|---|
-| Tach, oil pressure, coolant (engine heartbeat, SA 00) | Speedometer, odometer |
-| DEF gauge (FE56 from SA 00) | Gear display (RNDM) |
+| Tach, oil pressure, coolant (engine heartbeat, SA 00) | Odometer |
+| Speedometer (FF02 from SA 11, the VECU) | Gear display (RNDM) |
+| DEF gauge (FE56 from SA 00) | |
 | Fuel and both brake air gauges (analog, ranges measured) | Turn signals, high beam |
 | P, i, STOP, check engine, CHECK, ABS, trailer ABS, TCS, glow plug | Battery lamp (always on) |
 | Airbag warning, engine brake, retarder temp, water in fuel, sump temp, REGEN, cruise "CC" | Low-DEF lamp, diff lock lamps |
 | Clearing the cluster's data link faults (SID 200, 201, 235) | |
 
-Everything left has survived the J1587 and J1939 sweeps. Next: log a real
-VECU (21720493-P02, ordered) with its speed input driven, and replay what it
-sends.
+Everything left has survived the J1587 and J1939 sweeps. Next: more replay
+sweeps of the real VECU's frames ([vecu_bench.md](vecu_bench.md)); FF2B
+byte 2 already shows PTO and gear-number messages.
 
-Tools: `telltale_step.py` for hand tests, `sweep_watch.py` and
-`auto_sweep.py` for sweeps, with the [Tab5 camera](tab5_camera.md), the bus
-watch or the GPIO41 button catching changes.
+Tools: `telltale_step.py` for hand tests, `sweep_watch.py` for sweeps,
+`can_wake.py --replay` / `--replay-sweep` for logged modules; the bus watch
+or the GPIO41 button catch changes.
 
 ## 3. ESP32-S3 firmware (stage 1 done)
 
@@ -40,6 +41,8 @@ must:
 - Always send the engine heartbeat from SA 00: EEC1, ET1, EFL/P1, DM1 and
   the FEC0-FEFF fill (all FF, 1 s). Without the fill the cluster sets
   SID 200 ("J1939 Communication Error") about 18 s after key-on.
+- Send road speed as FF02 from SA 11 (bytes 5-6, 1/256 km/h, low byte
+  first; 10 ms).
 - Send `80 2C C0`, `90 2C C0`, `E8 2C C0` and `88 31 00` on J1708 every
   0.5 s (engine, VECU and airbag present; ABS lamp off).
 - Stay silent on CAN while the cluster is off (no ACKs); start sending once

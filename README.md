@@ -12,9 +12,10 @@ Simulator   ──────► SimHub     ────► bridge    ───
 > directions. With a scripted engine heartbeat the tach, oil pressure,
 > coolant and DEF gauges follow the bus, fuel and air follow analog inputs,
 > and most telltales and LCD warnings are mapped
-> ([messages.md](docs/messages.md)). Not found yet: speedometer, odometer,
-> gear display, turn signals, high beam, battery lamp, low-DEF lamp and diff
-> lock lamps. Next: log a real VECU on the bench (ordered).
+> ([messages.md](docs/messages.md)). The speedometer follows the VECU's
+> FF02 frame, found by logging a real VECU and replaying it. Not found yet:
+> odometer, gear display, turn signals, high beam, battery lamp, low-DEF
+> lamp and diff lock lamps.
 
 ## The vehicle ECU
 
@@ -22,8 +23,10 @@ The cluster expects the truck's vehicle ECU (VECU, MID 144) on J1708. Without
 it the cluster stores SID 201 (VECU lost) and the DID shows "J1587
 Communication Error with Vehicle ECU" when a menu is opened. Sending J1587
 PID 44 from MID 144 (`90 2C C0`) and cycling A:3 clears it. The same trick
-clears SID 200 (engine, `80 2C C0`) and SID 235 (airbag, `E8 2C C0`). The
-speedometer still needs something only a real VECU sends.
+clears SID 200 (engine, `80 2C C0`) and SID 235 (airbag, `E8 2C C0`). Road
+speed comes from the VECU too: Volvo proprietary FF02 from SA 0x11, not
+CCVS1. A real VECU on the bench ([vecu_bench.md](docs/vecu_bench.md)) was
+logged and replayed to find it; `can_wake.py --kmh` now sends it.
 
 ## Repository layout
 
@@ -37,12 +40,12 @@ speedometer still needs something only a real VECU sends.
 | [`docs/parts.md`](docs/parts.md) | Parts list: bought, on hand, still to buy |
 | [`docs/sweep_plan.md`](docs/sweep_plan.md) | How to find the cluster's messages without a real truck |
 | [`docs/messages.md`](docs/messages.md) | Confirmed J1939 PGNs and J1587 PIDs per gauge and lamp, what was tried, what's left |
+| [`docs/vecu_bench.md`](docs/vecu_bench.md) | The real VECU on the bench: pins, speed-sensor drive, logging and replay |
 | [`docs/data_links.md`](docs/data_links.md) | Notes from Volvo bulletin 371-44: bus topology, MIDs, data link fault codes, voltages, termination |
 | [`docs/stalk.md`](docs/stalk.md) | Stalk buttons, DID menus, cluster self test and fault code screens, with bench steps |
 | [`docs/analog.md`](docs/analog.md) | Fuel, air and DEF gauge inputs, measured needle maps, MCP4728 drive |
 | [`firmware/`](firmware/README.md) | ESP32-S3 firmware: J1708 to USB bridge and a bench button on GPIO41 (stage 1 only) |
-| [`tab5cam/`](docs/tab5_camera.md) | M5Stack Tab5 sweep camera: watches gauge and lamp regions, reports changes over Wi-Fi; `auto_sweep.py` runs unattended sweeps with it |
-| [`tools/`](tools/) | Bus listeners and senders, the engine heartbeat, sweeps (Tab5 camera, bus watch, button), the telltale hand test, logic analyzer capture and cross-check |
+| [`tools/`](tools/) | Bus listeners and senders, the engine heartbeat, sweeps (bus watch, button), the telltale hand test, logic analyzer capture and cross-check |
 
 ## Hardware
 
@@ -54,7 +57,8 @@ speedometer still needs something only a real VECU sends.
   direction) for J1708, with its 120 Ω terminator (R9, "121") removed
 - CANable 2.0 (120 Ω jumper fitted) with python-can or SavvyCAN for listening and sweeping from a PC
 - 8-channel logic analyzer, and a push button on GPIO41 to mark changes during sweeps
-- M5Stack Tab5 as the sweep camera, and an LCUS-1 USB relay that power-cycles A:3 (the key)
+- LCUS-1 USB relay that power-cycles A:3 (the key)
+- A real VECU (21720493-P02) for logging and replaying its frames
 - Bench power supply, current-limited to about 1 A for the first power-up
 
 Full list with prices in [docs/parts.md](docs/parts.md).
@@ -65,10 +69,9 @@ The goal is every gauge and telltale the cluster supports working in game.
 Details in [docs/plan.md](docs/plan.md).
 
 1. **Bench bring-up and listen:** done.
-2. **Sweep and map:** mostly done. Engine gauges, DEF, fuel, air, and most
-   telltales and LCD warnings are mapped. Left: speedometer, odometer, gear
-   display, turn signals, high beam, battery, low-DEF and diff lock lamps;
-   these wait for the VECU log.
+2. **Sweep and map:** mostly done. Engine gauges, speedometer, DEF, fuel,
+   air, and most telltales and LCD warnings are mapped. Left: odometer, gear
+   display, turn signals, high beam, battery, low-DEF and diff lock lamps.
 3. **ESP32-S3 firmware:** stage 1 (J1708 bridge and button) done; the bridge
    that drives the cluster on its own is next.
 4. **Game link:** SimHub or scs-sdk bridge from ATS/ETS2 telemetry; not started.

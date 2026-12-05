@@ -35,8 +35,8 @@ as a monitor and show exactly what the firmware sends.
 
 A:1 stays live; only A:3 is switched. For unattended sweeps an LCUS-1 USB
 relay (CH340, 9600 baud) takes S2's place: NC contact between PSU +12 V and
-the A:3 fuse, so the relay idle means key on. `auto_sweep.py --relay COMx`
-and `relay_latch_test.py` drive it ([tab5_camera.md](tab5_camera.md)).
+the A:3 fuse, so the relay idle means key on. `relay_latch_test.py
+--relay COMx` drives it.
 
 Bench supply at 12–13.5 V with the current limit around 1 A. The fuse
 values are a starting guess sized above what the cluster should draw; the
@@ -98,6 +98,8 @@ and keep the 4.7 kΩ bias resistors R1/R2 ([parts.md](parts.md#notes-on-the-j170
 | GPIO18 | XY-485 RXD | UART1 RX |
 | GND | XY-485 GND, common ground | |
 | GPIO6 | logic analyzer CH4 only | Sweep marker, once firmware toggles it |
+| GPIO7 | VECU speed-sensor input (VECU bench only) | VSS square wave, see [vecu_bench.md](vecu_bench.md) |
+| GPIO48 | onboard RGB LED (no wiring) | J1708 status: red none, yellow partial, green cluster + VECU |
 | GPIO41 | push button to GND | "I saw a change" button; internal pull-up, reported to the PC (and clip analyzer CH5 here to see presses on the capture) |
 
 In stage 1 only the XY-485 rows (3V3, GPIO17, GPIO18, GND) are wired; the
@@ -169,9 +171,12 @@ don't fight.
 ## VECU (when fitted)
 
 A real VECU (21720493-P02, SA 0x11 / MID 144) goes on the same power,
-CAN1 and J1708 lines as the cluster, to log what it sends. Pins from the
-Volvo VN/VHD US07 wiring diagram (doc 20758328, VECU = A17, sheets AE-AH);
-match each pigtail wire by its printed code and ring it out before power-up.
+CAN1 and J1708 lines as the cluster, to log what it sends. Only needed for
+logging: the cluster runs without it once its frames are replayed. Pins from
+the Volvo VN/VHD US07 wiring diagram (doc 20758328, VECU = A17, sheets
+AE-AH); match each pigtail wire by its printed code
+(annotated photos: [A](images/harness/vecu_A.jpg), [B](images/harness/vecu_B.jpg), [C](images/harness/vecu_C.jpg)). Logging and replay steps:
+[vecu_bench.md](vecu_bench.md).
 
 ![VECU bench wiring](images/wiring_vecu.svg)
 
@@ -182,16 +187,16 @@ match each pigtail wire by its printed code and ring it out before power-up.
 | A:7, A:14 | F15F1, F15D2 | Key-switch feed (F15) | Same switch or relay output as cluster A:3 |
 | C:4 / C:5 | J1939HN1 / J1939LN1 | CAN1 H / L | Cluster A:15 / A:16 |
 | C:2 / C:1 | J1587HN7 / J1587LN7 | J1708 + / − | Cluster A:17 / A:18 |
-| B:6 | CB6A1 | Vehicle speed sensor + | ESP32 GPIO7 through 1 kΩ + 1 µF in series |
-| B:20 | CB20A1 | Vehicle speed sensor − | Common ground |
-| B:25 | CB25A1 | Speed sensor − on I-Shift trucks; B:20 is empty in our pigtail, B:25 has this wire | Measure its voltage before grounding |
+| B:6 | CB6A1 | Speed sensor signal (idles ~2.5 V) | ESP32 GPIO7 through 1 kΩ |
+| B:25 | CB25A1 | Speed sensor supply, ~8 V key-on (I-Shift wiring) | **Leave open, never ground** |
+| B:20 | CB20A1 | Speed sensor − (Eaton/Meritor wiring) | Empty in this pigtail |
 | B:15, A:6 | MB15A1, F15E4 | EMS relay coil out, I-Shift/Allison key feed | Leave open |
 
-Connector C is the small middle plug (yellow/green pairs). The VECU is a
-stub on CAN1, so the termination stays as above (two 120 Ω, ~60 Ω total).
-The CANable and the ESP32 bridge stay on the bus as monitors.
+Connector C is the small 5-cavity plug (C:3 empty; yellow/green CAN pair).
+The VECU is a stub on CAN1, so the termination stays as above (two 120 Ω,
+~60 Ω total). The CANable and the ESP32 bridge stay on the bus as monitors.
 
-Speed input: magnetic-pickup pair, twisted. A 3.3 V 50% square wave from
-GPIO7, roughly 370 Hz at 50 mph (~27,000 pulses per mile; the VECU's own
-setting decides the real scale). If nothing reacts, swap B:6 and the return. The
-square wave needs the bridge firmware from the speedo PR (#18).
+Speed input: a 3.3 V 50% square wave from GPIO7 (bridge firmware `FE 7E`
+command) crosses B:6's 2.5 V idle level. At 0-200 Hz no VECU frame changed
+([messages.md](messages.md)); the speedo was found by replaying the log
+instead.

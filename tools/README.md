@@ -15,14 +15,11 @@ PC-side scripts for the bench. Install with `pip install -r requirements.txt`
 | `button_test.py` | Checks the ESP32's GPIO41 "I saw a change" button reaches the PC once per press |
 | `sweep_crosscheck.py` | Finds sweep candidates that changed the cluster's own CAN/J1708 traffic, from the logs, without the camera |
 | `can_wake.py` | Plays a simulated truck: engine and VECU heartbeats, key-on, VECU address cycling; `--extra` adds frames (DEF: `--extra "FE56:00:7D 41"`) |
-| `tab5_cam.py` | The Tab5 camera: Wi-Fi setup, regions to watch, fixed exposure, and `watch`, which logs its hits against a sweep's candidates ([docs/tab5_camera.md](../docs/tab5_camera.md)) |
-| `auto_sweep.py` | Unattended sweep of every range in a plan, with the Tab5 logging and picturing every change; one review.html at the end ([docs/tab5_camera.md](../docs/tab5_camera.md)) |
-| `relay_latch_test.py` | Heartbeat on, latches the parking brake lamp (`90 46 FF`), key cycles A:3 through the USB relay, asks if it cleared: is the relay on A:3 enough for `auto_sweep.py --relay` |
-| `flash_tab5.ps1` | Flashes the Tab5 camera from a CI build and checks its boot log |
+| `relay_latch_test.py` | Heartbeat on, latches the parking brake lamp (`90 46 FF`), key cycles A:3 through the USB relay, asks if it cleared: does a key cycle on A:3 clear latched lamps |
 | `telltale_step.py` | Hand test of lamps: heartbeat with the engine FEC0-FEFF fill, `80/90/E8 2C C0` and `88 31 00` in the background (keeps SID 200/201/235 and the ABS lamp clear), sends one plan step at a time (`telltale_plans/`; CAN steps take PGN and SA lists, e.g. `can_groups`), you type what lit; answers in `telltales/<plan>.csv`, resumable |
 | `sweep_watch.py` | J1939 or J1587 sweep, with engine heartbeat and a bus check first; camera, bus watch or the GPIO41 button catch changes; logs hits |
 | `canbus.py`, `j1939.py`, `j1587.py` | Shared helpers; `canbus.py` opens the CAN adapter, including candleLight on Windows |
-| `test_*.py` | Offline checks: `python -m unittest test_tools test_canbus test_selftest test_j1708_selftest test_la_capture test_sweep_watch test_sweep_crosscheck test_button test_telltale_step test_tab5_cam test_auto_sweep` |
+| `test_*.py` | Offline checks: `python -m unittest test_tools test_canbus test_selftest test_j1708_selftest test_la_capture test_sweep_watch test_sweep_crosscheck test_button test_telltale_step` |
 
 ## Self-test without the cluster
 
@@ -257,10 +254,9 @@ remove or rename it, so only the copy from `libusb-package` gets loaded.
 
 `sweep_watch.py` sends each candidate frame for a second, watches the
 cluster, and records anything that changes. The current setup is
-`--camera none` (bus watch and the GPIO41 button) with the Tab5 logging
-next to it ([docs/tab5_camera.md](../docs/tab5_camera.md)); `auto_sweep.py`
-runs that unattended. The PC camera mode below (DroidCam over USB) still
-works but glare gives false hits.
+`--camera none`: the bus watch and the GPIO41 button catch changes. The PC
+camera mode below (DroidCam over USB) still works but glare gives false
+hits.
 
 Setup:
 

@@ -12,13 +12,13 @@ temperature moving, then several weeks of trial and error for the rest.
 | Power and ground | A:1 battery (always on), A:2 the only ground, A:3 key-switch feed; A:1 + A:3 wake it, A:3 acts as the key | — |
 | J1939 CAN1 | A:15/A:16, 250 kbit/s; cluster is SA 0x17; bench needs the CANable's 120 Ω | — |
 | J1708/J1587 | A:17/A:18, 9600 baud; cluster is MID 140; VECU, engine and airbag "present" via PID 44 | — |
-| Engine gauges | Tach, oil pressure, coolant from SA 00; DEF from FE56 | Speedometer, odometer, gear display |
+| Gauges | Tach, oil pressure, coolant from SA 00; DEF from FE56; speedometer from FF02 (SA 11) | Odometer, gear display |
 | Analog gauges | Fuel and both brake air gauges mapped ([analog.md](analog.md)) | Build the MCP4728 drive |
 | Telltales and display | Most lamps and LCD warnings mapped ([messages.md](messages.md)) | Turn signals, high beam, battery, low-DEF, diff locks |
 | CAN3 | Radio, LECM, steering wheel module | Not needed for gauges |
 
-What's left survived every J1587 and J1939 sweep; the next step is logging a
-real VECU (ordered).
+What's left survived every J1587 and J1939 sweep; the next step is more
+replay sweeps of the real VECU's frames.
 
 Full pin tables: [pinout.md](pinout.md). Parts: [parts.md](parts.md).
 
@@ -43,8 +43,8 @@ the 2011–2013 VNL wiring diagram (bridgeplan 21849527, sheets BA and BB).
   J1708 transceiver covers the gauges.
 - **The cluster wants its VECU.** Without it the cluster logs SID 201 and
   shows "J1587 Communication Error with Vehicle ECU" when a menu opens.
-  `90 2C C0` (MID 144 PID 44) clears it. The speedometer likely needs more
-  from the VECU than that.
+  `90 2C C0` (MID 144 PID 44) clears it. Road speed also comes from the
+  VECU, as Volvo proprietary FF02 (SA 0x11), found by logging a real VECU.
 - **ACC input, no ignition input.** B:23 is fed from the accessory (ACC)
   rail through fuse F02, but no cluster pin connects to the ignition rail.
   A:3 is fed from F15, the battery supply to the key switch, which stays
@@ -90,7 +90,7 @@ beams and backlight.
 |---|---|---|---|
 | 1. Bench power | Cluster wakes | Easy | Done |
 | 2. Listen | Log what the cluster sends on CAN1 and J1708, including requests | Easy | Done |
-| 3. Standard J1939 | Tach, speedo, coolant, oil, voltage move | Moderate | Done except speedo |
+| 3. Standard J1939 | Tach, speedo, coolant, oil, voltage move | Moderate | Done (speedo via the VECU's FF02) |
 | 4. J1587 and VECU | VECU lost fault (SID 201) cleared | Moderate to hard | Done (`90 2C C0`) |
 | 5. Analog gauges | Fuel and air pressure needles | Moderate | Mapped; drive hardware to build |
 | 6. Telltales and display | Blinkers, high beam, warnings, display pages | Hard | Most mapped; blinkers, high beam and a few lamps open |

@@ -5,27 +5,27 @@ No real VN truck to record from, so messages are found by sweeping. J1939 uses
 [messages.md](messages.md#confirmed-on-the-bench).
 
 Tools: CANable 2.0 (python-can), the ESP32 J1708 bridge on COM11, the
-[Tab5 camera](tab5_camera.md), the logic analyzer, and in `tools/`:
-`telltale_step.py` (hand tests, one plan step at a time), `sweep_watch.py`
-([runbook](../tools/README.md#camera-sweep)) and `auto_sweep.py`
-(unattended, with the Tab5 and the A:3 relay). Sweeps run the engine
-heartbeat (on by default) and a bus check first, and take `--announce` and
-the GPIO41 button for lamp changes (`buttons.csv`). Prefer bus-based
-detection (`--camera none`) plus the Tab5 over a PC camera.
+logic analyzer, and in `tools/`: `telltale_step.py` (hand tests, one plan
+step at a time), `sweep_watch.py` ([runbook](../tools/README.md#camera-sweep))
+and `can_wake.py --replay` / `--replay-sweep` (replay a logged module and
+step its bytes). Sweeps run the engine heartbeat (on by default) and a bus
+check first, and take `--announce` and the GPIO41 button for lamp changes
+(`buttons.csv`). Detection is bus-based (`--camera none`) plus the button.
 
-## Status (2026-12-01)
+## Status (2026-12-05)
 
 | Step | State |
 |---|---|
 | 1. Listen | Done. Cluster is SA 0x17 / MID 140; both buses work both ways |
 | 2. Standard J1939 PGNs | Done. Heartbeat moves tach, oil pressure, coolant; FE56 drives DEF; DM1, TRF1, DPFC1, CCVS1 (SA 11) mapped. FC00-FEFF from SAs 00, 03, 0B, 11, 1E, 21, 27, 31, 3D: no further lamp |
-| 3. CAN proprietary | Done, nothing found. FF00-FFFF and EF17/EFFF from SAs 00, 03, 0B, 11, 1E, 21, 27, 31, fills 55, AA, FF. FF00-FF02 from SA 00 reboot the cluster |
+| 3. CAN proprietary | Blind fills found nothing (FF00-FFFF and EF17/EFFF from SAs 00, 03, 0B, 11, 1E, 21, 27, 31, fills 55, AA, FF); FF00-FF02 from SA 00 reboot the cluster. Replaying the real VECU's log and sweeping its bytes found the speedo (FF02 from SA 11) |
 | 4. J1708/J1587 | Done. MIDs 128, 144 every PID; group tests on MIDs 130, 136, 142, 146, 216, 223, 232. Lamps found are in messages.md |
 | 5. CAN3 | Not needed so far |
 
-Still not found by any sweep: speedometer, gear display, turn signals, high
-beam, battery lamp, low-DEF lamp, diff lock lamps. Next: log a real VECU on
-the bench and replay its frames.
+Still not found: odometer, gear display, turn signals, high beam, battery
+lamp, low-DEF lamp, diff lock lamps. Next: more replay sweeps of the VECU
+frames (FF2B byte 2 shows PTO and gear-number messages), and logs with the
+VECU's own inputs switched.
 
 ## Rules that keep sweeps clean
 
@@ -47,10 +47,9 @@ Hand test of one plan:
 
     python telltale_step.py --plan <plan> --interface gs_usb --channel 0 --port COM11
 
-Unattended run of the built-in plan (J1587 MIDs 80, 90, 82, 88; CAN FF00-FFFF,
-FE00-FEFF, F000-FDFF):
+Replay a logged VECU and step every non-FF byte of its proprietary frames:
 
-    python auto_sweep.py run --out sweeps/auto1 --interface gs_usb --channel 0 --port COM11 --relay COMx
+    python can_wake.py --interface gs_usb --channel 0 --vecu none --replay vecu_can.csv --replay-sweep "FF02:*,FF2B:*,FF3C:*"
 
 Check a candidate alone:
 `python j1708_listen.py --port COM11 --send "90 46 FF" --send-period 0.1`.

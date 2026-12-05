@@ -10,7 +10,7 @@ against the paid SAE documents.
 | Gauge or light | J1939 (PGN, SPN) | J1587 PID | In ATS telemetry |
 |---|---|---|---|
 | Tachometer | EEC1 61444 (0xF004), SPN 190 | 190 | Yes |
-| Speedometer | CCVS1 65265 (0xFEF1), SPN 84 | 84 | Yes |
+| Speedometer | **Confirmed:** Volvo FF02 from SA 0x11 (VECU), bytes 5-6 = 1/256 km/h, low byte first (below). CCVS1 does not move it | 84: no effect | Yes |
 | Coolant temperature | ET1 65262 (0xFEEE), SPN 110 | 110 | Yes |
 | Oil pressure | EFL/P1 65263 (0xFEEF), SPN 100 | 100 | Yes |
 | Battery voltage | VEP1 65271 (0xFEF7), SPN 168 | 168 | Yes |
@@ -30,6 +30,9 @@ against the paid SAE documents.
 | 2026-11-03 | CAN | `can_wake.py` heartbeat: EEC1 (0xF004, SA 0x00, prio 3, 20 ms), ET1, EFL/P1, DM1 (lamps off) from SA 0x00, VEP1 + CCVS1 from SA 0x27 | Tach, oil pressure and coolant gauges move, check engine lamp goes out. Tach follows EEC1 at 500, 1000, 1500, 2000, 3000 rpm. Speedo stays at 0 |
 | 2026-11-03 | J1708 | `90 46 FF` (MID 144, PID 70, data FF) | Parking brake lamp on |
 | 2026-11-03 | J1708 | `90 47 FF` (MID 144, PID 71, data FF) | White "i" lamp on |
+| 2026-11-25 | J1708 | `90 2C C0` (MID 144, PID 44 warning lamps off) every 0.5 s, running before an A:3 cycle | SID 201 (VECU lost) goes inactive, then leaves the fault report. MID 140 DTC guide: SID 201 = "PID 44 missing >30 s" |
+| 2026-12-04 | CAN | Real-VECU replay (`can_wake.py --replay vecu_can.csv`, SA 0x11) with FF02 `0CFF0211` bytes 5-6 = road speed, 1/256 km/h, low byte first (`FC 81 01 FE 00 50 00 FF` = 80 km/h) | **Speedo follows** (80 and 160 km/h checked); seat belt lamp comes on when moving. Real VECU sends `00 FE` (error) |
+| 2026-12-04 | CAN | FF02 alone from SA 0x11 (replay of the other VECU frames off; J1708 `90 2C C0` running) | Speedo follows. `can_wake.py` now sends FF02 with `--kmh` (default VECU SA 11) |
 | 2026-11-30 | J1708 | `90 46 00`, `90 47 00` | P and "i" lamps off again |
 
 The cluster holds the last value it got (P still on 30 s after the send
@@ -104,6 +107,35 @@ CAN standard PDU2 (std_groups, std_narrow):
 
 No lamp from FC00-FEFF: no turn signal, high beam, cruise, battery, DEF or diff lock.
 
+Real VECU 21720493-P02 on the bench (2026-12-04, SA 0x11 / MID 144, engine
+frames from `can_wake.py --vecu none --rpm 700`):
+
+| Bus | Frame | Rate | Data |
+|---|---|---|---|
+| CAN | CCVS1 18FEF111 | 100 ms | `f3 00 fe 10 00 ff 00 ff` (speed 0xFE00 = error) |
+| CAN | TSC1 0C000011 (to SA 00) | 10 ms | `ef ff ff af ff ff ff ff` |
+| CAN | FF02 0CFF0211 | 10 ms | `fc 81 01 fe 00 fe 00 ff` |
+| CAN | FF2B 0CFF2B11 | 50 ms | `c7 c0 cf ff fb df ff ff` |
+| CAN | FF3C 0CFF3C11 | 100 ms | `cf ff ff ff 00 df c0 ff` |
+| CAN | FFA1 18FFA111 | ~0.5 s | rotating stored DTC list (SPN 70, 84, 91, 558, 2623, 2970) |
+| CAN | FFBA 1CFFBA11, AMB 18FEF511 | slow | `f2 13 ff..`, `ff ff ff 00 fe ff ff ff` |
+| J1708 | `90 2c c4` PID 44 | ~2 s | amber: DID "Maintenance Required Vehicle ECU" |
+| J1708 | PIDs 85, 65 block, 150; PID 254 to MIDs 127/136/185 | | |
+| J1708 | MID 128 PID 190/110 | | VECU relays the engine CAN data onto J1708 |
+
+Square wave GPIO7 → 1 kΩ → B:6 (B:25 = ~8 V sensor supply, open; B:6 idles
+2.5 V) at 0/50/100/200 Hz: no frame changed, CCVS1 speed stayed 0xFE00.
+Same with the square wave running through a key cycle, and with fake TECU ETC1 (F002 SA 03, output shaft 1200 rpm) + ETC2 (F005, gear 8, D): every VECU frame unchanged.
+Fake ABS EBC2 (FEBF SA 0B, front axle 50 km/h): unchanged too. Replay, VECU unplugged (`can_wake.py --replay vecu_can.csv --replay-set "FEF1:F3 00 32 10 00 FF 00 FF"` + J1708 `90 2C C0`, `90 55 20`): the cluster's PID 84 (road speed missing) went active → inactive once the replay started and stayed inactive; SID 201 absent. First message set the cluster accepts as a road speed.
+With the replay running through an ACC cycle, PID 84 never raised. Needle still 0, also with J1587 `90 54 64` (PID 84, 50 mph) added. Partial `--replay-sweep` on SA 11 FF02 (byte 3 00-3F, bytes 1/5/7 00-07): needle 0, no cluster reaction. Full replay sweep (FF02/FF2B/FF3C, every non-FF byte, 0.3 s/value), 2026-12-04: speedo moved, plus LCD messages and seat belt warnings. Button presses:
+
+| Byte swept | Logged value | Presses at | Likely |
+|---|---|---|---|
+| FF02 byte 6 | FE (bytes 5-6 `00 FE`) | 03 → D3, every ~10 | road speed (confirmed above) |
+| FF02 byte 2 | 81 | 7B → FF, every ~16 | status field, upper nibble |
+| FF2B byte 2 | C0 | 15 → C5, every ~32 | LCD PTO and gear-number messages |
+
+
 ## Tried without effect
 
 - CAN CCVS1 (0xFEF1) from every SA except 0x00 and 0x17, and from SA 0x00: speedo and odometer unchanged.
@@ -121,13 +153,23 @@ No lamp from FC00-FEFF: no turn signal, high beam, cruise, battery, DEF or diff 
 - J1708 groups (all PIDs of a range at once, fills 55/AA/FF): MIDs 142, 146, 223, 232: nothing; MID 216 fills 55/AA/FF/01: nothing; fill AA on MIDs 144, 136: nothing new.
 - Bus-watch hits on PIDs 0x2C, 0x2F, 0x36 and 0xC3 were the cluster's own fault counts and diagnostic replies.
 
+- With the VECU present (`90 2C C0`), rpm 0 and 800, `--kmh 50`: CCVS1 from SA 27, SA 00 and `--vecu sweep` (01-FD); J1708 `90 54 3E`, `80 54 3E` + `80 2C C0`. Speedo stays at 0.
+- VECU at SA 0x11 (Volvo body builder manual): CCVS1 alone and with switch bytes 00; FF00-FFFF fill 40 from SA 11, 27, 00. Speedo 0.
+- All at once, 50 km/h: CCVS1 SA 11 + 00, EBC2 SA 0B, ETC1 SA 03, TCO1 SA EE, J1587 PID 44 + 84 from MIDs 144, 128, 136. Speedo 0.
+- J1708 sweep MIDs 144 and 128, PIDs 00-FD, fill 40, VECU present: speedo 0.
+- Proprietary A EF17 and EFFF from SA 11, first byte 00-FF, rest 40: speedo 0.
+- ETC2 (F005, SA 03, gear 8, range "D") + ETC1 + J1587 MID 130 PIDs 44/162/163: RNDM gear box stays blank, speedo 0.
+- FF01/FF02 from SA 00, single-bit payloads: speedo 0. Fill 40 on FF01/FF02 from SA 00 reboots the cluster.
+- The cluster's PID 194 list (incl. PID 84 FMI 9, road speed missing >8 s) never changes: not usable as feedback.
+- The DID Non-Driving menu locks only on engine rpm > 0, not on speed or the parking brake: not a speed detector.
+
 ## To try
 
 - Turn signals and high beam: not from J1939 lighting PGNs (FE40, FE41, FDCC) or MID 216 PIDs (fills 55, FF). Not from FF00-FFFF of SAs 00, 03, 0B, 11, 1E, 21, 27, 31, nor FC00-FEFF of those plus 3D, either. Next: FFxx from other SAs; MID 216 PID 254 escape frames.
 - Battery lamp: on at 0 and 700 rpm with 13-14 V everywhere tried. Next: DM1/PID 194 alternator faults cleared, other MIDs' PIDs 167/168.
 - Not yet found: DEF lamp, diff lock lamps, seat belt (wired C:3), low air lamps (analog), high beam. Not from any J1708 PID tried: likely CAN from an SA not yet swept; log the VECU when it arrives.
 - Retarder temperature message (MID 130, PIDs 80-BF): narrow with smaller groups if needed.
-- CAN proprietary sweep for the speedo, with the heartbeat running: `sweep_watch.py sweep --pgns FF00-FFFF --sources 27,00 --payloads 40` (~13 min).
+- Speedo and gear box: log a real VNL VECU (21720493-P02, ordered) on the bench with its VSS input fed a square wave, then replay its frames ([vecu_bench.md](vecu_bench.md)). Still untested by sweep: PDU2 FExx/FDxx/F0xx from SA 11, J1587 page-2 PIDs.
 - Ask the cluster for Component ID (PGN 0xFEEB) and Software ID (0xFEDA): `can_send.py --pgn EA00 --sa F9 --da 17 --data "EB FE 00" --period 0`.
 
 ## J1939 notes (from memory, not the paid spec)
