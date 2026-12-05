@@ -1,62 +1,54 @@
-"""Sweep J1939 PGNs or J1587 PIDs while a camera watches the cluster, and log what changes.
+"""Sweep J1939 PGNs or J1587 PIDs and log which ones change the cluster.
 
-Each candidate (source address, PGN, payload; or MID, PID, data) is sent for --dwell seconds,
-then watched for --settle seconds more. If the picture differs from the idle
-baseline, the script saves before and after pictures and logs the hit, waits
-for the cluster to return to idle, and moves on. Hits go to a run folder:
+Each candidate (source address, PGN, payload; or MID, PID, data) is sent for
+--dwell seconds, then watched for --settle seconds more. Changes are caught two
+ways: the bus watch (the cluster's own CAN/J1708 output changes: a fault code
+clearing, a new reply) and the GPIO41 button on the ESP32 bridge, pressed when
+a lamp or needle changes (logged in buttons.csv against the candidate being
+sent). Results go to a run folder:
 
-    sweeps/<run>/hits.csv       one row per hit
+    sweeps/<run>/hits.csv       one row per bus-watch hit
     sweeps/<run>/tried.csv      every candidate, so a stopped run can resume
-    sweeps/<run>/review.html    hits with pictures, to confirm or ignore
-    sweeps/<run>/img/           before and after pictures
+    sweeps/<run>/windows.csv    when each candidate was sent, for sweep_crosscheck.py
+    sweeps/<run>/buttons.csv    button presses and the candidate being sent
+    sweeps/<run>/review.html    hits, to confirm or ignore
 
-First, with the cluster powered and idle, mark areas that change on their own
-(clock, blinking icons) so they're ignored. Drag a box around each one, press
-Enter after each, then Esc when done:
+Sweep the Volvo proprietary range with the engine heartbeat underneath:
 
-    python sweep_watch.py pick --camera 0
-
-Check the detector with a live view, then sweep the Volvo proprietary range:
-
-    python sweep_watch.py preview --camera 0
-    python sweep_watch.py sweep --interface gs_usb --channel 0 --camera 0 --pgns FF00-FFFF --sources 00,03,0B,21,31,17 --payloads 00,FF
+    python sweep_watch.py sweep --interface gs_usb --channel 0 --j1708-port COM11 --announce --pgns FF00-FFFF --sources 00,03,0B,21,31 --payloads 00,FF
 
 Narrow a hit down bit by bit (64 candidates, each with one bit flipped from
 the first payload):
 
-    python sweep_watch.py sweep --interface gs_usb --channel 0 --camera 0 --pgns FF23 --sources 21 --payloads 00 --bits
+    python sweep_watch.py sweep --interface gs_usb --channel 0 --pgns FF23 --sources 21 --payloads 00 --bits
 
 --transport j1708 sweeps J1587 instead: each MID (--mids) sends each PID
 (--pids) filled with each byte (--fills), through the ESP32 bridge on --port.
 The data is one byte below PID 128, two bytes up to 191, and a length of 2
 plus two bytes above that. PIDs 254 and 255 are skipped.
 
-    python sweep_watch.py sweep --transport j1708 --port COM11 --camera 0 --mids 80,90 --pids 00-FD --fills 00,FF
+    python sweep_watch.py sweep --transport j1708 --port COM11 --wake --interface gs_usb --channel 0 --mids 80,90 --pids 00-FD --fills 00,FF
 
---camera is a camera number (DroidCam over USB shows up as one) or a stream
-address. Run the same command with the same --out folder to resume.
+Run the same command with the same --out folder to resume.
 """
 
 import argparse
 import csv
 import html
-import json
 import os
 import threading
 import time
 from datetime import datetime
 
 import can
-import cv2
-import numpy as np
 
 import can_wake
 import canbus
 import j1587
 import j1939
 
-HIT_FIELDS = ["hit", "time", "sa", "pgn", "name", "payload", "change", "latched", "before", "after", "bus"]
-TRIED_FIELDS = ["time", "sa", "pgn", "payload", "change", "hit", "bus"]
+HIT_FIELDS = ["hit", "time", "sa", "pgn", "name", "payload", "bus"]
+TRIED_FIELDS = ["time", "sa", "pgn", "payload", "hit", "bus"]
 WINDOW_FIELDS = ["start", "end", "sa", "pgn", "payload"]  # epoch seconds, for sweep_crosscheck.py
 
 
@@ -233,183 +225,6 @@ class J1708Transport:
 
     def name(self, pid):
         return j1587.PID_NAMES.get(pid, "")
-
-
-BACKENDS = {
-    "auto": cv2.CAP_ANY,
-    "dshow": cv2.CAP_DSHOW,
-    "msmf": cv2.CAP_MSMF,
-    "v4l2": cv2.CAP_V4L2,
-    "ffmpeg": cv2.CAP_FFMPEG,
-}
-
-
-def open_capture(source, width=None, height=None, backend="auto"):
-    if str(source).isdigit():
-        cap = cv2.VideoCapture(int(source), BACKENDS[backend])
-    else:
-        cap = cv2.VideoCapture(source)
-    if width:
-        cap.set(cv2.CAP_PROP_FRAME_WIDTH, width)
-    if height:
-        cap.set(cv2.CAP_PROP_FRAME_HEIGHT, height)
-    if not cap.isOpened():
-        raise SystemExit(f"Can't open camera {source}")
-    return cap
-
-
-def warm_up(cap, seconds=2.0):
-    """Read and drop frames for a while; many cameras start with blank or
-    placeholder frames. Returns the last good frame, or None."""
-    frame = None
-    end = time.time() + seconds
-    while time.time() < end:
-        ok, f = cap.read()
-        if ok:
-            frame = f
-        else:
-            time.sleep(0.05)
-    return frame
-
-
-ROTATIONS = {0: None, 90: cv2.ROTATE_90_CLOCKWISE, 180: cv2.ROTATE_180, 270: cv2.ROTATE_90_COUNTERCLOCKWISE}
-
-
-def rotate(frame, degrees):
-    """Turn a frame clockwise by 0, 90, 180 or 270 degrees."""
-    code = ROTATIONS[degrees]
-    return frame if code is None else cv2.rotate(frame, code)
-
-
-def looks_blank(frame):
-    """True for a picture that's nearly one solid color, like a placeholder."""
-    return float(frame.std()) < 8
-
-
-class Camera:
-    """Reads frames on a thread so frame() always returns a fresh picture."""
-
-    def __init__(self, source, width=None, height=None, backend="auto", warmup=2.0, rotation=0):
-        self.cap = open_capture(source, width, height, backend)
-        self.rotation = rotation
-        self.lock = threading.Condition()
-        self.latest = None
-        self.count = 0
-        self.running = True
-        self.thread = threading.Thread(target=self._run, daemon=True)
-        self.thread.start()
-        time.sleep(warmup)
-
-    def _run(self):
-        while self.running:
-            ok, frame = self.cap.read()
-            if not ok:
-                time.sleep(0.05)
-                continue
-            frame = rotate(frame, self.rotation)
-            with self.lock:
-                self.latest = frame
-                self.count += 1
-                self.lock.notify_all()
-
-    def frame(self, timeout=2.0):
-        """The next frame captured after this call."""
-        with self.lock:
-            seen = self.count
-            if not self.lock.wait_for(lambda: self.count > seen, timeout):
-                raise RuntimeError("camera stopped sending frames")
-            return self.latest.copy()
-
-    def close(self):
-        self.running = False
-        self.thread.join(timeout=1)
-        self.cap.release()
-
-
-class NullCamera:
-    """Stands in for a camera with --camera none: a blank picture that never changes.
-
-    Sweeps then only send candidates and write tried.csv and windows.csv, for
-    use with a logic analyzer or a bus log and sweep_crosscheck.py."""
-
-    def __init__(self, tick=0.05):
-        self.tick = tick
-        self.blank = np.zeros((48, 64, 3), np.uint8)
-
-    def frame(self, timeout=2.0):
-        time.sleep(self.tick)
-        return self.blank.copy()
-
-    def close(self):
-        pass
-
-
-class ChangeDetector:
-    """Compares frames against an idle baseline, ignoring masked areas.
-
-    A pixel counts as changed when its brightness moves by more than
-    pixel_threshold (0-255); a frame counts as changed when more than
-    min_area of the watched pixels changed.
-    """
-
-    def __init__(self, ignore=(), pixel_threshold=30, min_area=0.002, blur=5):
-        self.ignore = [tuple(r) for r in ignore]
-        self.pixel_threshold = pixel_threshold
-        self.min_area = min_area
-        self.blur = blur | 1
-        self.baseline = None
-        self.watch = None
-
-    def prep(self, frame):
-        gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY) if frame.ndim == 3 else frame
-        return cv2.GaussianBlur(gray, (self.blur, self.blur), 0).astype(np.float32)
-
-    def set_baseline(self, frames):
-        self.baseline = np.median(np.stack([self.prep(f) for f in frames]), axis=0).astype(np.float32)
-        self.watch = np.ones(self.baseline.shape, bool)
-        pad = self.blur // 2 + 1  # blur spreads a masked change a little past its box
-        for x, y, w, h in self.ignore:
-            self.watch[max(y - pad, 0):y + h + pad, max(x - pad, 0):x + w + pad] = False
-
-    def adapt(self, frame, rate=0.05):
-        """Follow slow lighting drift using a frame known to be idle."""
-        cv2.accumulateWeighted(self.prep(frame), self.baseline, rate)
-
-    def diff(self, frame):
-        """(fraction of watched pixels changed, changed-pixel mask)."""
-        mask = (np.abs(self.prep(frame) - self.baseline) > self.pixel_threshold) & self.watch
-        return mask.sum() / max(self.watch.sum(), 1), mask
-
-    def changed(self, frame):
-        return self.diff(frame)[0] >= self.min_area
-
-
-def boxes(mask, min_size=4):
-    m = cv2.dilate(mask.astype(np.uint8) * 255, np.ones((9, 9), np.uint8))
-    contours, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-    return [r for r in (cv2.boundingRect(c) for c in contours) if r[2] >= min_size and r[3] >= min_size]
-
-
-def annotate(frame, mask, ignore=()):
-    out = frame.copy()
-    for x, y, w, h in ignore:
-        cv2.rectangle(out, (x, y), (x + w, y + h), (128, 128, 128), 1)
-    for x, y, w, h in boxes(mask):
-        cv2.rectangle(out, (x, y), (x + w, y + h), (0, 0, 255), 2)
-    return out
-
-
-def rebaseline(camera, detector, n=5):
-    detector.set_baseline([camera.frame() for _ in range(n)])
-
-
-def wait_idle(camera, detector, timeout):
-    """Wait for the picture to match the baseline. True if it did."""
-    end = time.time() + timeout
-    while time.time() < end:
-        if not detector.changed(camera.frame()):
-            return True
-    return False
 
 
 def append_row(path, fields, row):
@@ -657,7 +472,7 @@ def bus_check(sender, watch, wake, wake_vecu=0x27, wake_rpm=1000, log=print, fau
     return ok
 
 
-def run_check(sender, camera, detector, watch, wake, seconds, rpm, wake_rpm=1000, recover=5.0, log=print,
+def run_check(sender, watch, wake, seconds, rpm, wake_rpm=1000, recover=5.0, log=print,
               wake_vecu=0x27):
     """Send something known to move the cluster and check the sweep sees it. True if it did.
 
@@ -676,19 +491,10 @@ def run_check(sender, camera, detector, watch, wake, seconds, rpm, wake_rpm=1000
         frames = can_wake.heartbeats(0x27, rpm, 0, 13.8)
         what = f"engine heartbeat at {rpm:g} rpm"
     log(f"CHECK: sending the {what} for {seconds:g} s")
-    if not isinstance(camera, NullCamera):
-        rebaseline(camera, detector)
     snapshot = watch.mark() if watch else None
     for name, period, msg in frames:
         sender.set(name, period, msg)
-    best = 0.0
-    end = time.time() + seconds
-    while time.time() < end:
-        if isinstance(camera, NullCamera):
-            time.sleep(0.1)
-            continue
-        score, _ = detector.diff(camera.frame())
-        best = max(best, score)
+    time.sleep(seconds)
     if wake:
         for name, period, msg in can_wake.heartbeats(0x27, wake_rpm, 0, 13.8):
             if name == "EEC1":
@@ -699,10 +505,6 @@ def run_check(sender, camera, detector, watch, wake, seconds, rpm, wake_rpm=1000
     sent, errors, heard, last_error = sender.stats()
     log(f"CHECK: sent {sent} frames, {errors} send errors, heard {heard} cluster frames"
         + (f" (last error: {last_error})" if last_error else ""))
-    camera_ok = isinstance(camera, NullCamera) or best >= detector.min_area
-    if not isinstance(camera, NullCamera):
-        log(f"CHECK: camera {'saw' if camera_ok else 'did NOT see'} it (change {best:.2%}, needs {detector.min_area:.2%}). "
-            + ("" if camera_ok else "Is the tach in view and not masked by the ignore areas?"))
     bus_ok = True
     if watch:
         changed = watch.changes()
@@ -715,27 +517,25 @@ def run_check(sender, camera, detector, watch, wake, seconds, rpm, wake_rpm=1000
             log("CHECK: bus watch saw no change (expected: the cluster doesn't report rpm)")
     if watch:
         bus_ok = bus_check(sender, watch, wake, wake_vecu, wake_rpm, log) and bus_ok
-    ok = camera_ok and bus_ok and errors == 0 and heard > 0
+    ok = bus_ok and errors == 0 and heard > 0
     log(f"CHECK: {'PASS' if ok else 'FAIL'}")
-    time.sleep(recover)   # let the needle settle back before the sweep's baseline
+    time.sleep(recover)   # let the needle settle back before the sweep starts
     return ok
 
 
-def run_sweep(bus, camera, detector, cands, out_dir, dwell=1.0, settle=0.5, recover=5.0,
+def run_sweep(bus, cands, out_dir, dwell=1.0, settle=0.5, recover=5.0,
               period=0.1, priority=6, log=print, transport=None, watch=None, announce=False, buttons=None):
-    """Send each candidate and record the ones that change the picture or the cluster's output.
+    """Send each candidate and record the ones that change the cluster's output.
 
     bus is the CAN bus, or None when a transport is given. watch is an
-    optional BusWatch; camera may be a NullCamera to rely on it alone."""
+    optional BusWatch; buttons an optional ButtonLog for hand-marked changes."""
     if transport is None:
         transport = CanTransport(bus, priority)
         try:
-            return run_sweep(bus, camera, detector, cands, out_dir, dwell, settle, recover, period, priority, log,
+            return run_sweep(bus, cands, out_dir, dwell, settle, recover, period, priority, log,
                              transport, watch, announce, buttons)
         finally:
             transport.close()
-    img_dir = os.path.join(out_dir, "img")
-    os.makedirs(img_dir, exist_ok=True)
     tried_path = os.path.join(out_dir, "tried.csv")
     hits_path = os.path.join(out_dir, "hits.csv")
     done = {key(int(r["sa"], 16), int(r["pgn"], 16), bytes.fromhex(r["payload"])) for r in read_rows(tried_path)}
@@ -744,17 +544,8 @@ def run_sweep(bus, camera, detector, cands, out_dir, dwell=1.0, settle=0.5, reco
     log(f"{len(cands)} candidates, {len(cands) - len(todo)} already tried, {len(todo)} to go "
         f"(about {len(todo) * (dwell + settle) / 60:.0f} min plus recovery after hits)")
 
-    rebaseline(camera, detector)
     start = time.time()
     for i, (sa, pgn, payload) in enumerate(todo):
-        idle = camera.frame()
-        if detector.changed(idle):
-            if not wait_idle(camera, detector, recover):
-                log("  picture changed with nothing sent; taking a new baseline")
-                rebaseline(camera, detector)
-            idle = camera.frame()
-        detector.adapt(idle)
-
         snapshot = watch.mark() if watch else None
         sent_at = time.time()
         if buttons:
@@ -763,56 +554,36 @@ def run_sweep(bus, camera, detector, cands, out_dir, dwell=1.0, settle=0.5, reco
             log(f"{datetime.now().strftime('%H:%M:%S')}  sending {transport.labels[0]} {sa:02X} "
                 f"{transport.labels[1]} {pgn:05X} data {payload.hex(' ')}")
         task = transport.start(sa, pgn, payload, period)
-        best, best_frame, best_mask = 0.0, None, None
         stop_at = time.time() + dwell
         end = stop_at + settle
         while time.time() < end:
             if task and time.time() >= stop_at:
                 task.stop()
                 task = None
-            frame = camera.frame()
-            score, mask = detector.diff(frame)
-            if score > best:
-                best, best_frame, best_mask = score, frame, mask
+            time.sleep(0.02)
         if task:
             task.stop()
 
         append_row(os.path.join(out_dir, "windows.csv"), WINDOW_FIELDS, {
             "start": f"{sent_at:.4f}", "end": f"{time.time():.4f}", "sa": f"{sa:02X}", "pgn": f"{pgn:05X}",
             "payload": payload.hex()})
-        camera_hit = best >= detector.min_area
         changed = watch.changes(snapshot) if watch else []
         bus_text = describe_changes(watch, changed, snapshot) if changed else ""
-        hit = camera_hit or bool(changed)
+        hit = bool(changed)
         now = datetime.now().isoformat(timespec="seconds")
         if hit:
             hit_count += 1
-            if changed:
-                watch.blame(changed, log)
-            if camera_hit:
-                latched = not wait_idle(camera, detector, recover)
-                if latched:
-                    rebaseline(camera, detector)
-            else:
-                latched = False
-                time.sleep(recover)   # let the cluster's output settle back before the next candidate
-            stem = f"hit_{hit_count:04d}_{sa:02X}_{pgn:05X}_{payload.hex()}"
-            if not isinstance(camera, NullCamera):
-                cv2.imwrite(os.path.join(img_dir, stem + "_before.jpg"), idle)
-                frame = best_frame if best_frame is not None else idle
-                mask = best_mask if best_mask is not None else np.zeros(idle.shape[:2], np.uint8)
-                cv2.imwrite(os.path.join(img_dir, stem + "_after.jpg"), annotate(frame, mask, detector.ignore))
+            watch.blame(changed, log)
+            time.sleep(recover)   # let the cluster's output settle back before the next candidate
             append_row(hits_path, HIT_FIELDS, {
                 "hit": hit_count, "time": now, "sa": f"{sa:02X}", "pgn": f"{pgn:05X}", "name": transport.name(pgn),
-                "payload": payload.hex(" "), "change": f"{best:.4f}", "latched": "yes" if latched else "",
-                "before": f"img/{stem}_before.jpg", "after": f"img/{stem}_after.jpg", "bus": bus_text})
+                "payload": payload.hex(" "), "bus": bus_text})
             write_review(out_dir, transport.labels)
-            log(f"HIT {hit_count}: {transport.labels[0]} {sa:02X} {transport.labels[1]} {pgn:05X} {payload.hex(' ')}  change {best:.2%}"
-                + ("  (stayed on, new baseline taken)" if latched else ""))
+            log(f"HIT {hit_count}: {transport.labels[0]} {sa:02X} {transport.labels[1]} {pgn:05X} {payload.hex(' ')}")
             if bus_text:
                 log(f"  bus: {bus_text}")
         append_row(tried_path, TRIED_FIELDS, {"time": now, "sa": f"{sa:02X}", "pgn": f"{pgn:05X}",
-                                              "payload": payload.hex(), "change": f"{best:.4f}", "hit": int(hit),
+                                              "payload": payload.hex(), "hit": int(hit),
                                               "bus": bus_text})
         if (i + 1) % 25 == 0 or i + 1 == len(todo):
             rate = (time.time() - start) / (i + 1)
@@ -825,13 +596,13 @@ REVIEW_HEAD = """<!doctype html><html><head><meta charset="utf-8"><title>Sweep h
 <style>
 body{font-family:system-ui,sans-serif;margin:16px;background:#fff;color:#222}
 table{border-collapse:collapse}td,th{border-bottom:1px solid #ddd;padding:6px;vertical-align:top;text-align:left}
-img{max-width:320px;display:block}tr.ok td{background:#d4edd4}tr.no{opacity:.4}
+tr.ok td{background:#d4edd4}tr.no{opacity:.4}
 code{font-size:13px}textarea{width:180px;height:60px}
 </style></head><body>
 <h1>Sweep hits</h1>
 <p>Mark each hit confirmed or ignored and add a note. Marks are saved in this browser;
 <button onclick="exportCsv()">Export CSV</button> to keep them.</p>
-<table><tr><th>#</th><th>Sent</th><th>Before</th><th>After (changes boxed)</th><th>Verdict</th></tr>
+<table><tr><th>#</th><th>Sent</th><th>Bus change</th><th>Verdict</th></tr>
 """
 
 REVIEW_TAIL = """</table>
@@ -875,91 +646,13 @@ def write_review(out_dir, labels=("SA", "PGN")):
             f'<tr data-hit="{e["hit"]}" data-sa="{e["sa"]}" data-pgn="{e["pgn"]}" data-payload="{e["payload"]}">'
             f'<td>{e["hit"]}</td>'
             f'<td><code>{labels[0]} {e["sa"]}<br>{labels[1]} {e["pgn"]} {e["name"]}<br>{e["payload"]}</code>'
-            f'<br>change {float(r["change"]):.2%}{"<br>stayed on" if r["latched"] else ""}<br>{e["time"]}'
-            f'{"<br><b>bus:</b> " + e.get("bus", "") if e.get("bus") else ""}</td>'
-            f'<td><img src="{e["before"]}" loading="lazy"></td><td><img src="{e["after"]}" loading="lazy"></td>'
+            f'<br>{e["time"]}</td>'
+            f'<td>{e.get("bus", "")}</td>'
             f'<td><button onclick="mark(\'{e["hit"]}\',\'ok\')">Confirm</button> '
             f'<button onclick="mark(\'{e["hit"]}\',\'no\')">Ignore</button><br>'
             f'<textarea placeholder="What changed?" oninput="note(\'{e["hit"]}\',this.value)"></textarea></td></tr>\n')
     with open(os.path.join(out_dir, "review.html"), "w") as f:
         f.write(REVIEW_HEAD + "".join(rows) + REVIEW_TAIL)
-
-
-def load_ignore(path):
-    if path and os.path.exists(path):
-        with open(path) as f:
-            return json.load(f)
-    return []
-
-
-def cmd_pick(args):
-    cap = open_capture(args.camera, args.width, args.height, args.backend)
-    frame = warm_up(cap)
-    cap.release()
-    if frame is None:
-        raise SystemExit("No picture from the camera")
-    frame = rotate(frame, args.rotate)
-    if looks_blank(frame):
-        print("Warning: the picture is one solid color. This may be the wrong camera or a placeholder; "
-              "try 'python sweep_watch.py cameras'.")
-    rects = cv2.selectROIs("Drag a box around each area to ignore, Enter after each, Esc when done", frame)
-    cv2.destroyAllWindows()
-    rects = [list(map(int, r)) for r in rects]
-    with open(args.ignore, "w") as f:
-        json.dump(rects, f)
-    print(f"Saved {len(rects)} ignore areas to {args.ignore}")
-
-
-def cmd_cameras(args):
-    """Save a snapshot from each camera number so you can see which is which."""
-    os.makedirs("cameras", exist_ok=True)
-    backends = list(BACKENDS) if args.backend == "auto" else [args.backend]
-    found = 0
-    for index in range(args.max):
-        for backend in backends:
-            if backend in ("v4l2", "ffmpeg") and os.name == "nt":
-                continue
-            cap = cv2.VideoCapture(index, BACKENDS[backend])
-            if not cap.isOpened():
-                cap.release()
-                continue
-            frame = warm_up(cap, 1.5)
-            cap.release()
-            if frame is None:
-                print(f"camera {index} ({backend}): opens but sends no picture")
-                continue
-            path = os.path.join("cameras", f"camera_{index}_{backend}.jpg")
-            cv2.imwrite(path, frame)
-            h, w = frame.shape[:2]
-            note = "  solid color, likely a placeholder" if looks_blank(frame) else ""
-            print(f"camera {index} ({backend}): {w}x{h}, saved {path}{note}")
-            found += 1
-    if not found:
-        print("No cameras found. Check that the DroidCam PC client is connected to the phone.")
-
-
-def cmd_preview(args):
-    camera = Camera(args.camera, args.width, args.height, args.backend, rotation=args.rotate)
-    detector = ChangeDetector(load_ignore(args.ignore), args.pixel_threshold, args.min_area)
-    rebaseline(camera, detector)
-    print("Live view: changed areas are boxed in red. b = new baseline, q = quit")
-    try:
-        while True:
-            frame = camera.frame()
-            score, mask = detector.diff(frame)
-            view = annotate(frame, mask, detector.ignore)
-            color = (0, 0, 255) if score >= detector.min_area else (0, 160, 0)
-            cv2.putText(view, f"change {score:.2%} (hit at {detector.min_area:.2%})", (10, 30),
-                        cv2.FONT_HERSHEY_SIMPLEX, 0.8, color, 2)
-            cv2.imshow("sweep_watch preview", view)
-            k = cv2.waitKey(1) & 0xFF
-            if k == ord("q"):
-                break
-            if k == ord("b"):
-                rebaseline(camera, detector)
-    finally:
-        camera.close()
-        cv2.destroyAllWindows()
 
 
 def cmd_sweep(args):
@@ -1020,13 +713,8 @@ def cmd_sweep(args):
             keep = start_keep(port, args)
         elif args.j1708_keep:
             raise SystemExit("--j1708-keep on a CAN sweep needs --j1708-port")
-    if str(args.camera).lower() == "none":
-        camera, detector = NullCamera(), ChangeDetector()
-        if not watch:
-            print("No camera and no bus watch: nothing will be detected here. Check the logs with sweep_crosscheck.py afterwards.")
-    else:
-        camera = Camera(args.camera, args.width, args.height, args.backend, rotation=args.rotate)
-        detector = ChangeDetector(load_ignore(args.ignore), args.pixel_threshold, args.min_area)
+    if not watch:
+        print("No bus watch: only button presses are logged. Check the logs with sweep_crosscheck.py afterwards.")
     try:
         if background or wake_sender:
             time.sleep(5 if args.wake else 2)  # let the cluster hear the engine before the first candidate
@@ -1042,7 +730,7 @@ def cmd_sweep(args):
             print("No bus check: a J1708 sweep without --wake has no CAN sender (add --wake --interface gs_usb --channel 0)")
         elif args.check or args.check_only or not args.no_check:
             seconds = args.check_seconds or (6 if args.wake else 20)
-            ok = run_check(sender, camera, detector, watch, args.wake, seconds, args.check_rpm,
+            ok = run_check(sender, watch, args.wake, seconds, args.check_rpm,
                            args.wake_rpm, args.recover, wake_vecu=int(args.wake_vecu, 16))
             if args.check_only:
                 return
@@ -1050,7 +738,7 @@ def cmd_sweep(args):
                 print("The bus check failed, so the sweep was not started. Fix the setup (see the CHECK lines above), "
                       "or add --ignore-check to sweep anyway.")
                 return
-        hits = run_sweep(bus, camera, detector, cands, out_dir, args.dwell, args.settle, args.recover,
+        hits = run_sweep(bus, cands, out_dir, args.dwell, args.settle, args.recover,
                          announce=args.announce, transport=transport, watch=watch, buttons=buttons)
         print(f"Done: {hits} hits. Open {os.path.join(out_dir, 'review.html')} to review them.")
     except KeyboardInterrupt:
@@ -1065,7 +753,6 @@ def cmd_sweep(args):
             transport.sender.close()
         if wake_sender:
             wake_sender.close()
-        camera.close()
         if bus:
             canbus.close_bus(bus)
         if port:
@@ -1076,25 +763,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
 
-    def camera_args(p):
-        p.add_argument("--camera", default="0", help="camera number or stream address, or 'none' for a sweep with no camera (sweep: the bus watch and windows.csv for sweep_crosscheck.py still work)")
-        p.add_argument("--width", type=int)
-        p.add_argument("--height", type=int)
-        p.add_argument("--backend", choices=list(BACKENDS), default="auto",
-                       help="camera driver for camera numbers; on Windows try dshow or msmf")
-        p.add_argument("--rotate", type=int, choices=list(ROTATIONS), default=0,
-                       help="turn the picture clockwise by this many degrees")
-        p.add_argument("--ignore", default="ignore.json", help="file of areas to ignore (from pick)")
-        p.add_argument("--pixel-threshold", type=int, default=30, help="brightness change that counts (0-255)")
-        p.add_argument("--min-area", type=float, default=0.002, help="fraction of pixels that must change")
-
-    cams = sub.add_parser("cameras", help="save a snapshot from each camera number")
-    cams.add_argument("--max", type=int, default=6, help="camera numbers to try, from 0")
-    cams.add_argument("--backend", choices=list(BACKENDS), default="auto")
-    camera_args(sub.add_parser("pick", help="mark areas of the picture to ignore"))
-    camera_args(sub.add_parser("preview", help="live view of what the detector sees"))
     sw = sub.add_parser("sweep", help="run a sweep")
-    camera_args(sw)
     sw.add_argument("--transport", choices=["can", "j1708"], default="can", help="sweep J1939 PGNs or J1587 PIDs")
     canbus.add_bus_args(sw, channel_required=False)
     sw.add_argument("--port", help="j1708: the ESP32 bridge's serial port, e.g. COM11")
@@ -1137,10 +806,10 @@ def main():
     sw.add_argument("--wake-vecu", default="27", help="source address for --wake's VEP1/CCVS1 (default 27)")
     sw.add_argument("--dwell", type=float, default=1.0, help="seconds to send each candidate")
     sw.add_argument("--settle", type=float, default=0.5, help="seconds to keep watching after it stops")
-    sw.add_argument("--recover", type=float, default=5.0, help="seconds to wait for idle after a hit")
+    sw.add_argument("--recover", type=float, default=5.0, help="seconds to let the cluster settle after a hit")
     sw.add_argument("--out", help="run folder (reuse one to resume)")
     args = ap.parse_args()
-    {"cameras": cmd_cameras, "pick": cmd_pick, "preview": cmd_preview, "sweep": cmd_sweep}[args.cmd](args)
+    {"sweep": cmd_sweep}[args.cmd](args)
 
 
 if __name__ == "__main__":

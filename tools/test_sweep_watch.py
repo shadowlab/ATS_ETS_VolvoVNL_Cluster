@@ -1,7 +1,7 @@
 """Offline checks for sweep_watch. Run with: python -m unittest test_sweep_watch
 
-The end-to-end test uses a python-can virtual bus and a fake camera whose
-picture lights a "telltale" while one particular frame is being received.
+The end-to-end tests use a python-can virtual bus or a fake serial port, and a
+fake cluster whose own output changes while one particular frame is received.
 """
 
 import csv
@@ -12,47 +12,11 @@ import time
 import unittest
 
 import can
-import numpy as np
 
 import can_wake
 import j1587
 import j1939
 import sweep_watch as sw
-
-
-class FakeCamera:
-    """Shows a lit square while TARGET frames keep arriving, plus a 'clock' that always changes."""
-
-    def __init__(self, channel, target_id, target_data, latch=False):
-        self.bus = can.Bus(interface="virtual", channel=channel)
-        self.target = (target_id, bytes(target_data))
-        self.latch = latch
-        self.last_seen = 0.0
-        self.lit_forever = False
-        self.running = True
-        self.n = 0
-        threading.Thread(target=self._listen, daemon=True).start()
-
-    def _listen(self):
-        while self.running:
-            msg = self.bus.recv(timeout=0.05)
-            if msg and (msg.arbitration_id, bytes(msg.data)) == self.target:
-                self.last_seen = time.time()
-                if self.latch:
-                    self.lit_forever = True
-
-    def frame(self, timeout=2.0):
-        time.sleep(0.02)
-        self.n += 1
-        img = np.full((120, 160, 3), 20, np.uint8)
-        img[5:15, 5:30] = (self.n * 37) % 255  # clock, masked out
-        if self.lit_forever or time.time() - self.last_seen < 0.25:
-            img[60:80, 100:120] = 230
-        return img
-
-    def close(self):
-        self.running = False
-        self.bus.shutdown()
 
 
 class ParseTest(unittest.TestCase):
@@ -77,65 +41,6 @@ class ParseTest(unittest.TestCase):
         self.assertEqual(len(sw.j1708_candidates([0x80, 0x90], range(0, 254), [0x00, 0xFF])), 2 * 254 * 2)
 
 
-class RotateTest(unittest.TestCase):
-    def test_rotate(self):
-        img = np.zeros((2, 3), np.uint8)
-        img[0, 0] = 1
-        self.assertEqual(sw.rotate(img, 180)[1, 2], 1)
-        self.assertEqual(sw.rotate(img, 90).shape, (3, 2))
-        self.assertIs(sw.rotate(img, 0), img)
-
-
-class DetectorTest(unittest.TestCase):
-    def test_ignores_masked_area(self):
-        base = np.full((100, 100, 3), 20, np.uint8)
-        d = sw.ChangeDetector(ignore=[[0, 0, 30, 30]])
-        d.set_baseline([base])
-        clock = base.copy()
-        clock[0:30, 0:30] = 255
-        self.assertFalse(d.changed(clock))
-        lamp = base.copy()
-        lamp[50:60, 50:60] = 255
-        self.assertTrue(d.changed(lamp))
-        self.assertEqual(len(sw.boxes(d.diff(lamp)[1])), 1)
-
-
-class SweepTest(unittest.TestCase):
-    def run_case(self, latch):
-        channel = f"sweep_test_{latch}"
-        target_sa, target_pgn, target_payload = 0x21, 0xFF02, b"\xff" * 8
-        target_id = j1939.make_id(target_pgn, target_sa)
-        camera = FakeCamera(channel, target_id, target_payload, latch=latch)
-        bus = can.Bus(interface="virtual", channel=channel)
-        detector = sw.ChangeDetector(ignore=[[0, 0, 40, 20]])
-        cands = sw.candidates([0xFF00, 0xFF01, 0xFF02, 0xFF03], [0x00, 0x21], sw.parse_payloads("00,FF"))
-        out = tempfile.mkdtemp()
-        try:
-            hits = sw.run_sweep(bus, camera, detector, cands, out, dwell=0.3, settle=0.3, recover=1.0,
-                                log=lambda *_: None)
-        finally:
-            bus.shutdown()
-            camera.close()
-        with open(os.path.join(out, "hits.csv"), newline="") as f:
-            rows = list(csv.DictReader(f))
-        return hits, rows, out, len(cands)
-
-    def test_finds_only_the_target(self):
-        hits, rows, out, n = self.run_case(latch=False)
-        self.assertEqual(hits, 1)
-        self.assertEqual((rows[0]["sa"], rows[0]["pgn"], rows[0]["payload"]), ("21", "0FF02", "ff ff ff ff ff ff ff ff"))
-        self.assertEqual(rows[0]["latched"], "")
-        for name in (rows[0]["before"], rows[0]["after"], "review.html"):
-            self.assertTrue(os.path.exists(os.path.join(out, name)), name)
-        with open(os.path.join(out, "tried.csv")) as f:
-            self.assertEqual(len(f.readlines()), n + 1)
-
-    def test_latched_hit_takes_new_baseline(self):
-        hits, rows, _, _ = self.run_case(latch=True)
-        self.assertEqual(hits, 1)
-        self.assertEqual(rows[0]["latched"], "yes")
-
-
 class FakePort:
     """A serial port that remembers when each frame was last written."""
 
@@ -146,37 +51,32 @@ class FakePort:
         self.last_write[bytes(data)] = time.time()
 
 
-class LampCamera(FakeCamera):
-    """Like FakeCamera, but the lamp lights while the target frame is being written to a FakePort."""
+class ClusterPort(FakePort):
+    """A FakePort whose 'cluster' answers PID 245 with a new value each time the target frame is written."""
 
-    def __init__(self, port, target_frame):
-        self.port = port
-        self.target_frame = target_frame
+    def __init__(self, watch, target):
+        super().__init__()
+        self.watch = watch
+        self.target = target
         self.n = 0
 
-    def frame(self, timeout=2.0):
-        time.sleep(0.02)
-        self.n += 1
-        img = np.full((120, 160, 3), 20, np.uint8)
-        img[5:15, 5:30] = (self.n * 37) % 255  # clock, masked out
-        if time.time() - self.port.last_write.get(self.target_frame, 0.0) < 0.25:
-            img[60:80, 100:120] = 230
-        return img
-
-    def close(self):
-        pass
+    def write(self, data):
+        super().write(data)
+        if bytes(data) == self.target:
+            self.n += 1
+            self.watch.observe_j1708(j1587.make_frame(140, [245, self.n & 0xFF, 0, 0, 0]))
 
 
 class J1708SweepTest(unittest.TestCase):
     def test_finds_only_the_target_frame(self):
-        port = FakePort()
         target = j1587.make_frame(0x80, bytes([0x54, 0xFF]))
-        camera = LampCamera(port, target)
-        detector = sw.ChangeDetector(ignore=[[0, 0, 40, 20]])
+        watch = sw.BusWatch()
+        port = ClusterPort(watch, target)
+        watch.observe_j1708(j1587.make_frame(140, [245, 0, 0, 0, 0]))
         cands = sw.j1708_candidates([0x80, 0x90], [0x53, 0x54, 0x55], [0x00, 0xFF])
         out = tempfile.mkdtemp()
-        hits = sw.run_sweep(None, camera, detector, cands, out, dwell=0.3, settle=0.3, recover=1.0,
-                            log=lambda *_: None, transport=sw.J1708Transport(port))
+        hits = sw.run_sweep(None, cands, out, dwell=0.2, settle=0.1, recover=0.1,
+                            log=lambda *_: None, transport=sw.J1708Transport(port), watch=watch)
         with open(os.path.join(out, "hits.csv"), newline="") as f:
             rows = list(csv.DictReader(f))
         self.assertEqual(hits, 1)
@@ -223,8 +123,8 @@ class J1708SweepTest(unittest.TestCase):
         self.assertIsNone(sw.start_keep(port, type("A", (), {"j1708_keep": []})()))
 
 
-class NoCameraTest(unittest.TestCase):
-    def test_sweep_without_camera_writes_windows_and_no_hits(self):
+class NoWatchTest(unittest.TestCase):
+    def test_sweep_without_bus_watch_writes_windows_and_no_hits(self):
         with tempfile.TemporaryDirectory() as d:
             sent = []
 
@@ -243,7 +143,7 @@ class NoCameraTest(unittest.TestCase):
                     return ""
 
             cands = [(0x80, 0x10 + i, b"\x00") for i in range(3)]
-            hits = sw.run_sweep(None, sw.NullCamera(), sw.ChangeDetector(), cands, d,
+            hits = sw.run_sweep(None, cands, d,
                                 dwell=0.1, settle=0.05, transport=Transport())
             self.assertEqual(hits, 0)
             self.assertEqual(len(sent), 3)
@@ -251,10 +151,6 @@ class NoCameraTest(unittest.TestCase):
                 rows = list(csv.DictReader(f))
             self.assertEqual(len(rows), 3)
             self.assertLess(float(rows[0]["start"]), float(rows[0]["end"]))
-
-
-if __name__ == "__main__":
-    unittest.main()
 
 
 class FakeCluster:
@@ -328,7 +224,7 @@ class BusWatchTest(unittest.TestCase):
         w.observe_j1708(j1587.make_frame(140, [245, 4, 1, 2, 3, 4]))
         self.assertEqual(len(w.latest), 3)
 
-    def test_sweep_without_camera_finds_target(self):
+    def test_sweep_finds_target(self):
         channel = "bus_watch_sweep"
         target_id = j1939.make_id(0xFF02, 0x27)
         cluster = FakeCluster(channel, target_id)
@@ -339,7 +235,7 @@ class BusWatchTest(unittest.TestCase):
         try:
             watch.learn(0.6, log=lambda *_: None)
             cands = sw.candidates([0xFF00, 0xFF01, 0xFF02, 0xFF03], [0x27], sw.parse_payloads("40"))
-            hits = sw.run_sweep(bus, sw.NullCamera(), sw.ChangeDetector(), cands, out, dwell=0.4, settle=0.3,
+            hits = sw.run_sweep(bus, cands, out, dwell=0.4, settle=0.3,
                                 recover=0.5, log=lambda *_: None, transport=transport, watch=watch)
         finally:
             transport.sender.close()
@@ -353,39 +249,29 @@ class BusWatchTest(unittest.TestCase):
 
 
 class CheckTest(unittest.TestCase):
-    def run_check(self, rpm_seen):
-        channel = f"check_{rpm_seen}"
-        eec1 = next(m for n, _, m in can_wake.heartbeats(0x27, rpm_seen, 0, 13.8) if n == "EEC1")
-        camera = FakeCamera(channel, eec1.arbitration_id, eec1.data)
+    def test_passes_when_the_cluster_is_heard(self):
+        channel = "check_heard"
         cluster = FakeCluster(channel, 0)
         bus = can.Bus(interface="virtual", channel=channel)
         sender = can_wake.CanSender(bus, can_wake.heartbeats(0x27, 1000, 0, 13.8))
         try:
             time.sleep(0.3)
-            return sw.run_check(sender, camera, sw.ChangeDetector(ignore=[[0, 0, 40, 20]]), None, True, 1.0, 2000,
-                                1000, recover=0.1, log=lambda *_: None)
+            ok = sw.run_check(sender, None, True, 0.5, 2000, 1000, recover=0.0, log=lambda *_: None)
         finally:
             sender.close()
             bus.shutdown()
-            camera.close()
             cluster.close()
+        self.assertTrue(ok)
 
-    def test_passes_when_the_tach_moves(self):
-        self.assertTrue(self.run_check(2000))
-
-    def test_fails_when_nothing_moves(self):
-        self.assertFalse(self.run_check(3000))
-
-    def test_runs_without_a_camera(self):
-        bus = can.Bus(interface="virtual", channel="check_nocam")
+    def test_fails_when_nothing_is_heard(self):
+        bus = can.Bus(interface="virtual", channel="check_silent")
         sender = can_wake.CanSender(bus, can_wake.heartbeats(0x27, 1000, 0, 13.8))
         try:
-            ok = sw.run_check(sender, sw.NullCamera(), sw.ChangeDetector(), None, True, 0.3, 2000, 1000,
-                              recover=0.0, log=lambda *_: None)
+            ok = sw.run_check(sender, None, True, 0.3, 2000, 1000, recover=0.0, log=lambda *_: None)
         finally:
             sender.close()
             bus.shutdown()
-        self.assertFalse(ok)   # nothing heard from a cluster, but no crash
+        self.assertFalse(ok)
 
 
 class BusCheckTest(unittest.TestCase):
@@ -408,3 +294,7 @@ class BusCheckTest(unittest.TestCase):
 
     def test_no_answer_fails(self):
         self.assertFalse(self.run_bus_check(False))
+
+
+if __name__ == "__main__":
+    unittest.main()

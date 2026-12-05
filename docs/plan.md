@@ -31,8 +31,8 @@ the same method is mapping FF2B and is next for the other VECU frames.
 
 Tools: `telltale_step.py` for lamp hand tests, `can_wake.py --replay-sweep`
 (with `--sweep-ask`, PR #26) for VECU frames, `sweep_watch.py` for range
-sweeps. Changes are caught by the cluster's own bus output (`--camera none`)
-or by pressing the GPIO41 button.
+sweeps. Changes are caught by the cluster's own bus output (bus watch) or by
+pressing the GPIO41 button.
 
 ## 3. ESP32-S3 firmware (stage 1 done)
 

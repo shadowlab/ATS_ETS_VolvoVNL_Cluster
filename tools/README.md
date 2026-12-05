@@ -13,11 +13,11 @@ PC-side scripts for the bench. Install with `pip install -r requirements.txt`
 | `la_capture.py` | Captures with the 8-channel logic analyzer through sigrok-cli, saves a PulseView file, and decodes J1708 to CSV; `selftest` checks it through the ESP32 bridge with no cluster |
 | `flash_ci.ps1` | Flashes the ESP32-S3 J1708 bridge from a CI build and logs J1708 for a few seconds ([firmware/](../firmware/README.md)) |
 | `button_test.py` | Checks the ESP32's GPIO41 "I saw a change" button reaches the PC once per press |
-| `sweep_crosscheck.py` | Finds sweep candidates that changed the cluster's own CAN/J1708 traffic, from the logs, without the camera |
+| `sweep_crosscheck.py` | Finds sweep candidates that changed the cluster's own CAN/J1708 traffic, from the logs |
 | `can_wake.py` | Plays a simulated truck: engine and VECU heartbeats (FF02 road speed from SA 11 with `--kmh`), key-on, VECU address cycling; `--extra` adds frames (DEF: `--extra "FE56:00:7D 41"`); `--log` records the bus; `--replay`, `--replay-set`, `--replay-skip`, `--replay-sweep`, `--sweep-values` play back and sweep a logged VECU ([VECU replay](#vecu-replay)) |
 | `relay_latch_test.py` | Heartbeat on, latches the parking brake lamp (`90 46 FF`), key cycles A:3 through the USB relay, asks if it cleared: does a key cycle on A:3 clear latched lamps |
 | `telltale_step.py` | Hand test of lamps: heartbeat with the engine FEC0-FEFF fill, `80/90/E8 2C C0` and `88 31 00` in the background (keeps SID 200/201/235 and the ABS lamp clear), sends one plan step at a time (`telltale_plans/`; CAN steps take PGN and SA lists, e.g. `can_groups`), you type what lit; answers in `telltales/<plan>.csv`, resumable |
-| `sweep_watch.py` | J1939 or J1587 sweep, with engine heartbeat and a bus check first; camera, bus watch or the GPIO41 button catch changes; logs hits |
+| `sweep_watch.py` | J1939 or J1587 sweep, with engine heartbeat and a bus check first; the bus watch and the GPIO41 button catch changes; logs hits ([Sweeps](#sweeps)) |
 | `canbus.py`, `j1939.py`, `j1587.py` | Shared helpers; `canbus.py` opens the CAN adapter, including candleLight on Windows |
 | `test_*.py` | Offline checks: `python -m unittest test_tools test_canbus test_selftest test_j1708_selftest test_la_capture test_sweep_watch test_sweep_crosscheck test_button test_telltale_step` |
 
@@ -274,138 +274,76 @@ Run `j1708_listen.py --port COM11 --log ... --send "90 2C C0" --send-period 0.5`
 alongside, and press the GPIO41 button when something changes; presses land
 in its log with wall-clock times that line up with the sweep's status lines.
 
-## Camera sweep
+## Sweeps
 
-`sweep_watch.py` sends each candidate frame for a second, watches the
-cluster, and records anything that changes. Use `--camera none`: bus watch
-plus the GPIO41 button. The PC camera mode below (DroidCam over USB) still
-works but glare gives false hits.
+`sweep_watch.py` sends each candidate frame for a second (`--dwell`) and
+records what changes. Changes are caught two ways: the bus watch (the
+cluster's own CAN/J1708 output) and the GPIO41 button, pressed when a lamp
+or needle changes. Only one program can open the CANable at a time on
+Windows, so close `can_listen.py` before a sweep.
 
-Setup:
-
-1. Mount the phone square to the cluster and dim the room or hood the
-   cluster so the lighting stays steady.
-2. In DroidCam, lock exposure, white balance and focus once the cluster is
-   lit. Keep the phone plugged in, and turn off screen timeout and battery
-   optimization for DroidCam.
-3. With the cluster powered and idle, mark areas that change on their own
-   (clock, blinking icons). Drag a box around each, Enter after each, Esc
-   when done. They're saved to `ignore.json`.
+A J1708 sweep, MID 128 and 144, every PID 00-FD, filled with 00 and FF (the
+ESP32 bridge on `--port`):
 
 ```
-python sweep_watch.py pick --camera 0
-python sweep_watch.py preview --camera 0
+python sweep_watch.py sweep --transport j1708 --port COM11 --wake --interface gs_usb --channel 0 --mids 80,90 --pids 00-FD --fills 00,FF
 ```
 
-In the preview, wave a hand or flip a switch to check that changes get a
-red box and the change reading goes over the hit level. Raise
-`--pixel-threshold` or `--min-area` if it triggers on noise.
+The data is one byte below PID 128, two bytes up to 191, and a length of 2
+plus two bytes above that. PIDs 254 and 255 are skipped.
 
-To tune it before you can switch a lamp yourself, use a lit lamp you can
-cover. A lamp going dark is as big a change as one lighting up:
-
-1. Frame the cluster tightly and mask everything outside its face (desk,
-   screens) in `pick`, so the change reading is about the cluster.
-2. Leave `preview` alone for a minute and note the highest "change" value
-   you see. That's the noise floor.
-3. Cover the smallest lit lamp with a fingertip or a bit of tape and note
-   the reading.
-4. Set `--min-area` between the two, nearer the noise floor. A false hit is
-   one click to ignore in `review.html`, a missed lamp is lost work, so lean
-   sensitive. The default `--pixel-threshold` of 30 is fine for bright lamps.
-
-Lock exposure and white balance in DroidCam first, or a change in
-automatic exposure looks like a change in the whole picture.
-
-Mark the LCD's clock when you `pick` (it changes every minute), plus any
-lamp that blinks on its own. Only one program can open the CANable at a time
-on Windows, so close `can_listen.py` before a sweep.
-
-Both buses are proven both ways (see
-[docs/messages.md](../docs/messages.md)), and engine data alone doesn't move
-the needles. A good order, at about 1.5 s per candidate:
-
-1. **J1708, MID 128 and 144 (about 25 minutes):** every PID from 00 to FD,
-   filled with 00 and FF. The ESP32 bridge must be on `--port`.
+A CAN sweep of the Volvo proprietary range from a few sources (leave out 17,
+the cluster's own address):
 
 ```
-python sweep_watch.py sweep --transport j1708 --port COM11 --camera 0 --mids 80,90 --pids 00-FD --fills 00,FF
+python sweep_watch.py sweep --interface gs_usb --channel 0 --j1708-port COM11 --announce --pgns FF00-FFFF --sources 00,0B,21 --payloads 00,FF
 ```
 
-   The data is one byte below PID 128, two bytes up to 191, and a length of
-   2 plus two bytes above that. PIDs 254 and 255 are skipped.
+`--background PGN:SA:DATA` (repeatable, CAN only) keeps sending a frame
+through the whole run. Fill with a mid-range byte (`--payloads 40`) rather
+than 00/FF, which read as zero or "not available" for most gauges.
 
-2. **CAN, Volvo proprietary range from a few sources (about 40 minutes):**
-   PGNs FF00 to FFFF from the engine (00) and body (21) addresses, plus 0B.
+**Engine heartbeat.** On by default for CAN sweeps (`--no-wake` turns it
+off); it starts 5 s before the first candidate, since the cluster ignores
+other frames until it hears an engine. For a J1708 sweep add `--wake
+--interface gs_usb --channel 0` and the CANable sends it while the serial
+port sweeps. `--j1708-keep "90 2C C0"` (repeatable) keeps J1708 frames going
+too.
 
-```
-python sweep_watch.py sweep --interface gs_usb --channel 0 --camera 0 --pgns FF00-FFFF --sources 00,0B,21 --payloads 00,FF
-```
-
-3. **The same range from the rest (about 25 minutes):** sources 03 and 31. Leave out
-   17: that's the cluster's own address, and sending as it can upset the
-   address claim.
-
-```
-python sweep_watch.py sweep --interface gs_usb --channel 0 --camera 0 --pgns FF00-FFFF --sources 03,31 --payloads 00,FF
-```
-
-If the cluster needs to hear an engine to stay awake, add
-`--background F004:00:FFFFFF401FFFFFFF` (repeatable, CAN only) to keep
-sending a frame through the whole run.
-
-Every sweep with a CAN sender (CAN sweeps, or J1708 sweeps with `--wake`) first runs a bus check: it asks the cluster for its address claim, sends a tach change, and (with `--j1708-port` or a J1708 sweep) pauses the engine frames to see the cluster's fault report change. The sweep only starts if it passes; `--ignore-check` sweeps anyway, `--no-check` skips it, `--check-only` runs just the check. The engine heartbeat is now on by default for CAN sweeps (`--no-wake` turns it off) and starts 5 s before the first candidate, since the cluster ignores other frames until it hears an engine. For a J1708 sweep add `--wake --interface gs_usb --channel 0` and the CANable sends it while the serial port sweeps. `--wake` runs can_wake's whole engine heartbeat underneath the sweep (the
-frames that bring the tach, oil, coolant and check-engine lamp to life,
-2026-11-03), so a sweep can look for gauges that only work with the engine
-"running", like the speedometer. Fill with a mid-range byte rather than 00/FF,
-which read as zero or "not available" for most gauges:
-
-```
-python sweep_watch.py sweep --interface gs_usb --channel 0 --camera 0 --wake --pgns FF00-FFFF --sources 27,00 --payloads 40
-```
-
-**Bus watch.** Besides the camera, a sweep watches what the cluster itself
-sends: its CAN frames (SA 17) always, and its J1708 output too with
-`--j1708-port COM11` (close j1708_listen first; the port can only be open
-once). Before the sweep it listens for `--learn` seconds (default 30) and
-ignores whatever changes on its own, like the clock. After that, any cluster
-output that changes or appears while a candidate is sent counts as a hit:
-a fault code clearing, the odometer (FEC1, PID 245) starting to count, a new
-PGN. The hit's `bus` column (and review.html) says what changed. An output
-that triggers three hits is treated as noise from then on. `--camera none`
-sweeps on the bus watch alone; `--no-bus-watch` turns it off. Use
+**Bus watch.** A sweep watches what the cluster itself sends: its CAN frames
+(SA 17) always, and its J1708 output too with `--j1708-port COM11` (close
+j1708_listen first; the port can only be open once). Before the sweep it
+listens for `--learn` seconds (default 30) and ignores whatever changes on
+its own, like the clock. After that, any cluster output that changes or
+appears while a candidate is sent counts as a hit: a fault code clearing,
+the odometer (FEC1, PID 245) starting to count, a new PGN. The hit's `bus`
+column (and review.html) says what changed. An output that triggers three
+hits is treated as noise from then on; `--no-bus-watch` turns it off. Use
 `--dwell 2` or more so slow outputs (the fault list repeats about every
-1.1 s) get a chance to change:
+1.1 s) get a chance to change.
+
+**Bus check.** Every sweep with a CAN sender (CAN sweeps, or J1708 sweeps
+with `--wake`) first runs a check: EEC1 at `--check-rpm` (default 2000) for
+6 s, a report of frames sent, send errors and cluster frames heard, then the
+cluster's address claim on CAN and, with `--j1708-port` and `--wake`, a pause
+of the engine frames until the cluster's J1708 fault report shows SID 200
+and clears again (up to about 35 s each way). The sweep only starts if it
+passes; `--ignore-check` sweeps anyway, `--no-check` skips it, `--check-only`
+runs just the check:
 
 ```
-python sweep_watch.py sweep --interface gs_usb --channel 0 --camera 0 --wake --j1708-port COM11 --pgns FF00-FFFF --sources 27,00 --payloads 40 --dwell 2
+python sweep_watch.py sweep --interface gs_usb --channel 0 --j1708-port COM11 --check-only
 ```
 
-**Check first.** `--check` sends something we know works before the long
-run: with `--wake`, EEC1 at `--check-rpm` (default 2000) instead of the wake's
-1000 for 6 s, so the tach jumps. It reports frames sent, send errors and
-cluster frames heard, whether the camera saw the tach move (if not, it's out
-of view or under an ignore area), and what the bus watch saw. Then it
-tests the bus watch on two reactions we know the cluster makes: it asks for
-the cluster's address claim on CAN (answered at once), and, with
-`--j1708-port` and `--wake`, pauses the engine frames until the cluster's
-J1708 fault report shows SID 200, then waits for it to clear (up to about
-35 s each way). On FAIL it asks
-before starting the sweep. `--check-only` runs just the check:
-
-```
-python sweep_watch.py sweep --interface gs_usb --channel 0 --camera 0 --wake --j1708-port COM11 --check-only
-```
-
-Each run gets a folder under `sweeps/`. Open its `review.html` to see every
-hit with before and after pictures, mark it confirmed or ignored, add a
-note, and export the marks to CSV. Stop with Ctrl+C at any time, and rerun
+Each run gets a folder under `sweeps/` with `hits.csv`, `tried.csv`,
+`windows.csv`, `buttons.csv` and `review.html` (mark each hit confirmed or
+ignored, add a note, export to CSV). Stop with Ctrl+C at any time, and rerun
 with `--out <that folder>` to pick up where it left off.
 
 To find which bit of a hit does what, sweep it one bit at a time:
 
 ```
-python sweep_watch.py sweep --interface gs_usb --channel 0 --camera 0 --pgns FF23 --sources 21 --payloads 00 --bits
+python sweep_watch.py sweep --interface gs_usb --channel 0 --pgns FF23 --sources 21 --payloads 00 --bits
 ```
 
 Copy confirmed results into [docs/messages.md](../docs/messages.md).
@@ -419,12 +357,12 @@ connected, press it whenever a lamp or needle changes. A sweep prints
 send that caused it, so look at the candidate before the one on the wire too.
 Test the button on its own first: `python button_test.py --port COM7 --presses 5`.
 
-### Second opinion without the camera
+### Cross-check from logs
 
 A sweep also writes `windows.csv` (start and end time of every candidate).
 A sweep holds its own bus (the CANable, or the J1708 serial port), and
 neither can be opened twice. So log the *other* bus: during a CAN sweep run
-`j1708_listen.py --port COM6 --log j1708.csv` (the cluster's fault list
+`j1708_listen.py --port COM11 --log j1708.csv` (the cluster's fault list
 rides on J1708), and during a J1708 sweep run `can_listen.py --log can.csv`.
 Keep it running for the whole sweep, then:
 
@@ -433,35 +371,10 @@ Keep it running for the whole sweep, then:
 
 It lists candidates during which the cluster's fault list or status
 messages changed, a message appeared that is otherwise never sent, or bad
-frames showed up. Other signals worth trying: a phone recording sound
-(chimes, relay clicks), and bisecting a range that gave an unclear result.
+frames showed up.
 
 With the logic analyzer on a J1708 sweep (`la_capture.py capture --log x_la.csv`
 running alongside), no clock sync or `windows.csv` is needed: the frames the
 sweep sent show up on the TX line and mark each candidate.
 
     python sweep_crosscheck.py --la x_la.csv
-
-No camera? `sweep_watch.py sweep ... --camera none` just sends the
-candidates and writes `tried.csv` and `windows.csv`, so a logic analyzer or
-bus log plus `sweep_crosscheck.py` can find the hits instead.
-
-### If the picture is wrong
-
-Run `python sweep_watch.py cameras`. It saves a snapshot from every camera
-number and driver into `cameras/`, so you can see which number is the phone.
-A solid orange or gray picture is usually DroidCam's placeholder, which it
-shows when the phone isn't streaming: open the DroidCam app on the phone and
-connect from the DroidCam PC client first. For USB, the phone needs Developer
-options with **USB debugging** turned on and the "Allow USB debugging?" prompt
-accepted, or the PC client lists no devices. On Windows, if a number shows the
-right camera in one driver but not another, pass that driver, for example
-`--backend dshow`.
-
-If the phone is mounted upside down or sideways, add `--rotate 180` (or 90
-or 270) to `pick`, `preview` and `sweep`. Use the same value for all three,
-since the ignore areas are saved in the turned picture's coordinates.
-
-You can also skip the virtual webcam and read the phone's own stream. Close
-the DroidCam PC client, then use the address the phone app shows:
-`--camera http://<phone-ip>:4747/video`.

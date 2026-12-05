@@ -1,4 +1,4 @@
-"""Find sweep candidates that changed what the cluster sends, without the camera.
+"""Find sweep candidates that changed what the cluster sends, from bus or logic analyzer logs.
 
 Run a sweep while can_listen.py and/or j1708_listen.py log to CSV on the same
 PC clock (all three write epoch seconds). The sweep writes windows.csv with

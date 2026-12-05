@@ -219,7 +219,6 @@
   <text x="42" y="388" class="small">  sweep_watch</text>
   <text x="42" y="410" class="small">ESP32-S3: USB serial</text>
   <text x="42" y="432" class="small">Analyzer: PulseView</text>
-  <text x="42" y="454" class="small">Phone: DroidCam</text>
   <text x="42" y="482" class="small">USB grounds join the</text>
   <text x="42" y="498" class="small">bench ground through it</text>
 
