@@ -135,7 +135,7 @@ With the replay running through an ACC cycle, PID 84 never raised. Needle still 
 | FF02 byte 2 | 81 | 7B → FF, every ~16 | status field, upper nibble |
 | FF2B byte 2 | C0 | 15 → C5, every ~32 | LCD PTO and gear-number messages |
 
-FF2B byte 2 bits 8-6 (replay, rest of byte 00), 2026-12-07: `010` = "(1)", `011` = "(2)", `100` = "(3)", `101` = "(B)" in the lower LCD area; `000`, `001`, `110` (real VECU's C0), `111`: nothing there; `01` (bits 8-6 `000`, bit 1 set) = "(Off)"; bits 5-2 alone, and C1-D0: nothing. LCD "Neutral Secured is not detected" during the whole replay, whatever this byte holds; source not found.
+FF2B byte 2 bits 8-6 (replay, rest of byte 00), 2026-12-07: `010` = "(1)", `011` = "(2)", `100` = "(3)", `101` = "(B)" in the lower LCD area; `000`, `001`, `110` (real VECU's C0), `111`: nothing there; `01` (bits 8-6 `000`, bit 1 set) = "(Off)"; bits 5-2 alone, and C1-D0: nothing. LCD "Neutral Secured is not detected" during the whole replay, whatever this byte holds; gone with FF2B left out of the replay (`--replay-skip FF02,FEF1,FF2B`), so it is in FF2B bytes 1, 3, 5 or 6.
 
 
 ## Tried without effect
