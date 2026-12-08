@@ -141,10 +141,60 @@ def log_row(msg):
             f"{pgn:04X}", j1939.pgn_name(pgn), msg.dlc, bytes(msg.data).hex(" ")]
 
 
-def heartbeats(vecu, rpm, kmh, volts, park=False):
+class SweepAnswers:
+    """Reads what the person saw for each --replay-sweep value without stopping the send loop.
+
+    stdin is read in a thread; the main loop polls. Answers go to a CSV
+    (byte, value hex, value binary, what was seen), appended so a run can be split.
+    """
+
+    def __init__(self, path, stream=None):
+        import queue
+        import sys
+        self._lines = queue.Queue()
+        self._file = open(path, "a", newline="")
+        self._csv = csv.writer(self._file)
+        if self._file.tell() == 0:
+            self._csv.writerow(["time", "byte", "value", "bits", "seen"])
+        self.waiting = False
+        stream = stream or sys.stdin
+        threading.Thread(target=self._read, args=(stream,), daemon=True).start()
+
+    def _read(self, stream):
+        for line in stream:
+            self._lines.put(line.rstrip("\r\n"))
+
+    def ask(self, label, value):
+        print(f"  >> {label} = {value:02X} ({value:08b}): what does the LCD / gear box show? "
+              "(Enter = nothing, r = previous value)", flush=True)
+        self.waiting = True
+
+    def poll(self):
+        try:
+            line = self._lines.get_nowait()
+        except Exception:
+            return None
+        self.waiting = False
+        return line
+
+    def record(self, label, value, seen):
+        self._csv.writerow([time.strftime("%H:%M:%S"), label, f"{value:02X}", f"{value:08b}", seen])
+        self._file.flush()
+
+    def close(self):
+        self._file.close()
+
+
+# FF2B byte 2 bits 8-6 (and 01): engine brake level in the LCD's lower area (2026-12-07).
+# C0 is what a real VECU sends: nothing shown.
+ENGINE_BRAKE = {"none": 0xC0, "off": 0x01, "1": 0x40, "2": 0x60, "3": 0x80, "b": 0xA0}
+
+
+def heartbeats(vecu, rpm, kmh, volts, park=False, engine_brake="none"):
     """(name, period in s, message) for every frame of one simulated truck.
 
     park sets the parking brake in CCVS1 (SPN 70 = 01); otherwise it is released.
+    engine_brake is a key of ENGINE_BRAKE (FF2B byte 2).
 
     vecu is one source address or a list of them; the VECU frames go out from each.
     """
@@ -168,6 +218,12 @@ def heartbeats(vecu, rpm, kmh, volts, park=False):
                                                   + speed_raw.to_bytes(2, "little") + bytes([0x00, 0xFF]),
                                                   priority=3)),
         ]
+        if len(vecus) == 1:
+            # Volvo VECU FF2B, as a real VECU sends it except byte 2 (engine brake level) and byte 5:
+            # bits 4-3 = 01 instead of the VECU's 10, which shows "Neutral Secured is not detected".
+            vecu_frames.append(("FF2B", 0.05, build_message(
+                0xFF2B, sa, bytes([0xC7, ENGINE_BRAKE[engine_brake.lower()], 0xCF, 0xFF, 0xF7, 0xDF, 0xFF, 0xFF]),
+                priority=3)))
     return vecu_frames + [
         # EEC1 with real-looking torque fields, as an engine sends it.
         ("EEC1", 0.02, build_message(0xF004, 0x00, bytes([0xF0, 0x7D, 0x83]) + rpm_raw.to_bytes(2, "little")
@@ -307,6 +363,8 @@ def main():
     ap.add_argument("--kmh", type=float, default=0)
     ap.add_argument("--volts", type=float, default=13.8)
     ap.add_argument("--park", action="store_true", help="parking brake set in CCVS1 (default released)")
+    ap.add_argument("--engine-brake", default="none", type=str.lower, choices=sorted(ENGINE_BRAKE),
+                    help="engine brake level on the LCD via VECU FF2B: none, off, 1, 2, 3, b (default none)")
     ap.add_argument("--extra", action="append", default=[], metavar="PGN:SA:DATA",
                     help="also send this frame (hex, as in can_listen --send) every --extra-period s; repeatable. "
                          "SA may be a range, e.g. FE56:00-FD:7D, to send it from every address at once")
@@ -326,6 +384,9 @@ def main():
     ap.add_argument("--sweep-values", metavar="HEX,HEX",
                     help="with --replay-sweep: send only these values (hex), e.g. 00,20,40,60,80,A0,C0,E0")
     ap.add_argument("--sweep-step", type=float, default=1.0, help="seconds per --replay-sweep value (default 1)")
+    ap.add_argument("--sweep-ask", metavar="CSV",
+                    help="with --replay-sweep: hold each value until you type what the cluster shows and press "
+                         "Enter (empty = nothing changed), saved to this CSV; 'r' repeats the previous value")
     ap.add_argument("--log", help="CSV file to write every frame heard on the bus to (not our own)")
     args = ap.parse_args()
     try:
@@ -377,12 +438,16 @@ def main():
         next_status = now + args.status
         sweep_index, sweep_value, sweep_orig = 0, -1, None
         next_sweep = now + 2
+        answers = SweepAnswers(args.sweep_ask) if args.sweep_ask and sweeps else None
         while True:
             now = time.monotonic()
             if now >= next_switch:
                 turn += 1
                 vecus = turns[turn % len(turns)]
-                frames = heartbeats(vecus, args.rpm, args.kmh, args.volts, park=args.park) + extras
+                frames = heartbeats(vecus, args.rpm, args.kmh, args.volts, park=args.park, engine_brake=args.engine_brake)
+                if any(name == "replay FF2B" for name, _, _ in extras):
+                    frames = [f for f in frames if f[0] != "FF2B"]   # the replayed (or swept) FF2B wins
+                frames += extras
                 print(time.strftime("%H:%M:%S"), f"turn {turn % len(turns) + 1}/{len(turns)}: VECU at {describe_turn(vecus)}")
                 shown = set()
                 for name, period, msg in frames:
@@ -405,6 +470,14 @@ def main():
                 if len(vecus) > 1:
                     print(f"  VEP1, CCVS1 and FF02 every 100 ms from each of {' '.join(f'{sa:02X}' for sa in vecus)}")
                 next_switch = now + args.dwell if len(turns) > 1 else float("inf")
+            if answers and answers.waiting:
+                line = answers.poll()
+                if line is not None:
+                    if line.strip().lower() == "r":
+                        sweep_value -= 2 if sweep_value > 0 else 1   # the step below adds one back
+                    else:
+                        answers.record(sweeps[sweep_index][0], values[sweep_value], line.strip())
+                    next_sweep = now
             if sweep_index < len(sweeps) and now >= next_sweep:
                 label, smsg, sbyte = sweeps[sweep_index]
                 if sweep_orig is None:
@@ -423,7 +496,11 @@ def main():
                           flush=True)
                     if log:
                         log.writerow([f"{time.time():.4f}", "SWEEP", "", "", "", label, "", bytes(smsg.data).hex(" ")])
-                    next_sweep = now + args.sweep_step
+                    if answers:
+                        answers.ask(label, values[sweep_value])
+                        next_sweep = float("inf")
+                    else:
+                        next_sweep = now + args.sweep_step
             for msg in sched.due(now):
                 try:
                     bus.send(msg)
@@ -456,6 +533,8 @@ def main():
         pass
     finally:
         canbus.close_bus(bus)
+        if answers:
+            answers.close()
         if log_file:
             log_file.close()
 

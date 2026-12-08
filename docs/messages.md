@@ -135,6 +135,8 @@ With the replay running through an ACC cycle, PID 84 never raised. Needle still 
 | FF02 byte 2 | 81 | 7B → FF, every ~16 | status field, upper nibble |
 | FF2B byte 2 | C0 | 15 → C5, every ~32 | LCD PTO and gear-number messages |
 
+FF2B byte 2 bits 8-6 (replay, rest of byte 00), 2026-12-07: `010` = "(1)", `011` = "(2)", `100` = "(3)", `101` = "(B)" in the lower LCD area; `000`, `001`, `110` (real VECU's C0), `111`: nothing there; `01` (bits 8-6 `000`, bit 1 set) = "(Off)"; bits 5-2 alone, and C1-D0: nothing. LCD "Neutral Secured is not detected" during the whole replay, whatever this byte holds; comes from FF2B byte 5 bits 4-3 (real VECU `FB`, bits `10` = error): `01` (`F7`, or `04` with the rest 0) or `11` (`FF`) clears it; `00` and `10` show it. Bytes 1 and 3 (00, single bits, FF): no change. can_wake.py heartbeat sends FF2B `C7 <brake> CF FF F7 DF FF FF` from SA 11 every 50 ms; `--engine-brake none|off|1|2|3|b` = C0/01/40/60/80/A0; confirmed without the replay ("(2)" lower left, no Neutral message).
+
 
 ## Tried without effect
 
@@ -169,7 +171,11 @@ With the replay running through an ACC cycle, PID 84 never raised. Needle still 
 - Battery lamp: on at 0 and 700 rpm with 13-14 V everywhere tried. Next: DM1/PID 194 alternator faults cleared, other MIDs' PIDs 167/168.
 - Not yet found: DEF lamp, diff lock lamps, seat belt (wired C:3), low air lamps (analog), high beam. Not from any J1708 PID tried: likely CAN from an SA not yet swept; log the VECU when it arrives.
 - Retarder temperature message (MID 130, PIDs 80-BF): narrow with smaller groups if needed.
-- Speedo and gear box: log a real VNL VECU (21720493-P02, ordered) on the bench with its VSS input fed a square wave, then replay its frames ([vecu_bench.md](vecu_bench.md)). Still untested by sweep: PDU2 FExx/FDxx/F0xx from SA 11, J1587 page-2 PIDs.
+- Gear display (RNDM box blank): FF2B byte 2 low bits 5-1 next, with bits 8-6 at 000 and 110:
+  `can_wake.py --interface gs_usb --channel 0 --replay vecu_can.csv --replay-skip FF02,FEF1 --replay-sweep FF2B:2 --sweep-values 01,02,04,08,10,C1,C2,C4,C8,D0 --sweep-ask gear_ff2b.csv`
+  (the heartbeat already sends FF02 and CCVS1 from SA 11), with `j1708_listen.py --port COM11 --send "90 2C C0"` alongside. RNDM box stays blank for every VECU byte (FF2B bytes 1, 2, 3, 5, 6; FF3C bytes 1, 5, 6, 7; values 00, single bits, FF). Transmission frames (`telltale_step.py --plan gear --vecu 11`, 2026-12-08): ETC2 N/R/1st D/8th D + ETC1/park/M from SA 03, ETC2 N from 05 and 06, FF00-FFFF from 03/05/06 fills 55 and AA: blank. The cluster never asks MID 130 for anything and keeps no transmission-lost fault, `--plan gear2` (FF00-FFFF and EF17/EFFF from SA 03/05/06, fills 00, 01, 11, 44; ETC2/ETC1 with all fields): blank. During its first step (FF00-FF3F fill 00) the cluster went quiet ~5 s and then asked MID 128 for PID 98, as after a key-on; unconfirmed whether that was an A:3 cycle or a reboot. Parked; next idea: log a real I-Shift TECU on the bench, as with the VECU.
+- "Neutral Secured is not detected": try transmission ETC2 in neutral, `--extra "F005:03:7D FF FF 7D 4E 20 4E 20"`, or skip FF2B/FF3C from the replay one at a time.
+- Still untested by sweep: PDU2 FExx/FDxx/F0xx from SA 11, J1587 page-2 PIDs.
 - Ask the cluster for Component ID (PGN 0xFEEB) and Software ID (0xFEDA): `can_send.py --pgn EA00 --sa F9 --da 17 --data "EB FE 00" --period 0`.
 
 ## J1939 notes (from memory, not the paid spec)
