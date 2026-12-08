@@ -141,6 +141,7 @@ FF2B byte 2 bits 8-6 (replay, rest of byte 00), 2026-12-07: `010` = "(1)", `011`
 ## Tried without effect
 
 - Priority and period of VECU frames (`rate`, 2026-12-08): FF02 and FF2B from SA 11 work at priority 3 or 6 and at 10 ms to 1 s. FF02 all `AA` = speedo at max; FF2B all `AA` = "(B)" + Neutral message, all `55` = "(1)". Not why earlier FFxx sweeps found nothing.
+- `mask` (2026-12-08): FF02 + FF2B `AA` plus FF00-FF7F from SA 11 `AA`, 16 at a time and all at once: speedo max and "(B)" every step, so no SA 11 PGN cancels them (the "nothing" in can_next 15 and vecu_fast 1 is unexplained). No new lamp.
 - SA 11 FF00-FFFF fill `00` (priority 3, 50 ms, 16 PGNs a step, FF02/FF2B real): no lamp. Bytes the real VECU sends as FF (FF2B 4/7/8, FF3C 2/3/4/8, FF02 8) = `00`/`55`/`AA`, and the real FF3C: no change.
 
 - CAN CCVS1 (0xFEF1) from every SA except 0x00 and 0x17, and from SA 0x00: speedo and odometer unchanged.
@@ -170,7 +171,7 @@ FF2B byte 2 bits 8-6 (replay, rest of byte 00), 2026-12-07: `010` = "(1)", `011`
 
 ## To try
 
-- FF00-FF7F from SA 11 all `AA` at once (can_next 15, repeated 2026-12-08) shows neither speedo max nor "(B)", though FF02/FF2B `AA` alone do: another SA 11 PGN in that range seems to cancel VECU data. Plan `mask` narrows it (16 PGNs a step).
+- Diff locks are wired, not messages: C:10 interaxle diff lock switch (F27, likely +12 V), C:11 diff lock engaged (to ground). Also untested: B:28 / C:8 fifth wheel / lift axle (+12 V), C:5 air filter (to sensor ground), A:21 (LCM output D:21, unlabeled). Test each through 1 kΩ.
 - Turn signals and high beam: not from J1939 lighting PGNs (FE40, FE41, FDCC) or MID 216 PIDs (fills 55, FF). Not from FF00-FFFF of SAs 00, 03, 0B, 11, 1E, 21, 27, 31, nor FC00-FEFF of those plus 3D, either. Next: FFxx from other SAs; MID 216 PID 254 escape frames.
 - Battery lamp: on at 0 and 700 rpm with 13-14 V everywhere tried. Next: DM1/PID 194 alternator faults cleared, other MIDs' PIDs 167/168.
 - Not yet found: DEF lamp, diff lock lamps, seat belt (wired C:3), low air lamps (analog), high beam. Not from any J1708 PID tried: likely CAN from an SA not yet swept; log the VECU when it arrives.
