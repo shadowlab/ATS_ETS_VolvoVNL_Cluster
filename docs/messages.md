@@ -135,7 +135,7 @@ With the replay running through an ACC cycle, PID 84 never raised. Needle still 
 | FF02 byte 2 | 81 | 7B → FF, every ~16 | status field, upper nibble |
 | FF2B byte 2 | C0 | 15 → C5, every ~32 | LCD PTO and gear-number messages |
 
-FF2B byte 2 bits 8-6 (replay, rest of byte 00), 2026-12-07: `010` = "(1)", `011` = "(2)", `100` = "(3)", `101` = "(B)" in the lower LCD area; `000`, `001`, `110` (real VECU's C0), `111`: nothing there; `01` (bits 8-6 `000`, bit 1 set) = "(Off)"; bits 5-2 alone, and C1-D0: nothing. LCD "Neutral Secured is not detected" during the whole replay, whatever this byte holds; comes from FF2B byte 5 bits 4-3 (real VECU `FB`, bits `10` = error): `01` (`F7`, or `04` with the rest 0) or `11` (`FF`) clears it; `00` and `10` show it. Bytes 1 and 3 (00, single bits, FF): no change. can_wake.py heartbeat sends FF2B `C7 <brake> CF FF F7 DF FF FF` from SA 11 every 50 ms; `--engine-brake none|off|1|2|3|b` = C0/01/40/60/80/A0.
+FF2B byte 2 bits 8-6 (replay, rest of byte 00), 2026-12-07: `010` = "(1)", `011` = "(2)", `100` = "(3)", `101` = "(B)" in the lower LCD area; `000`, `001`, `110` (real VECU's C0), `111`: nothing there; `01` (bits 8-6 `000`, bit 1 set) = "(Off)"; bits 5-2 alone, and C1-D0: nothing. LCD "Neutral Secured is not detected" during the whole replay, whatever this byte holds; comes from FF2B byte 5 bits 4-3 (real VECU `FB`, bits `10` = error): `01` (`F7`, or `04` with the rest 0) or `11` (`FF`) clears it; `00` and `10` show it. Bytes 1 and 3 (00, single bits, FF): no change. can_wake.py heartbeat sends FF2B `C7 <brake> CF FF F7 DF FF FF` from SA 11 every 50 ms; `--engine-brake none|off|1|2|3|b` = C0/01/40/60/80/A0; confirmed without the replay ("(2)" lower left, no Neutral message).
 
 
 ## Tried without effect
