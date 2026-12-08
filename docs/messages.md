@@ -167,6 +167,7 @@ FF2B byte 2 bits 8-6 (replay, rest of byte 00), 2026-12-07: `010` = "(1)", `011`
 
 ## To try
 
+- Every FFxx sweep so far (`can_groups`, `can_next`, `gear2`, fill-40 speedo tries) sent priority 6 (`18FFxxxx`) every 1 s. The real VECU sends FF02/FF2B/FF3C at priority 3 (`0CFFxx11`), 10-100 ms. FF00-FF7F from SA 11 fill AA that way showed neither speed nor "(B)", which FF02/FF2B carry, so those sweeps did not test VECU-style frames. Plans: `rate` (priority vs period on FF02/FF2B), `vecu_fast` (FF00-FFFF from SA 11, priority 3, 50 ms, fills 55/AA/00), `vecu_bytes` (FF2B bytes 4/7/8, FF3C bytes 2/3/4/8, FF02 byte 8, the bytes the real VECU leaves FF).
 - Turn signals and high beam: not from J1939 lighting PGNs (FE40, FE41, FDCC) or MID 216 PIDs (fills 55, FF). Not from FF00-FFFF of SAs 00, 03, 0B, 11, 1E, 21, 27, 31, nor FC00-FEFF of those plus 3D, either. Next: FFxx from other SAs; MID 216 PID 254 escape frames.
 - Battery lamp: on at 0 and 700 rpm with 13-14 V everywhere tried. Next: DM1/PID 194 alternator faults cleared, other MIDs' PIDs 167/168.
 - Not yet found: DEF lamp, diff lock lamps, seat belt (wired C:3), low air lamps (analog), high beam. Not from any J1708 PID tried: likely CAN from an SA not yet swept; log the VECU when it arrives.

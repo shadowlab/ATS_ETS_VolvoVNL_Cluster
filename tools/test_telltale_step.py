@@ -52,12 +52,22 @@ class TestPlan(unittest.TestCase):
         self.assertEqual(len(f.payload), 4 * 2)   # 17 (the cluster) is skipped
         self.assertEqual(f.key, ("C", (0xFF00, 0xFF03, 0xFF04, 0xFF05), (0x00, 0x0B)))
 
+    def test_priority(self):
+        f = ts.parse_frame("C FF02/3:11:FC 81 01 FE 00 32 00 FF @0.01")
+        self.assertEqual(f.payload[0].arbitration_id, 0x0CFF0211)
+        self.assertEqual(f.key, ("C", (0xFF02,), (0x11,)))
+        f = ts.parse_frame("C FF00-FF01,FF03/3:11:55")
+        self.assertEqual([m.arbitration_id for m in f.payload], [0x0CFF0011, 0x0CFF0111, 0x0CFF0311])
+        self.assertEqual(ts.parse_frame("C FF02:11:00").payload[0].arbitration_id, 0x18FF0211)
+        with self.assertRaises(ValueError):
+            ts.parse_frame("C FF02/9:11:00")
+
     def test_bad_line(self):
         with self.assertRaises(ValueError):
             ts.parse_plan(["x | Q 12"])
 
     def test_builtin_plans_load(self):
-        for name in ("clear", "bits", "warn", "lights", "dm1", "srs", "groups", "battery", "narrow", "single", "fields", "can_groups", "can_next", "can_reboot", "sid200", "groups2", "confirm", "std_groups", "dm1_spn", "std_narrow", "cc", "cc_fields", "def_lamp"):
+        for name in ("clear", "bits", "warn", "lights", "dm1", "srs", "groups", "battery", "narrow", "single", "fields", "can_groups", "can_next", "can_reboot", "sid200", "groups2", "confirm", "std_groups", "dm1_spn", "std_narrow", "cc", "cc_fields", "def_lamp", "gear", "gear2", "rate", "vecu_fast", "vecu_bytes"):
             _, steps = ts.load_plan(name)
             self.assertTrue(steps, name)
 

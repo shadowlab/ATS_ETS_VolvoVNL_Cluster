@@ -28,7 +28,8 @@ per line:
 
 J is a J1708 frame (MID then data, hex, checksum added). C is a CAN frame
 PGN:SA:DATA; PGN and SA may be lists and ranges (FF00-FF3F:00,03,0B:55) to
-send every combination at once, spread over the period. @seconds sets the period. A step frame with the same
+send every combination at once, spread over the period. PGN/3 sends at priority 3
+(default 6; the real VECU sends FF02, FF2B and FF3C at 3, IDs 0CFFxx11). @seconds sets the period. A step frame with the same
 MID+PID, or the same PGN+SA, as a background frame replaces it during the step.
 
     after: J 90 46 00          frames sent for --after seconds (or one full round) after each step
@@ -89,12 +90,16 @@ def parse_frame(text, default_period=0.1):
     if kind == "C":
         try:
             pgn_text, sa_text, data = body.strip().split(":", 2)
+            pgn_text, _, prio_text = pgn_text.partition("/")
+            priority = int(prio_text) if prio_text else 6
+            if not 0 <= priority <= 7:
+                raise ValueError
             pgns = hex_list(pgn_text)
             sas = [sa for sa in hex_list(sa_text) if sa not in (can_wake.CLUSTER_SA, 0xFE, 0xFF)]
             payload = can_send.parse_hex(data)
         except ValueError:
-            raise ValueError(f"expected PGN:SA:DATA in hex (PGN and SA may be lists and ranges), got {text!r}")
-        msgs = [can_wake.build_message(pgn, sa, payload) for pgn in pgns for sa in sas]
+            raise ValueError(f"expected PGN[/priority]:SA:DATA in hex (PGN and SA may be lists and ranges), got {text!r}")
+        msgs = [can_wake.build_message(pgn, sa, payload, priority=priority) for pgn in pgns for sa in sas]
         if not msgs:
             raise ValueError(f"no frames in {text!r}")
         return Frame("C", ("C", tuple(pgns), tuple(sas)), msgs, period, text)
@@ -435,7 +440,7 @@ def main():
     ap.add_argument("--out", default="telltales", help="folder for answers and logs (default telltales)")
     ap.add_argument("--after", type=float, default=1.5, help="seconds to send a plan's after: frames (default 1.5)")
     ap.add_argument("--rpm", type=float, default=0, help="heartbeat engine speed (default 0)")
-    ap.add_argument("--vecu", default="27", help="heartbeat VECU source address, hex (default 27)")
+    ap.add_argument("--vecu", default="11", help="heartbeat VECU source address, hex (default 11, the real VECU)")
     ap.add_argument("--park", action="store_true", help="heartbeat CCVS1 with the parking brake set")
     ap.add_argument("--no-vecu-present", action="store_true", help="don't send 90 2C C0, E8 2C C0, 80 2C C0 and 88 31 00 in the background")
     ap.add_argument("--no-engine-fill", action="store_true",

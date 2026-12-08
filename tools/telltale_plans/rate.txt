@@ -1,0 +1,15 @@
+# Does the cluster need VECU frames at their real priority (3, IDs 0CFFxx11) and rate?
+# Every earlier FFxx sweep sent priority 6 (18FFxxxx) every 1 s, and missed FF02 speed and FF2B "(B)"
+# (can_next step 15, FF00-FF7F from SA 11 fill AA: nothing). Run with the default --vecu 11.
+# Each step replaces the heartbeat's own FF02 or FF2B from SA 11.
+say: Watch the speedo needle (steps 1-5) and the lower LCD area for (1)/(B) (steps 6-10).
+FF02 50 km/h, priority 3, 10 ms (control) | C FF02/3:11:FC 81 01 FE 00 32 00 FF @0.01
+FF02 50 km/h, priority 6, 10 ms | C FF02/6:11:FC 81 01 FE 00 32 00 FF @0.01
+FF02 50 km/h, priority 3, 100 ms | C FF02/3:11:FC 81 01 FE 00 32 00 FF @0.1
+FF02 50 km/h, priority 3, 1 s | C FF02/3:11:FC 81 01 FE 00 32 00 FF @1
+FF02 all AA (170 km/h if only bytes 5-6 count), priority 3, 10 ms | C FF02/3:11:AA AA AA AA AA AA AA AA @0.01
+FF2B (B), priority 3, 50 ms (control) | C FF2B/3:11:C7 A0 CF FF F7 DF FF FF @0.05
+FF2B (B), priority 6, 50 ms | C FF2B/6:11:C7 A0 CF FF F7 DF FF FF @0.05
+FF2B (B), priority 3, 1 s | C FF2B/3:11:C7 A0 CF FF F7 DF FF FF @1
+FF2B all AA, priority 3, 50 ms | C FF2B/3:11:AA AA AA AA AA AA AA AA @0.05
+FF2B all 55, priority 3, 50 ms | C FF2B/3:11:55 55 55 55 55 55 55 55 @0.05
