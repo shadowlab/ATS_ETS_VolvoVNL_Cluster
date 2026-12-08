@@ -172,6 +172,15 @@ class VecuBenchTest(unittest.TestCase):
         pdu1 = can_wake.log_row(can.Message(arbitration_id=0x18EF1711, data=b"\x01", is_extended_id=True))
         self.assertEqual(pdu1[2:5], ["11", "17", "EF00"])
 
+    def test_engine_brake_ff2b(self):
+        frames = {name: msg for name, _, msg in can_wake.heartbeats(0x11, 0, 0, 13.8, engine_brake="2")}
+        self.assertEqual(frames["FF2B"].arbitration_id, 0x0CFF2B11)
+        self.assertEqual(bytes(frames["FF2B"].data), bytes.fromhex("C7 60 CF FF F7 DF FF FF"))
+        default = {name: msg for name, _, msg in can_wake.heartbeats(0x11, 0, 0, 13.8)}
+        self.assertEqual(default["FF2B"].data[1], 0xC0)
+        several = [name for name, _, _ in can_wake.heartbeats([0x21, 0x22], 0, 0, 13.8)]
+        self.assertNotIn("FF2B", several)
+
     def test_sweep_answers(self):
         import io, os, tempfile
         path = os.path.join(tempfile.mkdtemp(), "ans.csv")

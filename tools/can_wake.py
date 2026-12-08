@@ -185,10 +185,16 @@ class SweepAnswers:
         self._file.close()
 
 
-def heartbeats(vecu, rpm, kmh, volts, park=False):
+# FF2B byte 2 bits 8-6 (and 01): engine brake level in the LCD's lower area (2026-12-07).
+# C0 is what a real VECU sends: nothing shown.
+ENGINE_BRAKE = {"none": 0xC0, "off": 0x01, "1": 0x40, "2": 0x60, "3": 0x80, "b": 0xA0}
+
+
+def heartbeats(vecu, rpm, kmh, volts, park=False, engine_brake="none"):
     """(name, period in s, message) for every frame of one simulated truck.
 
     park sets the parking brake in CCVS1 (SPN 70 = 01); otherwise it is released.
+    engine_brake is a key of ENGINE_BRAKE (FF2B byte 2).
 
     vecu is one source address or a list of them; the VECU frames go out from each.
     """
@@ -212,6 +218,12 @@ def heartbeats(vecu, rpm, kmh, volts, park=False):
                                                   + speed_raw.to_bytes(2, "little") + bytes([0x00, 0xFF]),
                                                   priority=3)),
         ]
+        if len(vecus) == 1:
+            # Volvo VECU FF2B, as a real VECU sends it except byte 2 (engine brake level) and byte 5:
+            # bits 4-3 = 01 instead of the VECU's 10, which shows "Neutral Secured is not detected".
+            vecu_frames.append(("FF2B", 0.05, build_message(
+                0xFF2B, sa, bytes([0xC7, ENGINE_BRAKE[engine_brake.lower()], 0xCF, 0xFF, 0xF7, 0xDF, 0xFF, 0xFF]),
+                priority=3)))
     return vecu_frames + [
         # EEC1 with real-looking torque fields, as an engine sends it.
         ("EEC1", 0.02, build_message(0xF004, 0x00, bytes([0xF0, 0x7D, 0x83]) + rpm_raw.to_bytes(2, "little")
@@ -351,6 +363,8 @@ def main():
     ap.add_argument("--kmh", type=float, default=0)
     ap.add_argument("--volts", type=float, default=13.8)
     ap.add_argument("--park", action="store_true", help="parking brake set in CCVS1 (default released)")
+    ap.add_argument("--engine-brake", default="none", type=str.lower, choices=sorted(ENGINE_BRAKE),
+                    help="engine brake level on the LCD via VECU FF2B: none, off, 1, 2, 3, b (default none)")
     ap.add_argument("--extra", action="append", default=[], metavar="PGN:SA:DATA",
                     help="also send this frame (hex, as in can_listen --send) every --extra-period s; repeatable. "
                          "SA may be a range, e.g. FE56:00-FD:7D, to send it from every address at once")
@@ -430,7 +444,10 @@ def main():
             if now >= next_switch:
                 turn += 1
                 vecus = turns[turn % len(turns)]
-                frames = heartbeats(vecus, args.rpm, args.kmh, args.volts, park=args.park) + extras
+                frames = heartbeats(vecus, args.rpm, args.kmh, args.volts, park=args.park, engine_brake=args.engine_brake)
+                if any(name == "replay FF2B" for name, _, _ in extras):
+                    frames = [f for f in frames if f[0] != "FF2B"]   # the replayed (or swept) FF2B wins
+                frames += extras
                 print(time.strftime("%H:%M:%S"), f"turn {turn % len(turns) + 1}/{len(turns)}: VECU at {describe_turn(vecus)}")
                 shown = set()
                 for name, period, msg in frames:
