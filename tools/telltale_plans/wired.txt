@@ -1,0 +1,10 @@
+# Wired cluster inputs (docs/pinout.md). No frames of its own: the heartbeat and background run, you make
+# each connection through 1 kOhm, type what lit, then remove it before Enter.
+say: Make each connection through 1 kOhm while the step is showing, type what lit or changed, remove it, then Enter.
+C:11 to ground (diff lock engaged)
+C:10 to +12 V (interaxle diff lock switch)
+B:28 to +12 V (fifth wheel / lift axle)
+C:8 to +12 V (fifth wheel / lift axle)
+C:5 to sensor ground (air filter restriction)
+A:21 to +12 V (LCM output D:21)
+A:21 to ground (LCM output D:21)
