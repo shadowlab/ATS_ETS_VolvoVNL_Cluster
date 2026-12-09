@@ -1,0 +1,29 @@
+# One byte at a time of the VECU frames, in the bytes the real VECU sends as FF (not used on its truck),
+# rest as the real VECU (FF2B as the heartbeat sends it). Priority 3, real periods. Run with the default --vecu 11.
+# The heartbeat doesn't send FF3C; step 1 sends the real VECU's FF3C as a control.
+say: Watch every lamp and the LCD. Step 1 is the real VECU's FF3C: note anything it changes.
+FF3C as the real VECU | C FF3C/3:11:CF FF FF FF 00 DF C0 FF @0.1
+FF2B byte 4 = 00 | C FF2B/3:11:C7 C0 CF 00 F7 DF FF FF @0.05
+FF2B byte 4 = 55 | C FF2B/3:11:C7 C0 CF 55 F7 DF FF FF @0.05
+FF2B byte 4 = AA | C FF2B/3:11:C7 C0 CF AA F7 DF FF FF @0.05
+FF2B byte 7 = 00 | C FF2B/3:11:C7 C0 CF FF F7 DF 00 FF @0.05
+FF2B byte 7 = 55 | C FF2B/3:11:C7 C0 CF FF F7 DF 55 FF @0.05
+FF2B byte 7 = AA | C FF2B/3:11:C7 C0 CF FF F7 DF AA FF @0.05
+FF2B byte 8 = 00 | C FF2B/3:11:C7 C0 CF FF F7 DF FF 00 @0.05
+FF2B byte 8 = 55 | C FF2B/3:11:C7 C0 CF FF F7 DF FF 55 @0.05
+FF2B byte 8 = AA | C FF2B/3:11:C7 C0 CF FF F7 DF FF AA @0.05
+FF3C byte 2 = 00 | C FF3C/3:11:CF 00 FF FF 00 DF C0 FF @0.1
+FF3C byte 2 = 55 | C FF3C/3:11:CF 55 FF FF 00 DF C0 FF @0.1
+FF3C byte 2 = AA | C FF3C/3:11:CF AA FF FF 00 DF C0 FF @0.1
+FF3C byte 3 = 00 | C FF3C/3:11:CF FF 00 FF 00 DF C0 FF @0.1
+FF3C byte 3 = 55 | C FF3C/3:11:CF FF 55 FF 00 DF C0 FF @0.1
+FF3C byte 3 = AA | C FF3C/3:11:CF FF AA FF 00 DF C0 FF @0.1
+FF3C byte 4 = 00 | C FF3C/3:11:CF FF FF 00 00 DF C0 FF @0.1
+FF3C byte 4 = 55 | C FF3C/3:11:CF FF FF 55 00 DF C0 FF @0.1
+FF3C byte 4 = AA | C FF3C/3:11:CF FF FF AA 00 DF C0 FF @0.1
+FF3C byte 8 = 00 | C FF3C/3:11:CF FF FF FF 00 DF C0 00 @0.1
+FF3C byte 8 = 55 | C FF3C/3:11:CF FF FF FF 00 DF C0 55 @0.1
+FF3C byte 8 = AA | C FF3C/3:11:CF FF FF FF 00 DF C0 AA @0.1
+FF02 byte 8 = 00 | C FF02/3:11:FC 81 01 FE 00 00 00 00 @0.01
+FF02 byte 8 = 55 | C FF02/3:11:FC 81 01 FE 00 00 00 55 @0.01
+FF02 byte 8 = AA | C FF02/3:11:FC 81 01 FE 00 00 00 AA @0.01
