@@ -172,7 +172,7 @@ FF2B byte 2 bits 8-6 (replay, rest of byte 00), 2026-12-07: `010` = "(1)", `011`
 ## To try
 
 - Diff locks are wired, not messages: C:10 interaxle diff lock switch (F27, likely +12 V), C:11 diff lock engaged (to ground). Also untested: B:28 / C:8 fifth wheel / lift axle (+12 V), C:5 air filter (to sensor ground), A:21 (LCM output D:21, unlabeled). Test each through 1 kΩ.
-- Turn signals and high beam: not from J1939 lighting PGNs (FE40, FE41, FDCC) or MID 216 PIDs (fills 55, FF). Not from FF00-FFFF of SAs 00, 03, 0B, 11, 1E, 21, 27, 31, nor FC00-FEFF of those plus 3D, either. Not from J1587 page 2 PIDs 00-FD of MIDs 216 and 144 (fills 55/FF/AA), nor FF00-FFFF + EF17/EFFF from any SA 01-FD (fill 55), 2026-12-09. Next: listen on CAN3 (A:10/A:22), then a used LCM on the bench.
+- Turn signals and high beam: not from J1939 lighting PGNs (FE40, FE41, FDCC) or MID 216 PIDs (fills 55, FF). Not from FF00-FFFF of SAs 00, 03, 0B, 11, 1E, 21, 27, 31, nor FC00-FEFF of those plus 3D, either. Not from J1587 page 2 PIDs 00-FD of MIDs 216 and 144 (fills 55/FF/AA), nor FF00-FFFF + EF17/EFFF from any SA 01-FD (fill 55), 2026-12-09. CAN3 (A:10/A:22), bench: only the cluster talks, SA 17: address claim, TD (FEE6) every 1 s, VI (FEEC) by BAM. Next: plan `can3` (`--no-heartbeat`), then a used LCM on the bench.
 - Battery lamp: on at 0 and 700 rpm with 13-14 V everywhere tried. Next: DM1/PID 194 alternator faults cleared, other MIDs' PIDs 167/168.
 - Not yet found: DEF lamp, diff lock lamps, seat belt (wired C:3), low air lamps (analog), high beam. Not from any J1708 PID tried: likely CAN from an SA not yet swept; log the VECU when it arrives.
 - Retarder temperature message (MID 130, PIDs 80-BF): narrow with smaller groups if needed.

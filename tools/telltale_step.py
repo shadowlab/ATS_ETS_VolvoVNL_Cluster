@@ -334,8 +334,9 @@ class CanWatchdog:
     cluster wakes, and it logs SID 200 (J1939 Communication Error).
     """
 
-    def __init__(self, args, runner, bus, check=2.0, log=print):
+    def __init__(self, args, runner, bus, check=2.0, log=print, key_gate=None):
         self.args, self.runner, self.bus = args, runner, bus
+        self.key_gate = key_gate or KeyGate
         self.check, self.log = check, log
         self.stuck = 0
         self.quiet = False
@@ -357,7 +358,9 @@ class CanWatchdog:
             elif heard and self.quiet:
                 self.log("\n[CAN] cluster talking again")
             self.quiet = heard == 0
-            self.stuck = self.stuck + 1 if (sent == 0 and heard) else 0
+            with sender.lock:
+                has_frames = bool(sender.frames)
+            self.stuck = self.stuck + 1 if (sent == 0 and heard and has_frames) else 0
             if not sender.thread.is_alive():
                 reason = "CAN sender stopped"
             elif self.stuck >= 2:
@@ -375,7 +378,7 @@ class CanWatchdog:
             old.thread.join(timeout=1)
             if not self._restart_controller():
                 self._reopen()
-            self.runner.can = can_wake.CanSender(KeyGate(self.bus), frames)
+            self.runner.can = can_wake.CanSender(self.key_gate(self.bus), frames)
         self.stuck = 0
         self.restarts += 1
         self.log("[CAN] heartbeat running again  (seen> prompt still waiting)")
@@ -445,6 +448,9 @@ def main():
     ap.add_argument("--no-vecu-present", action="store_true", help="don't send 90 2C C0, E8 2C C0, 80 2C C0 and 88 31 00 in the background")
     ap.add_argument("--no-engine-fill", action="store_true",
                     help="don't send the engine's FEC0-FEFF PGNs (all FF) in the heartbeat")
+    ap.add_argument("--no-heartbeat", action="store_true",
+                    help="send no CAN of our own except the plan's steps (for CAN3, A:10/A:22, where the cluster only "
+                         "sends TD once a second); J1708 background frames still go out")
     ap.add_argument("--start", type=int, help="start at this step number (1 = first), ignoring earlier answers")
     args = ap.parse_args()
 
@@ -466,26 +472,35 @@ def main():
                      if n == "CCVS1" else (n, p, m) for n, p, m in heartbeat]
     if not args.no_engine_fill:
         heartbeat = heartbeat + engine_fill()
+    if args.no_heartbeat:
+        heartbeat = []
+    # On CAN3 the cluster talks once a second, so wait longer before deciding it is off.
+    key_gate = (lambda b: KeyGate(b, off_after=3.0)) if args.no_heartbeat else KeyGate
     background = [] if args.no_vecu_present else [parse_frame(VECU_PRESENT), parse_frame(SRS_PRESENT), parse_frame(ENGINE_PRESENT),
                                                  parse_frame(ABS_OFF)]
 
     bus = canbus.open_bus(args)
     port = serial.serial_for_url(args.port, 9600, timeout=0.004)
-    can_sender = can_wake.CanSender(KeyGate(bus), heartbeat)
+    can_sender = can_wake.CanSender(key_gate(bus), heartbeat)
     j_sender = J1708Sender(port, os.path.join(args.out, plan_name + "_j1708.csv"))
     for b in background:
         j_sender.set("bg " + b.text, b.period, b.payload)
     runner = Runner(can_sender, j_sender, heartbeat, background)
     runner._spread([n for n, _, _ in heartbeat if n.startswith("ENG ")], 1.0)
 
-    print(f"Plan {plan_name}: {len(steps)} steps. Heartbeat on (rpm {args.rpm:g}, VECU {args.vecu}"
-          f"{', parked' if args.park else ''}{'' if args.no_engine_fill else ', engine FEC0-FEFF fill FF'}){'' if args.no_vecu_present else ', 90 2C C0, E8 2C C0, 80 2C C0 and 88 31 00 every 0.5 s'}.")
+    if args.no_heartbeat:
+        print("No CAN heartbeat: only the plan's CAN frames go out (CAN3 mode).")
+    else:
+        print(f"Heartbeat on (rpm {args.rpm:g}, VECU {args.vecu}"
+              f"{', parked' if args.park else ''}{'' if args.no_engine_fill else ', engine FEC0-FEFF fill FF'}).")
+    print(f"Plan {plan_name}: {len(steps)} steps."
+          f"{'' if args.no_vecu_present else ' J1708 90 2C C0, E8 2C C0, 80 2C C0 and 88 31 00 every 0.5 s.'}")
     print(f"Answers: {answers_path}")
     time.sleep(2)
     sent, errors, heard, last = can_sender.stats()
     if heard == 0:
         print("WARNING: nothing heard from the cluster on CAN. Power it, or replug the CANable.")
-    watchdog = CanWatchdog(args, runner, bus)
+    watchdog = CanWatchdog(args, runner, bus, key_gate=key_gate)
 
     i = (args.start - 1) if args.start else next(
         (n for n, s in enumerate(steps) if f"{n + 1} {s['label']}" not in answers), len(steps))
