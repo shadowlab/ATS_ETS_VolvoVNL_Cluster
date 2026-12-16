@@ -168,6 +168,11 @@ after the first check: AP63200WU-7 (0 until Feb 2027) -> TPS54202DDCR,
 Mouser 2026-12-16 (same list): $52.41 + ~$4.72 tariff, but backordered:
 ESP32-S3-WROOM-1-N8, USBLC6-2SC6, TPS54202DDCR, SN65HVD230DR, THVD1450DR,
 BZT52C3V3-7-F. PESD1CAN,215 is NRND there (alternate SM24CANB-02HTG).
+LCSC 2026-12-16 (same list, for comparison): $52.28, inflated by a
+39-piece minimum on TL3342F160QG ($19). No USB4105-GF-A (suggests SHOU HAN
+TYPE-C 16PIN 2MD(073), C2765186, different footprint). Backordered:
+IN-PI554FCH, Phoenix 1803293. Everything else in stock and cheaper.
+
 Order from DigiKey.
 
 | Block | Part | MPN | Package | Qty |
