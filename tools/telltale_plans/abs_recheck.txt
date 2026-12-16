@@ -1,0 +1,9 @@
+# Recheck TCS and trailer ABS with telltale_step (fields plan frames), to tell a panel problem from a cluster one.
+# Run once as is, then again with --no-vecu-present (no 88 31 00 in the background) after an A:3 cycle.
+after: J 88 97 00 00 | J 88 D1 02 00 00 | J 88 31 00
+TCS 88 97 01 00 | J 88 97 01 00
+trailer ABS 88 D1 02 01 00 | J 88 D1 02 01 00
+TCS with ABS on | J 88 31 01 | J 88 97 01 00
+trailer ABS with ABS on | J 88 31 01 | J 88 D1 02 01 00
+TCS 55 55 (single plan hit) | J 88 97 55 55
+trailer ABS 02 55 55 (single plan hit) | J 88 D1 02 55 55
