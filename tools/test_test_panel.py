@@ -56,11 +56,12 @@ class Frames(unittest.TestCase):
         self.assertEqual(f[(0xFD7C, 0x00)], b"\x55" * 8)
         j = tp.j1708_frames(self.state(park=True, tcs=True, traction=True, airbag="check", trailer_abs=True))
         self.assertEqual(j["P"][1][:3], bytes.fromhex("904680"))
-        self.assertEqual(j["TCS"][1][:4], bytes.fromhex("88975555"))
+        self.assertEqual(j["TCS"][1][:4], bytes.fromhex("88970501"))
         self.assertEqual(j["TCS"][0], 0.2)
         self.assertEqual(j["airbag"][1][:3], bytes.fromhex("E82CC4"))
-        self.assertEqual(j["trailer ABS"][1][:5], bytes.fromhex("88D1025555"))
+        self.assertEqual(j["trailer ABS"][1][:5], bytes.fromhex("88D1020101"))
         self.assertEqual(tp.j1708_frames(self.state(traction=True))["TCS"][1][:4], bytes.fromhex("88970400"))
+        self.assertEqual(tp.j1708_frames(self.state(tcs=True))["TCS"][1][:4], bytes.fromhex("88970101"))
         self.assertEqual(can_by_key(self.state(park=True))[(0xFEF1, 0x11)][0], 0xF7)
 
     def test_clean(self):
