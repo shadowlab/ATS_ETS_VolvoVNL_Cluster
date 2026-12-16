@@ -1,0 +1,13 @@
+# Battery (charge) lamp from the wired alternator input. Wiring diagram sheets AD/BB: cluster C:7 (HC7A1) goes
+# to the alternator G02 "I" (indicator) terminal, via FCEN:D (Cummins) or X11:9 (Volvo engine). A charging
+# alternator holds "I" near battery voltage, which turns the lamp off. No frames of its own except the 700 rpm
+# steps (EEC1 from SA 00 replaces the heartbeat's). Make each connection while the step is showing, type what
+# changed, remove it, then Enter.
+say: First measure C:7 to A:2 with a meter, key on (A:3 live), C:7 open. Type the volts in step 1.
+C:7 open: meter C:7 to A:2 (type volts; lamp should be on)
+C:7 -> 1 kOhm -> +12 V (A:3), rpm 0
+C:7 -> 1 kOhm -> +12 V (A:3), 700 rpm | C F004/3:00:F0 7D 83 E0 15 00 F0 7D @0.02
+C:7 -> 100 Ohm -> +12 V (A:3), 700 rpm | C F004/3:00:F0 7D 83 E0 15 00 F0 7D @0.02
+C:7 -> 1 kOhm -> ground (A:2), rpm 0
+C:7 -> 1 kOhm -> ground (A:2), 700 rpm | C F004/3:00:F0 7D 83 E0 15 00 F0 7D @0.02
+C:7 -> 1 kOhm -> +12 V kept on, A:3 off 5 s then on, 700 rpm | C F004/3:00:F0 7D 83 E0 15 00 F0 7D @0.02
