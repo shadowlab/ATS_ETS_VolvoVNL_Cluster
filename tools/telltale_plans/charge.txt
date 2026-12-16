@@ -4,10 +4,14 @@
 # steps (EEC1 from SA 00 replaces the heartbeat's). Make each connection while the step is showing, type what
 # changed, remove it, then Enter.
 say: First measure C:7 to A:2 with a meter, key on (A:3 live), C:7 open. Type the volts in step 1.
-C:7 open: meter C:7 to A:2 (type volts; lamp should be on)
+C:7 open: meter C:7 to A:2 (type volts; 12.43 V on 2026-12-16)
 C:7 -> 1 kOhm -> +12 V (A:3), rpm 0
 C:7 -> 1 kOhm -> +12 V (A:3), 700 rpm | C F004/3:00:F0 7D 83 E0 15 00 F0 7D @0.02
 C:7 -> 100 Ohm -> +12 V (A:3), 700 rpm | C F004/3:00:F0 7D 83 E0 15 00 F0 7D @0.02
 C:7 -> 1 kOhm -> ground (A:2), rpm 0
 C:7 -> 1 kOhm -> ground (A:2), 700 rpm | C F004/3:00:F0 7D 83 E0 15 00 F0 7D @0.02
 C:7 -> 1 kOhm -> +12 V kept on, A:3 off 5 s then on, 700 rpm | C F004/3:00:F0 7D 83 E0 15 00 F0 7D @0.02
+say: C:7 idles at the cluster supply (12.43 V open), so the cluster feeds it. Next steps raise the bench supply (A:1/A:3) to 14.2 V, as a charging truck would.
+Supply 14.2 V, C:7 open, 700 rpm | C F004/3:00:F0 7D 83 E0 15 00 F0 7D @0.02
+Supply 14.2 V, C:7 -> 1 kOhm -> supply +, 700 rpm | C F004/3:00:F0 7D 83 E0 15 00 F0 7D @0.02
+Supply 14.2 V, C:7 open, A:3 off 5 s then on, 700 rpm | C F004/3:00:F0 7D 83 E0 15 00 F0 7D @0.02
