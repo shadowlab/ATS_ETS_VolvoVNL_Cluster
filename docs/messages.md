@@ -20,8 +20,9 @@ against the paid SAE documents.
 | Check engine / stop lamps | DM1 65226 (0xFECA) lamp bits | n/a | Partly |
 | Fuel level, air pressures | Analog on connector B ([analog.md](analog.md)) | 96, 117, 118 | Yes |
 | Airbag (SRS) | n/a: the SRS module (A15) is on J1587 only | MID 232 PID 44 (`E8 2C ..`), see below | No |
-| Turn signals, hazard | LCM FF25 (0x0CFF2537) from SA 0x37, byte 1: 0x08 left, 0x20 right, both = hazard (idle 03 C0 FF FF FF FF CC FF); **confirmed** without the LCM | n/a | Yes |
-| High beam, other telltales | Unknown; `lcm_bits` plan walks FF25 bits | Unknown | Yes |
+| Turn signals, hazard | LCM FF25 (0x0CFF2537) from SA 0x37, byte 1 2-bit fields (idle 03 C0 FF FF FF FF CC FF): bits 6-5 right, bits 4-3 left; 01 = normal flash, 10 = fast flash (bulb-out rate); hazard = both. **Confirmed** without the LCM | n/a | Yes |
+| High beam | FF25 byte 2 bits 2-1 = 01 (C0 -> C1). **Confirmed** | n/a | Yes |
+| Dash illumination | FF25 byte 7 bits 2-1 = 01 (CC -> CD) full bright; byte 8 bits 8-7 = 01 (FF -> 7F) night mode. Other FF25 bits: nothing | n/a | Partly |
 
 ## Confirmed on the bench
 
@@ -173,7 +174,7 @@ FF2B byte 2 bits 8-6 (replay, rest of byte 00), 2026-12-07: `010` = "(1)", `011`
 ## To try
 
 - Diff locks are wired, not messages: C:10 interaxle diff lock switch (F27, likely +12 V), C:11 diff lock engaged (to ground). Also untested: B:28 / C:8 fifth wheel / lift axle (+12 V), C:5 air filter (to sensor ground), A:21 (LCM output D:21, unlabeled). Test each through 1 kΩ.
-- Turn signals and high beam: not from J1939 lighting PGNs (FE40, FE41, FDCC) or MID 216 PIDs (fills 55, FF). Not from FF00-FFFF of SAs 00, 03, 0B, 11, 1E, 21, 27, 31, nor FC00-FEFF of those plus 3D, either. Not from J1587 page 2 PIDs 00-FD of MIDs 216 and 144 (fills 55/FF/AA), nor FF00-FFFF + EF17/EFFF from any SA 01-FD (fill 55), 2026-12-09. CAN3 (A:10/A:22), bench: only the cluster talks, SA 17: address claim, TD (FEE6) every 1 s, VI (FEEC) by BAM. CAN3 `can3` plan (FE40/FE41/FDCC from every SA; FF00-FFFF + EF17/EFFF from every SA, fill 55), 2026-12-09: nothing. FOUND 2026-12-15 with LCM 20976406-03 on the bench ([lcm_bench.md](lcm_bench.md)): LCM = SA 0x37, sends FF25 (~1 s, on change) and 18D0FF37 `FA FF..` (5 s). Turn arrows = FF25 byte 1 0x08 left, 0x20 right, 0x28 hazard; replayed alone (no D000, 1 s or 100 ms) from SA 37 without the LCM. Arrows show even with the cluster off (A:3). The earlier sweep reached SA 37 only with fill 55 (0x08 and 0x20 clear). High beam: not yet.
+- Turn signals and high beam: not from J1939 lighting PGNs (FE40, FE41, FDCC) or MID 216 PIDs (fills 55, FF). Not from FF00-FFFF of SAs 00, 03, 0B, 11, 1E, 21, 27, 31, nor FC00-FEFF of those plus 3D, either. Not from J1587 page 2 PIDs 00-FD of MIDs 216 and 144 (fills 55/FF/AA), nor FF00-FFFF + EF17/EFFF from any SA 01-FD (fill 55), 2026-12-09. CAN3 (A:10/A:22), bench: only the cluster talks, SA 17: address claim, TD (FEE6) every 1 s, VI (FEEC) by BAM. CAN3 `can3` plan (FE40/FE41/FDCC from every SA; FF00-FFFF + EF17/EFFF from every SA, fill 55), 2026-12-09: nothing. FOUND 2026-12-15 with LCM 20976406-03 on the bench ([lcm_bench.md](lcm_bench.md)): LCM = SA 0x37, sends FF25 (~1 s, on change) and 18D0FF37 `FA FF..` (5 s). Turn arrows = FF25 byte 1 0x08 left, 0x20 right, 0x28 hazard; replayed alone (no D000, 1 s or 100 ms) from SA 37 without the LCM. Arrows show even with the cluster off (A:3). The earlier sweep reached SA 37 only with fill 55 (0x08 and 0x20 clear). High beam = FF25 byte 2 bits 2-1 (`lcm_bits`, 2026-12-15).
 - Battery lamp: on at 0 and 700 rpm with 13-14 V everywhere tried. Next: DM1/PID 194 alternator faults cleared, other MIDs' PIDs 167/168.
 - Not yet found: DEF lamp, diff lock lamps, seat belt (wired C:3), low air lamps (analog), high beam. Not from any J1708 PID tried: likely CAN from an SA not yet swept; log the VECU when it arrives.
 - Retarder temperature message (MID 130, PIDs 80-BF): narrow with smaller groups if needed.

@@ -1,5 +1,5 @@
 # FF25 (LCM, SA 0x37) bit walk for high beam and other lamps. Each step flips one bit of the idle frame
-# 03 C0 FF FF FF FF CC FF. Known: byte 1 0x08 = left arrow, 0x20 = right arrow (lcm_turn, 2026-12-15).
+# 03 C0 FF FF FF FF CC FF. Result 2026-12-15 in docs/messages.md (turn, high beam, dimmer).
 say: LCM unplugged. Watch the high beam lamp, the arrows and any other lamp or LCD message.
 Idle (control) | C FF25/3:37:03 C0 FF FF FF FF CC FF @0.5
 Byte 1 bit 8 (0x80) flipped | C FF25/3:37:83 C0 FF FF FF FF CC FF @0.5
