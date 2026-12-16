@@ -154,6 +154,16 @@ firmware hears its own frames for collision checks.
 ## Draft parts list
 
 MPNs to check for stock before ordering. Passives 0805 unless noted.
+The ICs, protection parts and connectors are in
+[board_bom.csv](board_bom.csv) with alternates, ready for DigiKey's
+BOM Manager or Mouser's BOM tool (columns: Qty, Manufacturer, MPN).
+Passives and the buck inductor get added after the schematic.
+
+Stock signals seen 2026-12-16 (cached pages, recheck live): SN65HVD230DR,
+THVD1450DR and SM712.TCT were shown as backorder at DigiKey;
+ESP32-S3-WROOM-1-N8 and USB4105-GF-A in stock. Phoenix 3.81 mm order
+numbers: 7-pos 1803329 / 1803620, 5-pos 1803303 / 1803604, 4-pos
+1803293 / 1803594 (header / plug).
 
 | Block | Part | MPN | Package | Qty |
 |---|---|---|---|---|
@@ -187,7 +197,7 @@ MPNs to check for stock before ordering. Passives 0805 unless noted.
 | Stalk | Header to 4-button board | 1×5, 2.54 mm | THT | 1 |
 | Status | RGB LED, VDD from 5 V via a diode so 3.3 V data is valid | WS2812B + 1N4148W | 5050 | 1 |
 | Terminals | 3.81 mm right-angle header + plug, 7-pos (J1) | Phoenix MC 1,5/7-G-3,81 (1803329) + MC 1,5/7-ST-3,81 (1803620) | THT | 1 |
-| Terminals | Same series, 5-pos (J2) and 4-pos (J3) | Phoenix MC 1,5/5-G-3,81 + /5-ST; MC 1,5/4-G-3,81 + /4-ST | THT | 1 each |
+| Terminals | Same series, 5-pos (J2) and 4-pos (J3) | Phoenix 1803303 + 1803604; 1803293 + 1803594 | THT | 1 each |
 
 ## Not included
 
