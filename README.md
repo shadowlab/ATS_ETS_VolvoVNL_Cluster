@@ -45,6 +45,7 @@ logged and replayed to find this ([vecu_bench.md](docs/vecu_bench.md)).
 | [`docs/data_links.md`](docs/data_links.md) | Notes from Volvo bulletin 371-44: bus topology, MIDs, data link fault codes, voltages, termination |
 | [`docs/stalk.md`](docs/stalk.md) | Stalk buttons and the 4-button bench board, DID menus, cluster self test and fault code screens |
 | [`docs/analog.md`](docs/analog.md) | Fuel, air and DEF gauge inputs, measured needle maps, MCP4728 drive |
+| [`docs/board.md`](docs/board.md) | Driver board plan: block diagram, terminal blocks, GPIO plan, proposed circuits |
 | [`docs/vecu_bench.md`](docs/vecu_bench.md) | Real VECU on the bench: pins, logging, replay, how road speed was found |
 | [`firmware/`](firmware/README.md) | ESP32-S3 firmware (stage 1): J1708 to USB bridge, GPIO41 button, GPIO7 speed-sensor output, GPIO48 J1708 status LED |
 | [`tools/`](tools/) | Bus listeners and senders, the engine/VECU heartbeat with replay and replay sweeps, sweeps (bus watch, button), the telltale hand test, logic analyzer capture and cross-check |
