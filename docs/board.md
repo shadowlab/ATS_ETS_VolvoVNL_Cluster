@@ -218,6 +218,8 @@ Order from DigiKey.
 
 ## Next
 
-1. Lab checks the parts list; confirm stock at DigiKey/Mouser.
-2. Schematic (KiCad), then 2-layer layout for OSH Park.
+1. Draft schematic in [hardware/vnl_board](../hardware/vnl_board/) (KiCad,
+   PDF alongside): Lab reviews and runs ERC.
+2. Re-check the passives and L1 on DigiKey (added to board_bom.csv).
+3. 2-layer layout for OSH Park.
 3. Firmware stage 2 on this pinout.
