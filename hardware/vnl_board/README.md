@@ -6,7 +6,7 @@ Parts: [docs/board_bom.csv](../../docs/board_bom.csv).
 - `vnl_board.kicad_sch`: one A1 sheet, one dashed box per block. Nets are
   joined by labels, not drawn wires. **KiCad 10 format** (symbols updated
   from the KiCad 10 library; U6 and JP1 rewired after their pins moved).
-  ERC: 0 errors.
+  Re-run ERC after opening.
 - `vnl_board.pdf`: printable copy of the first (KiCad 7) draft.
 - `gen/`: the script that wrote the first draft. Don't regenerate: edit the
   schematic in KiCad from now on.
