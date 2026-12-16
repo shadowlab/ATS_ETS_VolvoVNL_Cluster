@@ -1,0 +1,22 @@
+# Which bits of the 55 55 hits light TCS (PID 151) and trailer ABS (PID 209) on their own (2026-12-16:
+# 55 55 lights them, 01 00 / 02 01 00 no longer do).
+after: J 88 97 00 00 | J 88 D1 02 00 00
+TCS 55 00 | J 88 97 55 00
+TCS 00 55 | J 88 97 00 55
+TCS 01 55 | J 88 97 01 55
+TCS 01 01 | J 88 97 01 01
+TCS 01 04 | J 88 97 01 04
+TCS 01 10 | J 88 97 01 10
+TCS 01 40 | J 88 97 01 40
+TCS 11 00 | J 88 97 11 00
+TCS 41 00 | J 88 97 41 00
+trailer 02 55 00 | J 88 D1 02 55 00
+trailer 02 00 55 | J 88 D1 02 00 55
+trailer 02 01 55 | J 88 D1 02 01 55
+trailer 02 01 01 | J 88 D1 02 01 01
+trailer 02 01 04 | J 88 D1 02 01 04
+trailer 02 01 10 | J 88 D1 02 01 10
+trailer 02 01 40 | J 88 D1 02 01 40
+trailer 02 05 00 | J 88 D1 02 05 00
+trailer 02 11 00 | J 88 D1 02 11 00
+trailer 02 41 00 | J 88 D1 02 41 00

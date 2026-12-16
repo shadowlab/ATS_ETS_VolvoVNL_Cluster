@@ -114,10 +114,11 @@ def j1708_frames(s):
         "airbag": (0.5, j(0xE8, 0x2C, AIRBAG[s["airbag"]])),
         "P": lamp(s["park"], j(0x90, 0x46, 0x80 if s["park"] else 0x00)),
         "i": lamp(s["info"], j(0x90, 0x47, 0x01 if s["info"] else 0x00)),
-        # PID 151 is a two-byte PID (128-191): byte 1 01 TCS, 04 white i + "Traction".
-        "TCS": lamp(tcs, j(0x88, 0x97, tcs, 0x00)),
-        # PID 209 is variable length: count 02, then byte 1 bits 2-1 = 01.
-        "trailer ABS": lamp(s["trailer_abs"], j(0x88, 0xD1, 0x02, 0x01 if s["trailer_abs"] else 0x00, 0x00)),
+        # PID 151 (two-byte PID): 55 55 = TCS lamp + white i + "Traction" (2026-12-16 recheck; 01 00 alone no
+        # longer lights TCS). 04 00 = white i + "Traction" only.
+        "TCS": lamp(s["tcs"] or s["traction"], j(0x88, 0x97, *((0x55, 0x55) if s["tcs"] else (0x04 if s["traction"] else 0x00, 0x00)))),
+        # PID 209 (variable length, count 02): 02 55 55 = trailer ABS (02 01 00 alone no longer lights it).
+        "trailer ABS": lamp(s["trailer_abs"], j(0x88, 0xD1, 0x02, *((0x55, 0x55) if s["trailer_abs"] else (0x00, 0x00)))),
         "glow plug": lamp(s["glow"], j(0x80, 0x2D, 0x01 if s["glow"] else 0x00)),
         "water in fuel": lamp(s["water_in_fuel"], j(0x80, 0x61, 0x80 if s["water_in_fuel"] else 0x00)),
         "retarder temp": lamp(s["retarder_hot"], j(0x82, 0x78, 0xAA if s["retarder_hot"] else 0x64)),
