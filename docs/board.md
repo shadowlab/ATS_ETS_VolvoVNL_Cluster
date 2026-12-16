@@ -27,7 +27,7 @@ flowchart LR
   KS --> STALK["Stalk passthrough<br/>4× 1 kΩ"]
   STALK --> JA
   MCU --> LED["RGB status LED"]
-  CANX --> JA["J1 Cluster A"]
+  CANX --> JA["J1A/J1B Cluster A"]
   J17 --> JA
   KS --- JA
   VIN --- JA
@@ -95,13 +95,14 @@ seat belt FET, debug headers and test points.
 
 | Block | Pos | Net | Cluster pin | Source on board |
 |---|---|---|---|---|
-| J1 Cluster A (7) | 1 | VIN_12V | A:1 feed | Board power in (always-on 12 V) |
+| J1A Power (4) | 1 | VIN_12V | A:1 feed | Board power in (always-on 12 V) |
 | | 2 | GND | A:2 | Board ground (also the 12 V supply −) |
 | | 3 | KEY_12V | A:3 line | Key sense + stalk common |
-| | 4 | CAN1_H | A:15 | CAN |
-| | 5 | CAN1_L | A:16 | CAN |
-| | 6 | J1708_A | A:17 | J1708 |
-| | 7 | J1708_B | A:18 | J1708 |
+| | 4 | GND | | Spare ground |
+| J1B Data (4) | 1 | CAN1_H | A:15 | CAN |
+| | 2 | CAN1_L | A:16 | CAN |
+| | 3 | J1708_A | A:17 | J1708 |
+| | 4 | J1708_B | A:18 | J1708 |
 | J2 Cluster B / C (5) | 1 | SGND | B:1 (or A:12) | Analog ground, star to GND |
 | | 2 | FUEL | B:3 | Fuel sink |
 | | 3 | AIR_FRONT | B:13 | DAC A |
@@ -159,11 +160,13 @@ The ICs, protection parts and connectors are in
 BOM Manager or Mouser's BOM tool (columns: Qty, Manufacturer, MPN).
 Passives and the buck inductor get added after the schematic.
 
-Stock signals seen 2026-12-16 (cached pages, recheck live): SN65HVD230DR,
-THVD1450DR and SM712.TCT were shown as backorder at DigiKey;
-ESP32-S3-WROOM-1-N8 and USB4105-GF-A in stock. Phoenix 3.81 mm order
-numbers: 7-pos 1803329 / 1803620, 5-pos 1803303 / 1803604, 4-pos
-1803293 / 1803594 (header / plug).
+DigiKey stock 2026-12-16 (Lab's uploaded list): in stock: ESP32 module,
+switches, USB-C, USBLC6, polyfuse, SS24, SS14, AP2112K, SN65HVD230DR,
+THVD1450DR, SM712.TCT, MCP4728, BSS138, MCP6002, 2N7002, BZT52C3V3, Phoenix
+4- and 5-pos. Replaced: AP63200WU-7 (0 until Feb 2027) by TPS54202DDCR,
+1N4148W-7-F (0) by 1N4148W-E3-08, Phoenix 7-pos (backorder) by two 4-pos.
+Fixed MPNs DigiKey didn't match: SMBJ18A-E3/52, PESD1CAN,215,
+IN-PI554FCH, MF-NSMF012-2 (re-upload to confirm).
 
 | Block | Part | MPN | Package | Qty |
 |---|---|---|---|---|
@@ -174,13 +177,13 @@ numbers: 7-pos 1803329 / 1803620, 5-pos 1803303 / 1803604, 4-pos
 | USB | CC pull-downs | 5.1 kΩ | 0805 | 2 |
 | Input | Polyfuse 0.5 A hold | Littelfuse 1812L050 class | 1812 | 1 |
 | Input | Reverse-protection Schottky, 40 V 2 A | SS24 / B240A | SMA | 1 |
-| Input | TVS, 18 V standoff | SMBJ18A | SMB | 1 |
-| Power | Buck 3.8-32 V in, 2 A, adjustable (0.8 V FB) | Diodes AP63200WU-7 (LCSC C2071868) | TSOT-26 | 1 |
-| Power | Buck inductor | per AP63200 datasheet at 5.4 V out | ~5 × 5 mm | 1 |
+| Input | TVS, 18 V standoff | Vishay SMBJ18A-E3/52 | SMB | 1 |
+| Power | Buck 4.5-28 V in, 2 A, adjustable | TI TPS54202DDCR (alt. Diodes AP63200WU-7) | SOT-23-6 | 1 |
+| Power | Buck inductor | per TPS54202 datasheet at 5.4 V out | ~5 × 5 mm | 1 |
 | Power | OR Schottky, 1 A | B130 / SS14 class | SMA | 2 |
 | Power | 3.3 V LDO 600 mA | Diodes AP2112K-3.3TRG1 | SOT-23-5 | 1 |
 | CAN | Transceiver 3.3 V with Rs pin | TI SN65HVD230DR | SOIC-8 | 1 |
-| CAN | CAN bus TVS | Nexperia PESD1CAN | SOT-23 | 1 |
+| CAN | CAN bus TVS | Nexperia PESD1CAN,215 | SOT-23 | 1 |
 | CAN | Termination 120 Ω + solder jumper (closed) | 120 Ω | 1206 | 1 |
 | J1708 | RS-485 transceiver 3-5.5 V | TI THVD1450DR | SOIC-8 | 1 |
 | J1708 | Bus TVS (−7/+12 V) | Semtech/Littelfuse SM712 | SOT-23 | 1 |
@@ -192,12 +195,12 @@ numbers: 7-pos 1803329 / 1803620, 5-pos 1803303 / 1803604, 4-pos
 | Analog | Dual op-amp (fuel sink) | Microchip MCP6002-I/SN | SOIC-8 | 1 |
 | Analog | Fuel sink MOSFET | 2N7002 | SOT-23 | 1 |
 | Key sense | Divider 100 kΩ / 22 kΩ, 3.3 V zener clamp, 100 nF | BZT52C3V3 | SOD-123 | 1 set |
-| Stalk | Polyfuse 0.1 A hold | 1206 class | 1206 | 1 |
+| Stalk | Polyfuse 0.12 A hold | Bourns MF-NSMF012-2 | 1206 | 1 |
 | Stalk | Series resistors 1 kΩ, 0.25 W | 1 kΩ | 1206 | 4 |
 | Stalk | Header to 4-button board | 1×5, 2.54 mm | THT | 1 |
-| Status | RGB LED, VDD from 5 V via a diode so 3.3 V data is valid | WS2812B + 1N4148W | 5050 | 1 |
-| Terminals | 3.81 mm right-angle header + plug, 7-pos (J1) | Phoenix MC 1,5/7-G-3,81 (1803329) + MC 1,5/7-ST-3,81 (1803620) | THT | 1 |
-| Terminals | Same series, 5-pos (J2) and 4-pos (J3) | Phoenix 1803303 + 1803604; 1803293 + 1803594 | THT | 1 each |
+| Status | RGB LED, VDD from 5 V via a diode so 3.3 V data is valid | Inolux IN-PI554FCH + Vishay 1N4148W-E3-08 | 5050 | 1 |
+| Terminals | 3.81 mm right-angle header + plug, 4-pos (J1A, J1B, J3) | Phoenix 1803293 + 1803594 | THT | 3 |
+| Terminals | Same series, 5-pos (J2) | Phoenix 1803303 + 1803604 | THT | 1 |
 
 ## Not included
 
