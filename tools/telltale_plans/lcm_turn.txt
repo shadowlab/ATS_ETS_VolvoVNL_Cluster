@@ -1,11 +1,11 @@
 # Turn arrows from the LCM (SA 0x37) FF25 byte 1, logged 2026-12-15 (lcm_can_turn.csv):
-# idle 03, B16 (left) 23, B17 (right) 0B. Replays them with the LCM unplugged.
+# idle 03; replay result: 0x20 = right arrow, 0x08 = left, both = hazard; FF25 alone is enough.
 # 18D0FF37 (FA FF ...) is the LCM's other frame; step 6 leaves it out.
 say: Unplug the LCM (or its CAN1 pins C16/C13) first. Watch both turn arrows.
 LCM idle (control) | C FF25/3:37:03 C0 FF FF FF FF CC FF @1 | C D0FF:37:FA FF FF FF FF FF FF FF @5
-Left (B16): byte 1 = 23 | C FF25/3:37:23 C0 FF FF FF FF CC FF @1 | C D0FF:37:FA FF FF FF FF FF FF FF @5
+Right: byte 1 = 23 | C FF25/3:37:23 C0 FF FF FF FF CC FF @1 | C D0FF:37:FA FF FF FF FF FF FF FF @5
 LCM idle again | C FF25/3:37:03 C0 FF FF FF FF CC FF @1 | C D0FF:37:FA FF FF FF FF FF FF FF @5
-Right (B17): byte 1 = 0B | C FF25/3:37:0B C0 FF FF FF FF CC FF @1 | C D0FF:37:FA FF FF FF FF FF FF FF @5
+Left: byte 1 = 0B | C FF25/3:37:0B C0 FF FF FF FF CC FF @1 | C D0FF:37:FA FF FF FF FF FF FF FF @5
 Both bits (hazard guess): byte 1 = 2B | C FF25/3:37:2B C0 FF FF FF FF CC FF @1 | C D0FF:37:FA FF FF FF FF FF FF FF @5
-Left, FF25 only (no D000 frame) | C FF25/3:37:23 C0 FF FF FF FF CC FF @1
-Left, FF25 every 100 ms | C FF25/3:37:23 C0 FF FF FF FF CC FF @0.1 | C D0FF:37:FA FF FF FF FF FF FF FF @5
+Right, FF25 only (no D000 frame) | C FF25/3:37:23 C0 FF FF FF FF CC FF @1
+Right, FF25 every 100 ms | C FF25/3:37:23 C0 FF FF FF FF CC FF @0.1 | C D0FF:37:FA FF FF FF FF FF FF FF @5
