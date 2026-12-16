@@ -80,7 +80,7 @@ From the bench ([plan.md](plan.md#3-esp32-s3-firmware-stage-1-done),
 | Fuel out | Decided | MCP6002 at 5 V, B:3 on +in, DAC C on −in, drives 2N7002 gate; drain B:3, source B:1 | Polarity per PR #16. DAC D spare |
 | Terminals | Decided | 3.81 mm pluggable, right-angle PCB headers + plugs | Labels = cluster pin numbers |
 | Seat belt | Decided | C:3 tied to ground (belt latched), always | Lamp off at any speed; GND position on J2 |
-| Status LED | Decided | OPSCO SKC6812RGBW-WS (5050, RGBW, on hand) on GPIO48, VDD = 5 V rail through a 1N4148W (~4.4 V) | 32-bit GRBW frames: firmware needs the RGBW mode (e.g. NeoPixel `NEO_GRBW`). Check the pin order against its datasheet |
+| Status LED | Decided | OPSCO SKC6812RGBW-WS (5050, RGBW, on hand) on GPIO48, VDD = 5 V rail through a 1N4148W (~4.4 V) | 32-bit GRBW frames: firmware needs the RGBW mode (e.g. NeoPixel `NEO_GRBW`). Check the pin order against its datasheet. Shows: running/no game data, all good, key off (CAN quiet), fault (bus-off, cluster silent, PC link lost) |
 | Input | Decided | 12 V in: 0.5 A polyfuse, series Schottky (reverse protection), SMBJ18A TVS | Board draws ~0.1 A at 12 V, so a diode is simpler than a P-FET |
 | Power | Decided | Adjustable buck set to ~5.4 V, Schottky OR with USB VBUS, 3.3 V LDO (600 mA) | 5 V rail ≈ 5.1 V after the diode, so the DAC still reaches 4.89 V (180 psi). On USB alone ≈ 4.7 V, about 170 psi max, fine for flashing |
 | CAN | Decided | SN65HVD230 (3.3 V), Rs pin on a GPIO, 120 Ω + jumper, CAN TVS | Rs high = standby: hardware "CAN quiet" |
