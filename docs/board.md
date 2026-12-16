@@ -160,8 +160,8 @@ The ICs, protection parts and connectors are in
 BOM Manager or Mouser's BOM tool (columns: Qty, Manufacturer, MPN).
 Passives and the buck inductor get added after the schematic.
 
-DigiKey stock 2026-12-16 (Lab's list, second upload): every line in
-stock, ~$54 for one board's ICs, protection and connectors. Swaps made
+DigiKey stock 2026-12-16 (Lab's list, full BOM incl. passives): all 45
+lines in stock, $60.14 for one board (LED on hand, not included). Swaps made
 after the first check: AP63200WU-7 (0 until Feb 2027) -> TPS54202DDCR,
 1N4148W-7-F (0) -> 1N4148W-E3-08, Phoenix 7-pos (backorder) -> two 4-pos.
 
