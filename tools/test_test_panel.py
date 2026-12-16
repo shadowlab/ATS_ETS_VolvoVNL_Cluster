@@ -25,7 +25,8 @@ class Frames(unittest.TestCase):
             self.assertIn(key, f)
         self.assertEqual(f[(0xFF25, 0x37)], bytes.fromhex("03C0FFFFFFFFCCFF"))   # LCM idle
         self.assertEqual(f[(0xFEC0, 0x00)], b"\xFF" * 8)
-        self.assertNotIn((0xFEF8, 0x03), f)
+        self.assertEqual(f[(0xFEF8, 0x03)][4:6], round(353 / 0.03125).to_bytes(2, "little"))   # sump 80 C
+        self.assertEqual(f[(0xFD7C, 0x00)], bytes(8))                                            # no regen
         j = tp.j1708_frames(self.state())
         self.assertEqual(j["VECU present"][1][:3], bytes.fromhex("902CC0"))
         self.assertEqual(j["airbag"][1][:3], bytes.fromhex("E82CC0"))
@@ -51,11 +52,12 @@ class Frames(unittest.TestCase):
         self.assertEqual(f[(0xFF2B, 0x11)][1], 0x60)
         self.assertEqual(f[(0xFECA, 0x00)][0], 0x50)
         self.assertEqual(f[(0xFE56, 0x00)][0], 125)
-        self.assertIn((0xFEF8, 0x03), f)
-        self.assertIn((0xFD7C, 0x00), f)
+        self.assertEqual(f[(0xFEF8, 0x03)], b"\x55" * 8)
+        self.assertEqual(f[(0xFD7C, 0x00)], b"\x55" * 8)
         j = tp.j1708_frames(self.state(park=True, tcs=True, traction=True, airbag="check", trailer_abs=True))
         self.assertEqual(j["P"][1][:3], bytes.fromhex("904680"))
-        self.assertEqual(j["TCS"][1][:3], bytes.fromhex("889705"))
+        self.assertEqual(j["TCS"][1][:4], bytes.fromhex("88970500"))
+        self.assertEqual(j["TCS"][0], 0.2)
         self.assertEqual(j["airbag"][1][:3], bytes.fromhex("E82CC4"))
         self.assertEqual(j["trailer ABS"][1][:5], bytes.fromhex("88D1020100"))
         self.assertEqual(can_by_key(self.state(park=True))[(0xFEF1, 0x11)][0], 0xF7)
@@ -85,10 +87,10 @@ class TruckSync(unittest.TestCase):
         before = can_s.sets
         truck.apply({"kmh": 50})
         self.assertEqual(can_s.sets - before, 2)        # FF02 and CCVS1 carry speed
-        truck.apply({"sump_hot": True})
-        self.assertIn("TRF1", can_s.frames)
-        truck.apply({"sump_hot": False})
-        self.assertNotIn("TRF1", can_s.frames)
+        truck.apply({"regen": True})
+        self.assertEqual(bytes(can_s.frames["DPFC1"][1].data), b"\x55" * 8)
+        truck.apply({"regen": False})
+        self.assertEqual(bytes(can_s.frames["DPFC1"][1].data), bytes(8))
         truck.apply({"abs": True})
         self.assertEqual(j_s.frames["ABS"][1][:3], bytes.fromhex("883101"))
 

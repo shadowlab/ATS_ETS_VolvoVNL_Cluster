@@ -29,7 +29,7 @@
   .toggle.on.green { background:var(--green); border-color:var(--green); }
   .label { color:var(--dim); font-size:12px; margin-top:8px; }
   .note { color:var(--dim); font-size:12px; margin-top:10px; }
-  .off section.j { opacity:.45; pointer-events:none; }
+  .off section.j, .off .toggle.j { opacity:.45; pointer-events:none; }
   code { font-family: ui-monospace, Consolas, monospace; font-size:12px; color:var(--dim); }
   #err { color:var(--red); }
 </style>
@@ -52,7 +52,6 @@
     <div class="row"><span>Coolant</span><input type="range" data-key="coolant_c" min="-40" max="130" step="1"><output data-out="coolant_c"></output></div>
     <div class="row"><span>Oil pressure</span><input type="range" data-key="oil_kpa" min="0" max="700" step="4"><output data-out="oil_kpa"></output></div>
     <div class="row"><span>DEF</span><input type="range" data-key="def_pct" min="0" max="100" step="0.4"><output data-out="def_pct"></output></div>
-    <div class="row"><span>Battery (VEP1)</span><input type="range" data-key="volts" min="9" max="16" step="0.05"><output data-out="volts"></output></div>
     <div class="note">Fuel and air gauges are analog inputs on connector B, not driven from here.</div>
   </section>
 
@@ -81,6 +80,8 @@
     <div class="seg">
       <span class="toggle amber" data-key="sump_hot">Sump temp high</span>
       <span class="toggle amber" data-key="regen">REGEN</span>
+      <span class="toggle amber j" data-key="water_in_fuel">Water in fuel</span>
+      <span class="toggle amber j" data-key="retarder_hot">Retarder temp</span>
     </div>
   </section>
 
@@ -104,8 +105,6 @@
       <span class="toggle amber" data-key="tcs">TCS</span>
       <span class="toggle amber" data-key="traction">Traction msg</span>
       <span class="toggle amber" data-key="glow">Glow plug</span>
-      <span class="toggle amber" data-key="water_in_fuel">Water in fuel</span>
-      <span class="toggle amber" data-key="retarder_hot">Retarder temp</span>
     </div>
     <div class="label">Airbag ECU lamps (MID 232 PID 44)</div>
     <div class="seg" data-choice="airbag"></div>
@@ -123,7 +122,6 @@ const fmt = {
   coolant_c: v => `${Math.round(v)} &deg;C <small>${Math.round(v * 9 / 5 + 32)} &deg;F</small>`,
   oil_kpa: v => `${Math.round(v)} kPa <small>${Math.round(v / 6.895)} psi</small>`,
   def_pct: v => `${Math.round(v)} %`,
-  volts: v => `${(+v).toFixed(1)} V`,
 };
 const labels = { none: "None", on: "On", off: "Off", left: "Left", right: "Right", hazard: "Hazard",
   "1": "(1)", "2": "(2)", "3": "(3)", b: "(B)", stop: "STOP", check: "CHECK", info: "i" };

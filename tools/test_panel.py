@@ -30,7 +30,7 @@ VECU = 0x11
 LCM = 0x37
 
 DEFAULTS = {
-    "rpm": 0, "kmh": 0, "coolant_c": 85, "oil_kpa": 300, "volts": 13.8, "def_pct": 80,
+    "rpm": 0, "kmh": 0, "coolant_c": 85, "oil_kpa": 300, "def_pct": 80,
     "park": False, "info": False, "cruise": "none", "engine_brake": "none",
     "turn": "off", "fast_flash": False, "high_beam": False, "dash_bright": False, "night": False,
     "mil": False, "red_stop": False, "amber": False, "protect": False,
@@ -44,8 +44,7 @@ CHOICES = {
     "turn": ("off", "left", "right", "hazard"),
     "airbag": ("off", "stop", "check", "info"),
 }
-LIMITS = {"rpm": (0, 3000), "kmh": (0, 160), "coolant_c": (-40, 210), "oil_kpa": (0, 1000),
-          "volts": (0, 32), "def_pct": (0, 100)}
+LIMITS = {"rpm": (0, 3000), "kmh": (0, 160), "coolant_c": (-40, 210), "oil_kpa": (0, 1000), "def_pct": (0, 100)}
 AIRBAG = {"off": 0xC0, "stop": 0xC1, "check": 0xC4, "info": 0xD0}   # MID 232 PID 44
 TURN_FIELD = {"off": 0x00, "left": 0x04, "right": 0x10, "hazard": 0x14}  # FF25 byte 1, normal flash
 
@@ -71,7 +70,7 @@ def clean(state, update):
 def can_frames(s):
     """{name: (period s, can.Message)} for the whole simulated truck in state s."""
     frames = {name: (period, msg) for name, period, msg in
-              can_wake.heartbeats(VECU, s["rpm"], s["kmh"], s["volts"], park=s["park"], engine_brake=s["engine_brake"])}
+              can_wake.heartbeats(VECU, s["rpm"], s["kmh"], 13.8, park=s["park"], engine_brake=s["engine_brake"])}
     frames.update({name: (period, msg) for name, period, msg in telltale_step.engine_fill()})
     # CCVS1 from the VECU: parking brake and cruise active (byte 4 bits 2-1: 01 = "CC", 00 = "CC off").
     ccvs = bytearray(frames["CCVS1"][1].data)
@@ -83,10 +82,13 @@ def can_frames(s):
         | (0x01 if s["protect"] else 0)
     frames["DM1"] = (1.0, build_message(0xFECA, 0x00, bytes([lamps, 0xFF, 0, 0, 0, 0, 0xFF, 0xFF])))
     frames["DEF"] = (1.0, build_message(0xFE56, 0x00, bytes([round(s["def_pct"] / 0.4)])))
-    if s["sump_hot"]:
-        frames["TRF1"] = (0.5, build_message(0xFEF8, 0x03, bytes([0x55] * 8)))
-    if s["regen"]:
-        frames["DPFC1"] = (0.5, build_message(0xFD7C, 0x00, bytes([0x55] * 8)))
+    # Both always sent, with a normal value when off, so the LCD message has something to clear it
+    # (stopping the frame left REGEN latched until an A:3 cycle).
+    # TRF1 from the transmission: 55 fill = sump temp high (bytes 5-6 oil temp, 0.03125 C/bit -273); off = 80 C.
+    frames["TRF1"] = (0.5, build_message(0xFEF8, 0x03, bytes([0x55] * 8) if s["sump_hot"]
+                                         else bytes([0xFF, 0xFF, 0xFF, 0xFF]) + round((80 + 273) / 0.03125).to_bytes(2, "little")))
+    # DPFC1: 55 fill = "REGEN in Progress" (byte 2 bits 2-1 = 01, regen active); off = 00 (lamps off, not active).
+    frames["DPFC1"] = (0.5, build_message(0xFD7C, 0x00, bytes([0x55] * 8) if s["regen"] else bytes(8)))
     turn = TURN_FIELD[s["turn"]] * (2 if s["fast_flash"] else 1)
     frames["FF25"] = (0.1, build_message(0xFF25, LCM, bytes([
         0x03 | turn, 0xC1 if s["high_beam"] else 0xC0, 0xFF, 0xFF, 0xFF, 0xFF,
@@ -95,21 +97,30 @@ def can_frames(s):
 
 
 def j1708_frames(s):
-    """{name: (period s, frame bytes)}: the present frames plus every J1708 lamp, sent on or off."""
+    """{name: (period s, frame bytes)}: the present frames plus every J1708 lamp, sent on or off.
+
+    A lamp that is on goes out every 0.2 s (telltale_step sends steps every 0.1 s); off every 1 s.
+    """
     def j(mid, *data):
         return j1587.make_frame(mid, bytes(data))
+
+    def lamp(on, frame):
+        return (0.2 if on else 1.0, frame)
+    tcs = (0x01 if s["tcs"] else 0) | (0x04 if s["traction"] else 0)
     return {
         "VECU present": (0.5, j(0x90, 0x2C, 0xC0)),
         "engine present": (0.5, j(0x80, 0x2C, 0xC0)),
         "airbag": (0.5, j(0xE8, 0x2C, AIRBAG[s["airbag"]])),
-        "P": (1.0, j(0x90, 0x46, 0x80 if s["park"] else 0x00)),
-        "i": (1.0, j(0x90, 0x47, 0x01 if s["info"] else 0x00)),
+        "P": lamp(s["park"], j(0x90, 0x46, 0x80 if s["park"] else 0x00)),
+        "i": lamp(s["info"], j(0x90, 0x47, 0x01 if s["info"] else 0x00)),
         "ABS": (0.5, j(0x88, 0x31, 0x01 if s["abs"] else 0x00)),
-        "TCS": (1.0, j(0x88, 0x97, (0x01 if s["tcs"] else 0) | (0x04 if s["traction"] else 0))),
-        "trailer ABS": (1.0, j(0x88, 0xD1, 0x02, 0x01 if s["trailer_abs"] else 0x00, 0x00)),
-        "glow plug": (1.0, j(0x80, 0x2D, 0x01 if s["glow"] else 0x00)),
-        "water in fuel": (1.0, j(0x80, 0x61, 0x80 if s["water_in_fuel"] else 0x00)),
-        "retarder temp": (1.0, j(0x82, 0x78, 0xAA if s["retarder_hot"] else 0x64)),
+        # PID 151 is a two-byte PID (128-191): byte 1 01 TCS, 04 white i + "Traction".
+        "TCS": lamp(tcs, j(0x88, 0x97, tcs, 0x00)),
+        # PID 209 is variable length: count 02, then byte 1 bits 2-1 = 01.
+        "trailer ABS": lamp(s["trailer_abs"], j(0x88, 0xD1, 0x02, 0x01 if s["trailer_abs"] else 0x00, 0x00)),
+        "glow plug": lamp(s["glow"], j(0x80, 0x2D, 0x01 if s["glow"] else 0x00)),
+        "water in fuel": lamp(s["water_in_fuel"], j(0x80, 0x61, 0x80 if s["water_in_fuel"] else 0x00)),
+        "retarder temp": lamp(s["retarder_hot"], j(0x82, 0x78, 0xAA if s["retarder_hot"] else 0x64)),
     }
 
 

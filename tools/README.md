@@ -32,8 +32,9 @@ Open http://localhost:8080. Each control changes the frames at once; what each
 sends is in [messages.md](../docs/messages.md). Always running: engine
 heartbeat + FEC0-FEFF fill (SA 00), VECU FF02/FF2B/VEP1/CCVS1 (SA 11), LCM
 FF25 (SA 37), J1708 `90 2C C0`, `80 2C C0`, `E8 2C C0`. CAN pauses while the
-cluster is silent (A:3 off). J1708 lamps are re-sent on or off every
-0.5-1 s, so a lamp clears when its button is turned off. Without `--port`,
+cluster is silent (A:3 off). J1708 lamps are re-sent every 0.2 s when on, 1 s
+when off (00), so a lamp clears when its button is turned off. TRF1 (sump)
+and DPFC1 (REGEN) are always sent, with a normal value when off. Without `--port`,
 CAN only. Fuel and air gauges are analog and not on the panel.
 
 ## Self-test without the cluster
