@@ -42,7 +42,9 @@ sense key on/off and to feed the stalk buttons.
 
 **5 V OR:** buck output and USB VBUS each go through a Schottky diode to
 one 5 V rail, so either powers the board and neither back-feeds the other.
-Firmware can be flashed over USB with the 12 V off.
+Firmware can be flashed over USB with the 12 V off. The buck is set a
+little high (~5.4 V) to make up for the diode drop, since the DAC
+reference is the 5 V rail.
 
 ## Rules the hardware has to allow
 
@@ -79,8 +81,8 @@ From the bench ([plan.md](plan.md#3-esp32-s3-firmware-stage-1-done),
 | Terminals | Decided | 3.81 mm pluggable, right-angle PCB headers + plugs | Labels = cluster pin numbers |
 | Seat belt | Decided | C:3 tied to ground (belt latched), always | Lamp off at any speed; GND position on J2 |
 | Status LED | Decided | WS2812 on GPIO48 | Bus status, as in current firmware |
-| Input | Decided | 12 V in: fuse (~1 A), P-FET reverse protection, TVS (SMBJ24A class) | |
-| Power | Decided | Buck 12 → 5 V (≥1 A, 4.5-28 V in), Schottky OR with USB VBUS, 3.3 V LDO (≥600 mA) | Board draws well under 300 mA; fuel sink current comes from the cluster |
+| Input | Decided | 12 V in: 0.5 A polyfuse, series Schottky (reverse protection), SMBJ18A TVS | Board draws ~0.1 A at 12 V, so a diode is simpler than a P-FET |
+| Power | Decided | Adjustable buck set to ~5.4 V, Schottky OR with USB VBUS, 3.3 V LDO (600 mA) | 5 V rail ≈ 5.1 V after the diode, so the DAC still reaches 4.89 V (180 psi). On USB alone ≈ 4.7 V, about 170 psi max, fine for flashing |
 | CAN | Decided | SN65HVD230 (3.3 V), Rs pin on a GPIO, 120 Ω + jumper, CAN TVS | Rs high = standby: hardware "CAN quiet" |
 | J1708 | Decided | 3.3 V RS-485 xcvr (THVD1450 / MAX3485 class), DI = GND, RE = GND, DE = UART TX inverted; 4.7 kΩ bias A up / B down; SAE J1708 RC filter; SM712 TVS | Replaces the CD4069 auto-direction chip. Pull-down on DE keeps the bus free at boot |
 | Key sense | Decided | KEY_12V terminal (A:3 line): divider + clamp into an ADC pin | Firmware knows key on/off |
@@ -135,6 +137,58 @@ DE is high. UART1 TX is inverted in the UART (`uart_set_line_inverse`), so
 GPIO17 is high exactly for the 0 (dominant) bits. RE is tied low, so the
 firmware hears its own frames for collision checks.
 
+## Build and sourcing
+
+- Parts from DigiKey or Mouser; LCSC only to compare price and stock.
+- Bare boards from OSH Park, hand assembled. 2-layer is enough: 6/6 mil
+  trace/space, 10 mil drill, 5 mil annular ring, 1.6 mm, 1 oz
+  ([OSH Park services](https://docs.oshpark.com/services)). $5/sq in for
+  3 boards, so ~70 × 50 mm (5.4 sq in) is ~$27.
+- Hand-solderable packages: 0805 passives, SOT-23, SOIC-8. Two exceptions:
+  MCP4728 (MSOP-10 only) and the USB-C receptacle (fine pitch, flux and
+  drag solder). The ESP32 module's bottom ground pad needs hot air, or a
+  ring of vias so it can be soldered from the back.
+- Keep the ESP32 antenna at a board edge with no copper under it (Wi-Fi
+  unused, but the module expects it).
+
+## Draft parts list
+
+MPNs to check for stock before ordering. Passives 0805 unless noted.
+
+| Block | Part | MPN | Package | Qty |
+|---|---|---|---|---|
+| MCU | ESP32-S3 module, 8 MB flash, no PSRAM | ESP32-S3-WROOM-1-N8 | Module | 1 |
+| MCU | Tactile switch (BOOT, RESET) | any 6 × 3.5 mm SMD | SMD | 2 |
+| USB | USB-C receptacle, USB 2.0, 16-pin | GCT USB4105-GF-A | SMD + THT stakes | 1 |
+| USB | ESD array for D+/D− | ST USBLC6-2SC6 | SOT-23-6 | 1 |
+| USB | CC pull-downs | 5.1 kΩ | 0805 | 2 |
+| Input | Polyfuse 0.5 A hold | Littelfuse 1812L050 class | 1812 | 1 |
+| Input | Reverse-protection Schottky, 40 V 2 A | SS24 / B240A | SMA | 1 |
+| Input | TVS, 18 V standoff | SMBJ18A | SMB | 1 |
+| Power | Buck 3.8-32 V in, 2 A, adjustable (0.8 V FB) | Diodes AP63200WU-7 (LCSC C2071868) | TSOT-26 | 1 |
+| Power | Buck inductor | per AP63200 datasheet at 5.4 V out | ~5 × 5 mm | 1 |
+| Power | OR Schottky, 1 A | B130 / SS14 class | SMA | 2 |
+| Power | 3.3 V LDO 600 mA | Diodes AP2112K-3.3TRG1 | SOT-23-5 | 1 |
+| CAN | Transceiver 3.3 V with Rs pin | TI SN65HVD230DR | SOIC-8 | 1 |
+| CAN | CAN bus TVS | Nexperia PESD1CAN | SOT-23 | 1 |
+| CAN | Termination 120 Ω + solder jumper (closed) | 120 Ω | 1206 | 1 |
+| J1708 | RS-485 transceiver 3-5.5 V | TI THVD1450DR | SOIC-8 | 1 |
+| J1708 | Bus TVS (−7/+12 V) | Semtech/Littelfuse SM712 | SOT-23 | 1 |
+| J1708 | Bias A up to 5 V / B down to GND | 4.7 kΩ | 0805 | 2 |
+| J1708 | DE pull-down | 10 kΩ | 0805 | 1 |
+| Analog | 4-ch 12-bit I2C DAC | Microchip MCP4728-E/UN | MSOP-10 | 1 |
+| Analog | I2C level shift + pull-ups | BSS138 + 4× 10 kΩ | SOT-23 | 2 |
+| Analog | Air series resistors | 1 kΩ | 0805 | 2 |
+| Analog | Dual op-amp (fuel sink) | Microchip MCP6002-I/SN | SOIC-8 | 1 |
+| Analog | Fuel sink MOSFET | 2N7002 | SOT-23 | 1 |
+| Key sense | Divider 100 kΩ / 22 kΩ, 3.3 V zener clamp, 100 nF | BZT52C3V3 | SOD-123 | 1 set |
+| Stalk | Polyfuse 0.1 A hold | 1206 class | 1206 | 1 |
+| Stalk | Series resistors 1 kΩ, 0.25 W | 1 kΩ | 1206 | 4 |
+| Stalk | Header to 4-button board | 1×5, 2.54 mm | THT | 1 |
+| Status | RGB LED, VDD from 5 V via a diode so 3.3 V data is valid | WS2812B + 1N4148W | 5050 | 1 |
+| Terminals | 3.81 mm right-angle header + plug, 7-pos (J1) | Phoenix MC 1,5/7-G-3,81 (1803329) + MC 1,5/7-ST-3,81 (1803620) | THT | 1 |
+| Terminals | Same series, 5-pos (J2) and 4-pos (J3) | Phoenix MC 1,5/5-G-3,81 + /5-ST; MC 1,5/4-G-3,81 + /4-ST | THT | 1 each |
+
 ## Not included
 
 - CAN3 (A:10/A:22): radio bus, nothing on it for gauges.
@@ -144,6 +198,6 @@ firmware hears its own frames for collision checks.
 
 ## Next
 
-1. Pick parts per block (LCSC stock).
-2. Schematic (KiCad).
+1. Lab checks the parts list; confirm stock at DigiKey/Mouser.
+2. Schematic (KiCad), then 2-layer layout for OSH Park.
 3. Firmware stage 2 on this pinout.
