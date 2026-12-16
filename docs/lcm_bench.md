@@ -38,3 +38,14 @@ outputs, wiper circuits C5/C10/C11/A14, trailer park B7) stays open.
    each with headlamps on) for ~10 s, noting the times.
 3. Diff the logs: frames from the LCM that change with a button are the
    turn signal / high beam candidates. Replay them without the LCM to confirm.
+
+## Connector photos
+
+Module side, pins as moulded (the harness plug is the mirror image). Lab's
+harness has F17A1 on A16 (diagram: F05A1); it is still a battery feed.
+
+| A | B |
+|---|---|
+| ![LCM connector A](images/harness/lcm_A.jpg) | ![LCM connector B](images/harness/lcm_B.jpg) |
+| **C** | **D** |
+| ![LCM connector C](images/harness/lcm_C.jpg) | ![LCM connector D](images/harness/lcm_D.jpg) |
