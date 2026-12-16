@@ -31,7 +31,7 @@ LCM = 0x37
 
 DEFAULTS = {
     "rpm": 0, "kmh": 0, "coolant_c": 85, "oil_kpa": 300, "def_pct": 80,
-    "park": False, "info": False, "cruise": "none", "engine_brake": "none",
+    "park": False, "idle": "off", "cruise": "none", "engine_brake": "none",
     "turn": "off", "fast_flash": False, "high_beam": False, "dash_bright": False, "night": False,
     "mil": False, "red_stop": False, "amber": False, "protect": False,
     "abs": "off", "tcs": False, "traction": False, "trailer_abs": False, "glow": False,
@@ -43,7 +43,8 @@ CHOICES = {
     "engine_brake": tuple(can_wake.ENGINE_BRAKE),
     "turn": ("off", "left", "right", "hazard"),
     "airbag": ("off", "stop", "check", "info"),
-    "abs": ("off", "on", "silent"),   # silent: no PID 49 at all, as at power-up (lamp on until PID 49 is heard)
+    "abs": ("off", "on", "silent"),
+    "idle": ("off", "01", "02", "04"),   # J1587 PID 71 idle shutdown timer status: each bit = white i + LCD text   # silent: no PID 49 at all, as at power-up (lamp on until PID 49 is heard)
 }
 LIMITS = {"rpm": (0, 3000), "kmh": (0, 160), "coolant_c": (-40, 210), "oil_kpa": (0, 1000), "def_pct": (0, 100)}
 AIRBAG = {"off": 0xC0, "stop": 0xC1, "check": 0xC4, "info": 0xD0}   # MID 232 PID 44
@@ -113,7 +114,7 @@ def j1708_frames(s):
         "engine present": (0.5, j(0x80, 0x2C, 0xC0)),
         "airbag": (0.5, j(0xE8, 0x2C, AIRBAG[s["airbag"]])),
         "P": lamp(s["park"], j(0x90, 0x46, 0x80 if s["park"] else 0x00)),
-        "i": lamp(s["info"], j(0x90, 0x47, 0x01 if s["info"] else 0x00)),
+        "idle": lamp(s["idle"] != "off", j(0x90, 0x47, 0x00 if s["idle"] == "off" else int(s["idle"], 16))),
         # PID 151 (two-byte PID): byte 1 bits 2-1 = 01 is the TCS lamp, but only with another bit set
         # (01 01 works, 01 00 doesn't; 2026-12-16 abs_bits). 04 = white i + "Traction".
         "TCS": lamp(s["tcs"] or s["traction"], j(0x88, 0x97, (0x01 if s["tcs"] else 0) | (0x04 if s["traction"] else 0),

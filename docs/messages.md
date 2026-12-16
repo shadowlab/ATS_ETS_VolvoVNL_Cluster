@@ -46,7 +46,7 @@ Single bits (2026-11-30, each cleared with `00`):
 | PID | Bits that light a lamp | Lamp | Nothing |
 |---|---|---|---|
 | 70 (`46`) | `80` (bit 8; J1587 parking brake set) | P | `01`-`40` |
-| 71 (`47`) | `01`, `02`, `04` (any of bits 1-3) | White "i" | `08`-`80` |
+| 71 (`47`, J1587 idle shutdown timer status) | `01`, `02`, `04` (any of bits 1-3) | White "i"; `01` also LCD "Idle Shutdown" (2026-12-16) | `08`-`80` |
 | 72 (`48`) | none | | `01`-`80` |
 
 DM1 from SA 00 (2026-11-30), byte 1 lamp bits, every 1 s, air inputs at
