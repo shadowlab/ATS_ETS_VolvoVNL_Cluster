@@ -160,13 +160,10 @@ The ICs, protection parts and connectors are in
 BOM Manager or Mouser's BOM tool (columns: Qty, Manufacturer, MPN).
 Passives and the buck inductor get added after the schematic.
 
-DigiKey stock 2026-12-16 (Lab's uploaded list): in stock: ESP32 module,
-switches, USB-C, USBLC6, polyfuse, SS24, SS14, AP2112K, SN65HVD230DR,
-THVD1450DR, SM712.TCT, MCP4728, BSS138, MCP6002, 2N7002, BZT52C3V3, Phoenix
-4- and 5-pos. Replaced: AP63200WU-7 (0 until Feb 2027) by TPS54202DDCR,
-1N4148W-7-F (0) by 1N4148W-E3-08, Phoenix 7-pos (backorder) by two 4-pos.
-Fixed MPNs DigiKey didn't match: SMBJ18A-E3/52, PESD1CAN,215,
-IN-PI554FCH, MF-NSMF012-2 (re-upload to confirm).
+DigiKey stock 2026-12-16 (Lab's list, second upload): every line in
+stock, ~$54 for one board's ICs, protection and connectors. Swaps made
+after the first check: AP63200WU-7 (0 until Feb 2027) -> TPS54202DDCR,
+1N4148W-7-F (0) -> 1N4148W-E3-08, Phoenix 7-pos (backorder) -> two 4-pos.
 
 | Block | Part | MPN | Package | Qty |
 |---|---|---|---|---|
