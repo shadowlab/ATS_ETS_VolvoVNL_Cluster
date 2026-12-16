@@ -63,8 +63,8 @@ class Frames(unittest.TestCase):
         self.assertEqual(can_by_key(self.state(park=True))[(0xFEF1, 0x11)][0], 0xF7)
 
     def test_clean(self):
-        s = tp.clean(tp.DEFAULTS, {"kmh": 999, "turn": "LEFT", "airbag": "bogus", "nope": 1, "abs": 1})
-        self.assertEqual((s["kmh"], s["turn"], s["airbag"], s["abs"]), (160, "left", "off", True))
+        s = tp.clean(tp.DEFAULTS, {"kmh": 999, "turn": "LEFT", "airbag": "bogus", "nope": 1, "abs": "ON"})
+        self.assertEqual((s["kmh"], s["turn"], s["airbag"], s["abs"]), (160, "left", "off", "on"))
         self.assertNotIn("nope", s)
 
 
@@ -91,8 +91,10 @@ class TruckSync(unittest.TestCase):
         self.assertEqual(bytes(can_s.frames["DPFC1"][1].data), b"\x55" * 8)
         truck.apply({"regen": False})
         self.assertEqual(bytes(can_s.frames["DPFC1"][1].data), bytes(8))
-        truck.apply({"abs": True})
+        truck.apply({"abs": "on"})
         self.assertEqual(j_s.frames["ABS"][1][:3], bytes.fromhex("883101"))
+        truck.apply({"abs": "silent"})
+        self.assertNotIn("ABS", j_s.frames)
 
 
 if __name__ == "__main__":

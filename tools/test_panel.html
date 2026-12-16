@@ -100,12 +100,13 @@
     <div class="seg">
       <span class="toggle red" data-key="park">Parking brake</span>
       <span class="toggle" data-key="info">Info (i)</span>
-      <span class="toggle amber" data-key="abs">ABS</span>
       <span class="toggle amber" data-key="trailer_abs">Trailer ABS</span>
       <span class="toggle amber" data-key="tcs">TCS</span>
       <span class="toggle amber" data-key="traction">Traction msg</span>
       <span class="toggle amber" data-key="glow">Glow plug</span>
     </div>
+    <div class="label">ABS status (MID 136 PID 49)</div>
+    <div class="seg" data-choice="abs"></div>
     <div class="label">Airbag ECU lamps (MID 232 PID 44)</div>
     <div class="seg" data-choice="airbag"></div>
     <div class="note">Airbag message stuck? <code>E8 2C C0</code> runs whenever "off" is picked; cycle A:3 to clear it.</div>
@@ -124,7 +125,7 @@ const fmt = {
   def_pct: v => `${Math.round(v)} %`,
 };
 const labels = { none: "None", on: "On", off: "Off", left: "Left", right: "Right", hazard: "Hazard",
-  "1": "(1)", "2": "(2)", "3": "(3)", b: "(B)", stop: "STOP", check: "CHECK", info: "i" };
+  "1": "(1)", "2": "(2)", "3": "(3)", b: "(B)", stop: "STOP", silent: "Not sent", check: "CHECK", info: "i" };
 
 function render() {
   for (const el of $$("input[data-key]")) if (document.activeElement !== el && !sweeping) el.value = state[el.dataset.key];

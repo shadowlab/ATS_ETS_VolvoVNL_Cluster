@@ -34,7 +34,7 @@ DEFAULTS = {
     "park": False, "info": False, "cruise": "none", "engine_brake": "none",
     "turn": "off", "fast_flash": False, "high_beam": False, "dash_bright": False, "night": False,
     "mil": False, "red_stop": False, "amber": False, "protect": False,
-    "abs": False, "tcs": False, "traction": False, "trailer_abs": False, "glow": False,
+    "abs": "off", "tcs": False, "traction": False, "trailer_abs": False, "glow": False,
     "water_in_fuel": False, "retarder_hot": False, "sump_hot": False, "regen": False,
     "airbag": "off",
 }
@@ -43,6 +43,7 @@ CHOICES = {
     "engine_brake": tuple(can_wake.ENGINE_BRAKE),
     "turn": ("off", "left", "right", "hazard"),
     "airbag": ("off", "stop", "check", "info"),
+    "abs": ("off", "on", "silent"),   # silent: no PID 49 at all, as at power-up (lamp on until PID 49 is heard)
 }
 LIMITS = {"rpm": (0, 3000), "kmh": (0, 160), "coolant_c": (-40, 210), "oil_kpa": (0, 1000), "def_pct": (0, 100)}
 AIRBAG = {"off": 0xC0, "stop": 0xC1, "check": 0xC4, "info": 0xD0}   # MID 232 PID 44
@@ -107,13 +108,12 @@ def j1708_frames(s):
     def lamp(on, frame):
         return (0.2 if on else 1.0, frame)
     tcs = (0x01 if s["tcs"] else 0) | (0x04 if s["traction"] else 0)
-    return {
+    frames = {
         "VECU present": (0.5, j(0x90, 0x2C, 0xC0)),
         "engine present": (0.5, j(0x80, 0x2C, 0xC0)),
         "airbag": (0.5, j(0xE8, 0x2C, AIRBAG[s["airbag"]])),
         "P": lamp(s["park"], j(0x90, 0x46, 0x80 if s["park"] else 0x00)),
         "i": lamp(s["info"], j(0x90, 0x47, 0x01 if s["info"] else 0x00)),
-        "ABS": (0.5, j(0x88, 0x31, 0x01 if s["abs"] else 0x00)),
         # PID 151 is a two-byte PID (128-191): byte 1 01 TCS, 04 white i + "Traction".
         "TCS": lamp(tcs, j(0x88, 0x97, tcs, 0x00)),
         # PID 209 is variable length: count 02, then byte 1 bits 2-1 = 01.
@@ -122,6 +122,9 @@ def j1708_frames(s):
         "water in fuel": lamp(s["water_in_fuel"], j(0x80, 0x61, 0x80 if s["water_in_fuel"] else 0x00)),
         "retarder temp": lamp(s["retarder_hot"], j(0x82, 0x78, 0xAA if s["retarder_hot"] else 0x64)),
     }
+    if s["abs"] != "silent":
+        frames["ABS"] = (0.5, j(0x88, 0x31, 0x01 if s["abs"] == "on" else 0x00))
+    return frames
 
 
 class Truck:
