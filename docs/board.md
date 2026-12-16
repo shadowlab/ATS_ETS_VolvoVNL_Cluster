@@ -165,6 +165,11 @@ stock, ~$54 for one board's ICs, protection and connectors. Swaps made
 after the first check: AP63200WU-7 (0 until Feb 2027) -> TPS54202DDCR,
 1N4148W-7-F (0) -> 1N4148W-E3-08, Phoenix 7-pos (backorder) -> two 4-pos.
 
+Mouser 2026-12-16 (same list): $52.41 + ~$4.72 tariff, but backordered:
+ESP32-S3-WROOM-1-N8, USBLC6-2SC6, TPS54202DDCR, SN65HVD230DR, THVD1450DR,
+BZT52C3V3-7-F. PESD1CAN,215 is NRND there (alternate SM24CANB-02HTG).
+Order from DigiKey.
+
 | Block | Part | MPN | Package | Qty |
 |---|---|---|---|---|
 | MCU | ESP32-S3 module, 8 MB flash, no PSRAM | ESP32-S3-WROOM-1-N8 | Module | 1 |
