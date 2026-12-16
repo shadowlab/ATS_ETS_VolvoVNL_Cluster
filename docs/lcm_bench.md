@@ -13,7 +13,7 @@ Match each pigtail wire by its printed code.
 
 | LCM pin | Wire code | Function | Bench |
 |---|---|---|---|
-| A1, A9, A16, D2, D15, D19 | F49A1, F08A1, F05A1, F16A1, F18A1, F10A1 | Battery feeds LCM1-6 (fuses F08, F10, F16, F18, F05, F49) | +12 V always on, one 3 A fuse |
+| A1, A9, A16, D2, D15, D19 | F49A1, F08A1, F05A1 (F17A1 on Lab's harness), F16A1, F18A1, F10A1 | Battery feeds LCM1-6 (fuses F08, F10, F16, F18, F05, F49) | +12 V always on, one 3 A fuse |
 | C1 | F15E5 | F15 key feed | key +12 V (same as cluster A:3) |
 | A3 | F58A3 | F58 feed, also the headlamp switch supply | key +12 V |
 | A21 | X03DA12 | Ground | bench ground |
