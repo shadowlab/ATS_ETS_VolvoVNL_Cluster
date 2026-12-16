@@ -107,8 +107,8 @@ seat belt FET, debug headers and test points.
 | | 5 | GND | C:3 seat belt | Board ground |
 | J3 Stalk out (4) | 1-4 | STALK_ENTER / ESC / UP / DOWN | A:4 / A:5 / A:6 / A:7 | 1 kΩ from stalk header |
 
-J1 and J2 wires from the cluster's 12 V and A:1 can share a ferrule where
-they meet the supply; the board does not pass 12 V through to the cluster.
+The board does not pass 12 V through to the cluster: A:1 and VIN_12V both
+land on Lab's supply, A:3 and KEY_12V both on the key switch output.
 
 ## GPIO plan
 
