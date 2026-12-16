@@ -213,3 +213,9 @@ Speed input: a 3.3 V 50% square wave from GPIO7 (bridge firmware `FE 7E`
 command) crosses B:6's 2.5 V idle level. At 0-200 Hz no VECU frame changed
 ([messages.md](messages.md)); the speedo was found by replaying the log
 instead.
+
+## LCM bench
+
+Real light control module next to the cluster, for the turn signal and high beam messages: [lcm_bench.md](lcm_bench.md).
+
+![LCM bench wiring](images/wiring_lcm.svg)

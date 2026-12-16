@@ -1,0 +1,180 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1560 960" width="1560" height="960" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14">
+  <title>LCM bench wiring: 2012 Volvo VNL cluster with a real light control module</title>
+  <defs>
+    <g id="gnd">
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#111" stroke-width="2.5"/>
+      <line x1="-12" y1="10" x2="12" y2="10" stroke="#111" stroke-width="2.5"/>
+      <line x1="-8" y1="15" x2="8" y2="15" stroke="#111" stroke-width="2.5"/>
+      <line x1="-4" y1="20" x2="4" y2="20" stroke="#111" stroke-width="2.5"/>
+    </g>
+    <g id="btn">
+      <circle cx="0" cy="0" r="4" fill="#fff" stroke="#333" stroke-width="2"/>
+      <circle cx="40" cy="0" r="4" fill="#fff" stroke="#333" stroke-width="2"/>
+      <line x1="-4" y1="-14" x2="44" y2="-14" stroke="#333" stroke-width="2.5"/>
+      <line x1="20" y1="-14" x2="20" y2="-26" stroke="#333" stroke-width="2.5"/>
+    </g>
+  </defs>
+  <style>
+    .box { fill: #f7f7f4; stroke: #333; stroke-width: 2; }
+    .title { font-weight: 700; font-size: 16px; }
+    .small { font-size: 12.5px; fill: #333; }
+    .pin { font-size: 13px; font-weight: 600; }
+    .warn { font-size: 12.5px; fill: #b00020; font-weight: 600; }
+    .w { fill: none; stroke-width: 3; stroke-linejoin: round; }
+    .v12 { stroke: #d62828; }
+    .key { stroke: #e85d04; }
+    .gndw { stroke: #111; }
+    .canh { stroke: #d4a000; }
+    .canl { stroke: #1a9b3c; }
+    .ja { stroke: #7b3fbf; }
+    .jb { stroke: #2a6fdb; }
+    .sw { stroke: #0a8f8f; }
+    .dot { fill: #111; }
+  </style>
+
+  <rect x="0" y="0" width="1560" height="960" fill="#ffffff"/>
+
+  <text x="30" y="40" font-size="22" font-weight="700">LCM bench: real light control module on the same power, CAN1 and J1708 as the cluster</text>
+  <text x="30" y="64" class="small">LCM 20976406-03 (A27, MID 216). Pins from the Volvo VN wiring diagram 20758328 issue 07, sheets GA/GB (Lighting control 1/2, 2/2). Match each pigtail wire by its printed code and ring it out before power-up.</text>
+  <text x="30" y="82" class="small">CANable, ESP32 bridge and XY-485 stay as now (not shown); the heartbeat (telltale_step.py / can_wake.py) keeps running so the cluster stays awake.</text>
+
+  <!-- ===== Bench PSU ===== -->
+  <rect class="box" x="30" y="110" width="170" height="220" rx="6"/>
+  <text x="115" y="138" class="title" text-anchor="middle">Bench PSU</text>
+  <text x="115" y="160" class="small" text-anchor="middle">12–13.5 V</text>
+  <text x="115" y="178" class="small" text-anchor="middle">no lamps on the outputs,</text>
+  <text x="115" y="196" class="small" text-anchor="middle">so ~1 A is plenty</text>
+  <text x="188" y="145" class="pin" text-anchor="end" fill="#d62828">+</text>
+  <text x="188" y="315" class="pin" text-anchor="end">−</text>
+  <path class="w gndw" d="M200 310 H215 V320"/>
+  <use href="#gnd" x="215" y="320"/>
+
+  <!-- + rail -->
+  <path class="w v12" d="M200 140 H240 V440"/>
+  <circle class="dot" cx="240" cy="140" r="4"/><circle class="dot" cx="240" cy="200" r="4"/>
+
+  <!-- Row 1: cluster A:1 -->
+  <path class="w v12" d="M240 140 H280 M330 140 H620"/>
+  <!-- Row 2: key -->
+  <path class="w v12" d="M240 200 H280 M330 200 H380"/>
+  <path class="w key" d="M480 200 H620"/>
+  <circle class="dot" cx="560" cy="200" r="4"/>
+  <path class="w key" d="M560 200 V560 H620"/>
+  <circle class="dot" cx="560" cy="520" r="4"/>
+  <path class="w key" d="M560 520 H620"/>
+  <!-- Row 3: LCM battery feeds -->
+  <path class="w v12" d="M240 440 H280 M330 440 H520 V620 H620"/>
+
+  <!-- fuses -->
+  <g stroke="#333" stroke-width="2" fill="#fff">
+    <rect x="280" y="132" width="50" height="16" rx="3"/><rect x="280" y="192" width="50" height="16" rx="3"/><rect x="280" y="432" width="50" height="16" rx="3"/>
+  </g>
+  <text x="305" y="124" class="small" text-anchor="middle">F1 2 A</text>
+  <text x="305" y="184" class="small" text-anchor="middle">F2 1 A</text>
+  <text x="305" y="424" class="small" text-anchor="middle">F5 3 A</text>
+  <text x="420" y="132" class="small">always on</text>
+  <text x="360" y="424" class="small">always on</text>
+
+  <!-- key switch -->
+  <rect x="380" y="180" width="100" height="40" rx="4" fill="#fff" stroke="#333" stroke-width="2"/>
+  <text x="430" y="196" class="small" text-anchor="middle">S2 KEY or</text>
+  <text x="430" y="212" class="small" text-anchor="middle">USB relay (NC)</text>
+
+  <!-- ===== Cluster ===== -->
+  <rect class="box" x="620" y="110" width="280" height="270" rx="8"/>
+  <text x="760" y="238" class="title" text-anchor="middle" font-size="18">Volvo VNL cluster</text>
+  <text x="760" y="256" class="small" text-anchor="middle">21844839-P01 · SA 0x17 / MID 140</text>
+  <text x="630" y="145" class="pin">A:1 Battery +12 V</text>
+  <text x="630" y="205" class="pin">A:3 F15 key +12 V</text>
+  <text x="630" y="345" class="pin">A:2 Ground</text>
+  <text x="630" y="370" class="pin">A:21 from LCM D21</text>
+  <path class="w gndw" d="M620 340 H600 V350"/>
+  <use href="#gnd" x="600" y="350"/>
+  <text x="890" y="165" class="pin" text-anchor="end">A:15 CAN1 H</text>
+  <text x="890" y="200" class="pin" text-anchor="end">A:16 CAN1 L</text>
+  <text x="890" y="285" class="pin" text-anchor="end">A:17 J1708 +</text>
+  <text x="890" y="320" class="pin" text-anchor="end">A:18 J1708 −</text>
+
+  <!-- ===== LCM ===== -->
+  <rect class="box" x="620" y="480" width="280" height="420" rx="8"/>
+  <text x="760" y="790" class="title" text-anchor="middle" font-size="18">LCM (A27)</text>
+  <text x="760" y="812" class="small" text-anchor="middle">20976406-03 · MID 216</text>
+  <text x="760" y="830" class="small" text-anchor="middle">all other pins: leave open</text>
+  <text x="630" y="525" class="pin">C1 F15 key (F15E5)</text>
+  <text x="630" y="565" class="pin">A3 key (F58A3)</text>
+  <text x="630" y="605" class="pin">A1 A9 A16 D2 D15 D19</text>
+  <text x="630" y="623" class="small">battery feeds LCM1–6, all to F5</text>
+  <text x="630" y="685" class="pin">A21 + D9 Ground</text>
+  <path class="w gndw" d="M620 680 H600 V690"/>
+  <use href="#gnd" x="600" y="690"/>
+  <text x="630" y="740" class="pin">D21 → cluster A:21</text>
+  <path class="w" stroke="#555" stroke-dasharray="6 4" d="M620 735 H585 V365 H620"/>
+  <text x="890" y="525" class="pin" text-anchor="end">C16 CAN1 H</text>
+  <text x="890" y="560" class="pin" text-anchor="end">C13 CAN1 L</text>
+  <text x="890" y="605" class="pin" text-anchor="end">C17 J1587 +</text>
+  <text x="890" y="640" class="pin" text-anchor="end">C18 J1587 −</text>
+  <text x="890" y="700" class="pin" text-anchor="end">C12 · B13 · B16 · B17</text>
+  <text x="890" y="718" class="small" text-anchor="end">stalk inputs (to ground)</text>
+  <text x="890" y="860" class="pin" text-anchor="end">B4 · B10</text>
+  <text x="890" y="878" class="small" text-anchor="end">headlamp switch (+12 V)</text>
+
+  <!-- ===== CAN1 rails ===== -->
+  <path class="w canh" d="M900 160 H1180 M960 160 V520 M900 520 H960"/>
+  <path class="w canl" d="M900 195 H1180 M990 195 V555 M900 555 H990"/>
+  <circle class="dot" cx="960" cy="160" r="4"/><circle class="dot" cx="990" cy="195" r="4"/>
+  <text x="1190" y="165" class="small">to CANable H (120 Ω jumper ON)</text>
+  <text x="1190" y="200" class="small">to CANable L</text>
+
+  <!-- ===== J1708 rails ===== -->
+  <path class="w ja" d="M900 280 H1180 M1040 280 V600 M900 600 H1040"/>
+  <path class="w jb" d="M900 315 H1180 M1070 315 V635 M900 635 H1070"/>
+  <circle class="dot" cx="1040" cy="280" r="4"/><circle class="dot" cx="1070" cy="315" r="4"/>
+  <text x="1190" y="285" class="small">to XY-485 A (ESP32 bridge)</text>
+  <text x="1190" y="320" class="small">to XY-485 B</text>
+
+  <!-- ===== Stalk buttons ===== -->
+  <rect class="box" x="1120" y="400" width="400" height="330" rx="8"/>
+  <text x="1320" y="428" class="title" text-anchor="middle">Stalk stand-in (S02): 4 pushbuttons to ground</text>
+  <text x="1135" y="450" class="small">Each LCM input to ground through its own button, as</text>
+  <text x="1135" y="466" class="small">the real stalk does (S02 pin 14 = ground). Left / right /</text>
+  <text x="1135" y="482" class="small">high beam: found on the bench (diagram shows positions only).</text>
+  <!-- bus from LCM -->
+  <path class="w sw" d="M900 695 H1100 V520 H1180"/>
+  <path class="w sw" d="M1100 580 H1180 M1100 640 H1180 M1100 700 H1180"/>
+  <circle class="dot" cx="1100" cy="580" r="4"/><circle class="dot" cx="1100" cy="640" r="4"/>
+  <use href="#btn" x="1180" y="520"/><use href="#btn" x="1180" y="580"/><use href="#btn" x="1180" y="640"/><use href="#btn" x="1180" y="700"/>
+  <path class="w gndw" d="M1224 520 H1480 V710 M1224 580 H1480 M1224 640 H1480 M1224 700 H1480"/>
+  <use href="#gnd" x="1480" y="710"/>
+  <text x="1240" y="514" class="pin">C12 (PC12A1, S02:10, beam?)</text>
+  <text x="1240" y="574" class="pin">B13 (PB13A1, S02:11)</text>
+  <text x="1240" y="634" class="pin">B16 (PB16A1, S02:12, turn?)</text>
+  <text x="1240" y="694" class="pin">B17 (PB17A1, S02:13, turn?)</text>
+
+  <!-- ===== Headlamp switch ===== -->
+  <rect class="box" x="1120" y="760" width="400" height="150" rx="8"/>
+  <text x="1320" y="788" class="title" text-anchor="middle">Headlamp switch stand-in (S01)</text>
+  <text x="1135" y="810" class="small">S01 switches +12 V from F58 (key). High beam may need</text>
+  <text x="1135" y="826" class="small">headlamps on: key +12 V → 1 kΩ → B4 (PB4A1, S01:2) and/or</text>
+  <text x="1135" y="842" class="small">B10 (PB10A1, S01:1), one jumper each, off by default.</text>
+  <path class="w key" d="M900 855 H1100 V870 H1180"/>
+  <rect x="1180" y="861" width="50" height="18" rx="2" fill="#fff" stroke="#333" stroke-width="2"/>
+  <text x="1205" y="898" class="small" text-anchor="middle">1 kΩ ×2</text>
+  <path class="w key" d="M1230 870 H1280"/>
+  <text x="1290" y="875" class="small">to key +12 V (jumper)</text>
+
+  <!-- ===== Legend ===== -->
+  <rect x="30" y="480" width="370" height="250" rx="6" fill="#fff" stroke="#999" stroke-width="1.5"/>
+  <text x="46" y="506" class="title">Legend</text>
+  <g>
+    <line x1="46" y1="528" x2="96" y2="528" class="w v12"/><text x="108" y="533" class="small">+12 V battery, fused, always on</text>
+    <line x1="46" y1="552" x2="96" y2="552" class="w key"/><text x="108" y="557" class="small">+12 V key (switch or relay)</text>
+    <line x1="46" y1="576" x2="96" y2="576" class="w canh"/><text x="108" y="581" class="small">CAN1 H</text>
+    <line x1="46" y1="600" x2="96" y2="600" class="w canl"/><text x="108" y="605" class="small">CAN1 L</text>
+    <line x1="46" y1="624" x2="96" y2="624" class="w ja"/><text x="108" y="629" class="small">J1708 + (A)</text>
+    <line x1="46" y1="648" x2="96" y2="648" class="w jb"/><text x="108" y="653" class="small">J1708 − (B)</text>
+    <line x1="46" y1="672" x2="96" y2="672" class="w sw"/><text x="108" y="677" class="small">Stalk inputs (switch to ground)</text>
+    <circle class="dot" cx="71" cy="696" r="4"/><text x="108" y="701" class="small">Joined (a crossing without a dot is not)</text>
+    <use href="#gnd" x="71" y="708"/><text x="108" y="723" class="small">Common ground: one bench ground for all</text>
+  </g>
+  <text x="30" y="940" class="small">CAN1: twisted pair, ≈60 Ω H to L with power off. J1708: twisted pair, no terminator. Lamp outputs (headlamps, turn lamps, trailer relays) stay open: the LCM may log bulb-out faults, which is fine for logging.</text>
+</svg>
