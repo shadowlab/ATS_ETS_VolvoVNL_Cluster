@@ -1,0 +1,853 @@
+{
+ "root": "a4a5c8bd-7a5c-42a4-abdc-64bbae9dd258",
+ "comps": {
+  "R13": {
+   "value": "10k",
+   "footprint": "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
+   "uuid": "0128f7cf-5425-4499-9a21-a7efbb8409b3",
+   "unit": 1,
+   "pins": {
+    "1": "+3V3",
+    "2": "SCL_3V3"
+   }
+  },
+  "Q1": {
+   "value": "BSS138",
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "uuid": "0233286a-0724-42fb-a992-3e0fba50c0c1",
+   "unit": 1,
+   "pins": {
+    "1": "+3V3",
+    "2": "SDA_3V3",
+    "3": "SDA_5V"
+   }
+  },
+  "C16": {
+   "value": "100nF",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder",
+   "uuid": "05874c4f-af4a-4b48-9a99-1f74ed702ace",
+   "unit": 1,
+   "pins": {
+    "1": "+5V",
+    "2": "GND"
+   }
+  },
+  "C19": {
+   "value": "100nF",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder",
+   "uuid": "087f33c0-8a7e-4a55-bf9b-7715f7aefc57",
+   "unit": 1,
+   "pins": {
+    "1": "LED_VDD",
+    "2": "GND"
+   }
+  },
+  "C5": {
+   "value": "22uF 25V",
+   "footprint": "Capacitor_SMD:C_1206_3216Metric_Pad1.33x1.80mm_HandSolder",
+   "uuid": "08f541e2-50cc-43fd-a700-32d7391ba505",
+   "unit": 1,
+   "pins": {
+    "1": "BUCK_OUT",
+    "2": "GND"
+   }
+  },
+  "J6": {
+   "value": "Stalk board",
+   "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical",
+   "uuid": "0cafaa60-cda4-4fa8-88bc-b4a9df1d79e0",
+   "unit": 1,
+   "pins": {
+    "1": "STALK_COM",
+    "2": "STALK_K1",
+    "3": "STALK_K2",
+    "4": "STALK_K3",
+    "5": "STALK_K4"
+   }
+  },
+  "J1": {
+   "value": "J1A Power 1803293",
+   "footprint": "Connector_Phoenix_MC:PhoenixContact_MC_1,5_4-G-3.81_1x04_P3.81mm_Horizontal",
+   "uuid": "0ea24021-0689-4610-a9ca-970a66af01de",
+   "unit": 1,
+   "pins": {
+    "1": "VIN_RAW",
+    "2": "GND",
+    "3": "KEY_RAW",
+    "4": "GND"
+   }
+  },
+  "R9": {
+   "value": "10k",
+   "footprint": "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
+   "uuid": "11a588cc-0370-4557-8fc4-0fad9f4f93b8",
+   "unit": 1,
+   "pins": {
+    "1": "J1708_DE",
+    "2": "GND"
+   }
+  },
+  "R11": {
+   "value": "4.7k",
+   "footprint": "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
+   "uuid": "12ac1337-3044-4246-9fd3-bd9943e24fae",
+   "unit": 1,
+   "pins": {
+    "1": "J1708_B",
+    "2": "GND"
+   }
+  },
+  "R23": {
+   "value": "1k 1206",
+   "footprint": "Resistor_SMD:R_1206_3216Metric_Pad1.30x1.75mm_HandSolder",
+   "uuid": "18e98829-7c63-4575-8e49-7041c7e38b42",
+   "unit": 1,
+   "pins": {
+    "1": "STALK_K2",
+    "2": "STALK_DOWN"
+   }
+  },
+  "U5": {
+   "value": "SN65HVD230DR",
+   "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+   "uuid": "1b3d8ba6-5b7f-45f7-ad6d-a59b5256251c",
+   "unit": 1,
+   "pins": {
+    "1": "CAN_TX",
+    "2": "GND",
+    "3": "+3V3",
+    "4": "CAN_RX",
+    "6": "CANL",
+    "7": "CANH",
+    "8": "CAN_RS"
+   }
+  },
+  "R24": {
+   "value": "1k 1206",
+   "footprint": "Resistor_SMD:R_1206_3216Metric_Pad1.30x1.75mm_HandSolder",
+   "uuid": "1c212a79-1549-45d9-8ec0-a755696ed1c1",
+   "unit": 1,
+   "pins": {
+    "1": "STALK_K3",
+    "2": "STALK_ESC"
+   }
+  },
+  "D8": {
+   "value": "1N4148W-E3-08",
+   "footprint": "Diode_SMD:D_SOD-123",
+   "uuid": "20e44697-37f0-46c5-84ce-6288efe01295",
+   "unit": 1,
+   "pins": {
+    "1": "LED_VDD",
+    "2": "+5V"
+   }
+  },
+  "SW1": {
+   "value": "RESET TL3342F160QG",
+   "footprint": "Button_Switch_SMD:SW_SPST_TL3342",
+   "uuid": "24cbb88f-50cc-4d67-a799-c8898611f94a",
+   "unit": 1,
+   "pins": {
+    "1": "EN",
+    "2": "GND"
+   }
+  },
+  "F1": {
+   "value": "1812L050PR 0.5A",
+   "footprint": "Fuse:Fuse_1812_4532Metric_Pad1.30x3.40mm_HandSolder",
+   "uuid": "24ce2963-fbc1-4bf0-b470-350818457ca0",
+   "unit": 1,
+   "pins": {
+    "1": "VIN_RAW",
+    "2": "VIN_F"
+   }
+  },
+  "C6": {
+   "value": "22uF 25V",
+   "footprint": "Capacitor_SMD:C_1206_3216Metric_Pad1.33x1.80mm_HandSolder",
+   "uuid": "25c6f0ce-0038-4b2a-b561-d2e1487e7c0e",
+   "unit": 1,
+   "pins": {
+    "1": "BUCK_OUT",
+    "2": "GND"
+   }
+  },
+  "U8": {
+   "value": "MCP6002-I/SN",
+   "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+   "uuid": "29e41a8a-9881-4b00-9fd9-009c8a9cb67d",
+   "unit": 1,
+   "pins": {
+    "1": "FUEL_OPOUT",
+    "2": "FUEL_SET",
+    "3": "FUEL",
+    "5": "GND",
+    "6": "OPB_FB",
+    "7": "OPB_FB",
+    "4": "GND",
+    "8": "+5V"
+   }
+  },
+  "D6": {
+   "value": "SM712.TCT",
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "uuid": "30d46920-d9a5-4f5f-8484-0aa5c0332e10",
+   "unit": 1,
+   "pins": {
+    "1": "J1708_A",
+    "2": "J1708_B",
+    "3": "GND"
+   }
+  },
+  "R8": {
+   "value": "120 1206",
+   "footprint": "Resistor_SMD:R_1206_3216Metric_Pad1.30x1.75mm_HandSolder",
+   "uuid": "33f580c3-2a14-46ce-aef8-3432a52dfeb6",
+   "unit": 1,
+   "pins": {
+    "1": "CANH",
+    "2": "CAN_TERM"
+   }
+  },
+  "D9": {
+   "value": "SKC6812RGBW-WS",
+   "footprint": "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm",
+   "uuid": "3989007f-d062-4684-98a4-a5d1c1cc5756",
+   "unit": 1,
+   "pins": {
+    "1": "GND",
+    "2": "LED_DIN",
+    "3": "LED_VDD"
+   }
+  },
+  "R16": {
+   "value": "1k",
+   "footprint": "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
+   "uuid": "3beb9f58-34f2-48a8-96b8-39da60974cff",
+   "unit": 1,
+   "pins": {
+    "1": "DAC_A",
+    "2": "AIR_FRONT"
+   }
+  },
+  "R10": {
+   "value": "4.7k",
+   "footprint": "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
+   "uuid": "3cae76a3-37f3-421b-a303-050d98d3f88a",
+   "unit": 1,
+   "pins": {
+    "1": "+5V",
+    "2": "J1708_A"
+   }
+  },
+  "J4": {
+   "value": "J3 Stalk 1803293",
+   "footprint": "Connector_Phoenix_MC:PhoenixContact_MC_1,5_4-G-3.81_1x04_P3.81mm_Horizontal",
+   "uuid": "410e8d71-b8dc-4906-b928-ddf3bcb45f53",
+   "unit": 1,
+   "pins": {
+    "1": "STALK_ENTER",
+    "2": "STALK_ESC",
+    "3": "STALK_UP",
+    "4": "STALK_DOWN"
+   }
+  },
+  "C8": {
+   "value": "10uF 25V",
+   "footprint": "Capacitor_SMD:C_1206_3216Metric_Pad1.33x1.80mm_HandSolder",
+   "uuid": "42189f3a-05fd-477c-80c6-960b9a97ecb5",
+   "unit": 1,
+   "pins": {
+    "1": "+3V3",
+    "2": "GND"
+   }
+  },
+  "SW2": {
+   "value": "BOOT TL3342F160QG",
+   "footprint": "Button_Switch_SMD:SW_SPST_TL3342",
+   "uuid": "45391fa5-22cd-4cc9-b455-7b83f5d5a98c",
+   "unit": 1,
+   "pins": {
+    "1": "IO0",
+    "2": "GND"
+   }
+  },
+  "R3": {
+   "value": "5.1k",
+   "footprint": "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
+   "uuid": "4630bf70-17ae-4359-ac19-03541e6e0557",
+   "unit": 1,
+   "pins": {
+    "1": "CC1",
+    "2": "GND"
+   }
+  },
+  "U3": {
+   "value": "USBLC6-2SC6",
+   "footprint": "Package_TO_SOT_SMD:SOT-23-6",
+   "uuid": "468f771b-0ec7-4db7-bdc0-d40d012d3044",
+   "unit": 1,
+   "pins": {
+    "1": "USB_DN",
+    "2": "GND",
+    "3": "USB_DP",
+    "4": "USB_DP",
+    "5": "VBUS",
+    "6": "USB_DN"
+   }
+  },
+  "D3": {
+   "value": "SS14-E3/61T",
+   "footprint": "Diode_SMD:D_SMA_Handsoldering",
+   "uuid": "487a6dd4-8a2a-488b-b270-468f6b8ff3c5",
+   "unit": 1,
+   "pins": {
+    "1": "+5V",
+    "2": "BUCK_OUT"
+   }
+  },
+  "R25": {
+   "value": "1k 1206",
+   "footprint": "Resistor_SMD:R_1206_3216Metric_Pad1.30x1.75mm_HandSolder",
+   "uuid": "4894b09f-3ffc-4465-9d67-5078bfab5608",
+   "unit": 1,
+   "pins": {
+    "1": "STALK_K4",
+    "2": "STALK_ENTER"
+   }
+  },
+  "JP1": {
+   "value": "TERM bridged",
+   "footprint": "Jumper:SolderJumper-2_P1.3mm_Bridged_Pad1.0x1.5mm",
+   "uuid": "49160ea5-f964-40f3-aeec-a3ea59b9ea65",
+   "unit": 1,
+   "pins": {
+    "1": "CAN_TERM",
+    "2": "CANL"
+   }
+  },
+  "C13": {
+   "value": "100nF",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder",
+   "uuid": "4deb3673-df65-4c2b-aa30-43e7947e7c0f",
+   "unit": 1,
+   "pins": {
+    "1": "+3V3",
+    "2": "GND"
+   }
+  },
+  "R14": {
+   "value": "10k",
+   "footprint": "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
+   "uuid": "50e071eb-c2c5-4d4d-9998-9e885d60ddc0",
+   "unit": 1,
+   "pins": {
+    "1": "+5V",
+    "2": "SDA_5V"
+   }
+  },
+  "Q3": {
+   "value": "2N7002LT1G",
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "uuid": "54a3ec50-9f6a-4be2-8292-74402cab3d0b",
+   "unit": 1,
+   "pins": {
+    "1": "FUEL_GATE",
+    "2": "SGND",
+    "3": "FUEL"
+   }
+  },
+  "R1": {
+   "value": "100k 1%",
+   "footprint": "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
+   "uuid": "57f40a91-e23c-48e0-8054-e27e3addd73d",
+   "unit": 1,
+   "pins": {
+    "1": "BUCK_OUT",
+    "2": "BUCK_FB"
+   }
+  },
+  "C15": {
+   "value": "1uF",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder",
+   "uuid": "64b180a8-b6e6-4f86-88a4-709d4aef493e",
+   "unit": 1,
+   "pins": {
+    "1": "+5V",
+    "2": "GND"
+   }
+  },
+  "D1": {
+   "value": "SS24-E3/52T",
+   "footprint": "Diode_SMD:D_SMA_Handsoldering",
+   "uuid": "67d38064-1b29-4d39-b2d5-e3967ccc2946",
+   "unit": 1,
+   "pins": {
+    "1": "+12V",
+    "2": "VIN_F"
+   }
+  },
+  "C1": {
+   "value": "10uF 25V",
+   "footprint": "Capacitor_SMD:C_1206_3216Metric_Pad1.33x1.80mm_HandSolder",
+   "uuid": "694135d3-0c71-434c-a476-68a9448dd159",
+   "unit": 1,
+   "pins": {
+    "1": "+12V",
+    "2": "GND"
+   }
+  },
+  "D2": {
+   "value": "SMBJ18A-E3/52 TVS",
+   "footprint": "Diode_SMD:D_SMB_Handsoldering",
+   "uuid": "6de07248-40b3-4391-835e-a63ff5f60b7d",
+   "unit": 1,
+   "pins": {
+    "1": "+12V",
+    "2": "GND"
+   }
+  },
+  "J3": {
+   "value": "J2 Gauges 1803303",
+   "footprint": "Connector_Phoenix_MC:PhoenixContact_MC_1,5_5-G-3.81_1x05_P3.81mm_Horizontal",
+   "uuid": "70ab997b-a92d-4448-b9c2-0b909fe06272",
+   "unit": 1,
+   "pins": {
+    "1": "SGND",
+    "2": "FUEL",
+    "3": "AIR_FRONT",
+    "4": "AIR_REAR",
+    "5": "GND"
+   }
+  },
+  "R19": {
+   "value": "0 star",
+   "footprint": "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
+   "uuid": "7716feab-eb0a-44c0-ba82-9e30f602eeed",
+   "unit": 1,
+   "pins": {
+    "1": "SGND",
+    "2": "GND"
+   }
+  },
+  "U6": {
+   "value": "THVD1450DR",
+   "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+   "uuid": "788406ee-cfcc-4c00-858c-2cb0d468cfa7",
+   "unit": 1,
+   "pins": {
+    "1": "J1708_RX",
+    "2": "GND",
+    "3": "J1708_DE",
+    "4": "GND",
+    "5": "GND",
+    "6": "J1708_A",
+    "7": "J1708_B",
+    "8": "+3V3"
+   }
+  },
+  "L1": {
+   "value": "15uH SRN6045TA-150M",
+   "footprint": "Inductor_SMD:L_Bourns_SRN6045TA",
+   "uuid": "79c3dd34-5fd5-4a7e-b355-047890f651d2",
+   "unit": 1,
+   "pins": {
+    "1": "BUCK_SW",
+    "2": "BUCK_OUT"
+   }
+  },
+  "C12": {
+   "value": "100nF",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder",
+   "uuid": "7d0f263b-d85e-48be-b8b3-9ee095bf7058",
+   "unit": 1,
+   "pins": {
+    "1": "+3V3",
+    "2": "GND"
+   }
+  },
+  "R7": {
+   "value": "10k",
+   "footprint": "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
+   "uuid": "7e9af743-53d7-4868-a900-6bb7c77669c8",
+   "unit": 1,
+   "pins": {
+    "1": "+3V3",
+    "2": "CAN_RS"
+   }
+  },
+  "J5": {
+   "value": "USB4105-GF-A",
+   "footprint": "Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal",
+   "uuid": "7f61c7d2-7bc2-4485-8423-2500817cb1c9",
+   "unit": 1,
+   "pins": {
+    "A1": "GND",
+    "A4": "VBUS",
+    "A5": "CC1",
+    "A6": "USB_DP",
+    "A7": "USB_DN",
+    "A9": "VBUS",
+    "A12": "GND",
+    "B1": "GND",
+    "B4": "VBUS",
+    "B5": "CC2",
+    "B6": "USB_DP",
+    "B7": "USB_DN",
+    "B9": "VBUS",
+    "B12": "GND",
+    "SH": "GND"
+   }
+  },
+  "R26": {
+   "value": "330",
+   "footprint": "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
+   "uuid": "7fd34284-6696-47c9-b3b7-e67b7b731e97",
+   "unit": 1,
+   "pins": {
+    "1": "LED_DIO",
+    "2": "LED_DIN"
+   }
+  },
+  "J2": {
+   "value": "J1B Data 1803293",
+   "footprint": "Connector_Phoenix_MC:PhoenixContact_MC_1,5_4-G-3.81_1x04_P3.81mm_Horizontal",
+   "uuid": "807d996a-8ed9-440b-8d17-d2054c714666",
+   "unit": 1,
+   "pins": {
+    "1": "CANH",
+    "2": "CANL",
+    "3": "J1708_A",
+    "4": "J1708_B"
+   }
+  },
+  "Q2": {
+   "value": "BSS138",
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "uuid": "80a2f8a5-9897-4c1f-8239-e7acfb71c78c",
+   "unit": 1,
+   "pins": {
+    "1": "+3V3",
+    "2": "SCL_3V3",
+    "3": "SCL_5V"
+   }
+  },
+  "U2": {
+   "value": "AP2112K-3.3TRG1",
+   "footprint": "Package_TO_SOT_SMD:SOT-23-5",
+   "uuid": "8145b4d3-8784-414c-a728-9778c33f2670",
+   "unit": 1,
+   "pins": {
+    "1": "+5V",
+    "2": "GND",
+    "3": "+5V",
+    "5": "+3V3"
+   }
+  },
+  "R5": {
+   "value": "10k",
+   "footprint": "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
+   "uuid": "81b8b07a-415b-4bee-9632-dd0bcac04edc",
+   "unit": 1,
+   "pins": {
+    "1": "+3V3",
+    "2": "EN"
+   }
+  },
+  "R21": {
+   "value": "22k",
+   "footprint": "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
+   "uuid": "87388682-328f-4e9c-bd56-df4539092e9a",
+   "unit": 1,
+   "pins": {
+    "1": "KEY_SENSE",
+    "2": "GND"
+   }
+  },
+  "U7": {
+   "value": "MCP4728-E/UN",
+   "footprint": "Package_SO:MSOP-10_3x3mm_P0.5mm",
+   "uuid": "8fce36d3-d895-4975-acd5-622aec622ded",
+   "unit": 1,
+   "pins": {
+    "1": "+5V",
+    "2": "SCL_5V",
+    "3": "SDA_5V",
+    "4": "GND",
+    "6": "DAC_A",
+    "7": "DAC_B",
+    "8": "FUEL_SET",
+    "10": "GND"
+   }
+  },
+  "R6": {
+   "value": "10k",
+   "footprint": "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
+   "uuid": "907a9e89-3013-4f54-9b63-b8c2f3130122",
+   "unit": 1,
+   "pins": {
+    "1": "+3V3",
+    "2": "IO0"
+   }
+  },
+  "C2": {
+   "value": "100nF 50V",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder",
+   "uuid": "943c2f44-68d0-443a-9857-d24037f60642",
+   "unit": 1,
+   "pins": {
+    "1": "+12V",
+    "2": "GND"
+   }
+  },
+  "R15": {
+   "value": "10k",
+   "footprint": "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
+   "uuid": "9532e852-c0bd-475c-b570-a6b58d2c66bd",
+   "unit": 1,
+   "pins": {
+    "1": "+5V",
+    "2": "SCL_5V"
+   }
+  },
+  "C11": {
+   "value": "1uF",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder",
+   "uuid": "96eb83de-9b1c-4c90-864d-80a70eb76194",
+   "unit": 1,
+   "pins": {
+    "1": "EN",
+    "2": "GND"
+   }
+  },
+  "C18": {
+   "value": "100nF",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder",
+   "uuid": "a118d059-84e9-4d22-9774-5a50c27a531e",
+   "unit": 1,
+   "pins": {
+    "1": "KEY_SENSE",
+    "2": "GND"
+   }
+  },
+  "R2": {
+   "value": "12.4k 1%",
+   "footprint": "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
+   "uuid": "a3b2a9a3-ddc2-4394-8ff6-c2242d2af2b7",
+   "unit": 1,
+   "pins": {
+    "1": "BUCK_FB",
+    "2": "GND"
+   }
+  },
+  "D4": {
+   "value": "SS14-E3/61T",
+   "footprint": "Diode_SMD:D_SMA_Handsoldering",
+   "uuid": "a91b3031-5f1d-40d2-b295-cc5157f1463a",
+   "unit": 1,
+   "pins": {
+    "1": "+5V",
+    "2": "VBUS"
+   }
+  },
+  "R12": {
+   "value": "10k",
+   "footprint": "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
+   "uuid": "aa5ff841-234e-4eb0-a362-5c0d43bf1ec1",
+   "unit": 1,
+   "pins": {
+    "1": "+3V3",
+    "2": "SDA_3V3"
+   }
+  },
+  "C14": {
+   "value": "100nF",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder",
+   "uuid": "b0a96cda-97c3-4a66-9206-0b085b267d7a",
+   "unit": 1,
+   "pins": {
+    "1": "+5V",
+    "2": "GND"
+   }
+  },
+  "F2": {
+   "value": "MF-NSMF012-2",
+   "footprint": "Fuse:Fuse_1206_3216Metric_Pad1.42x1.75mm_HandSolder",
+   "uuid": "b5da0209-36f2-432f-8b70-fef1d01f54ad",
+   "unit": 1,
+   "pins": {
+    "1": "KEY_RAW",
+    "2": "STALK_COM"
+   }
+  },
+  "C9": {
+   "value": "22uF 25V",
+   "footprint": "Capacitor_SMD:C_1206_3216Metric_Pad1.33x1.80mm_HandSolder",
+   "uuid": "be45f1ee-1fef-4d26-ad63-51a571d72dbb",
+   "unit": 1,
+   "pins": {
+    "1": "+3V3",
+    "2": "GND"
+   }
+  },
+  "C4": {
+   "value": "75pF",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder",
+   "uuid": "c1f452a9-49ec-4dba-9ccb-891f6e239700",
+   "unit": 1,
+   "pins": {
+    "1": "BUCK_OUT",
+    "2": "BUCK_FB"
+   }
+  },
+  "U1": {
+   "value": "TPS54202DDCR",
+   "footprint": "Package_TO_SOT_SMD:SOT-23-6",
+   "uuid": "c3971411-f0c9-443c-be1a-4354c1b09311",
+   "unit": 1,
+   "pins": {
+    "1": "GND",
+    "2": "BUCK_SW",
+    "3": "+12V",
+    "4": "BUCK_FB",
+    "6": "BUCK_BOOT"
+   }
+  },
+  "C3": {
+   "value": "100nF",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder",
+   "uuid": "c94d25b0-00f9-42f8-98e6-6a7779ddaa65",
+   "unit": 1,
+   "pins": {
+    "1": "BUCK_BOOT",
+    "2": "BUCK_SW"
+   }
+  },
+  "U4": {
+   "value": "ESP32-S3-WROOM-1-N8",
+   "footprint": "RF_Module:ESP32-S3-WROOM-1",
+   "uuid": "d542af83-3c0b-4f3f-8fce-60b416a7e522",
+   "unit": 1,
+   "pins": {
+    "1": "GND",
+    "2": "+3V3",
+    "3": "EN",
+    "4": "CAN_TX",
+    "5": "CAN_RX",
+    "8": "CAN_RS",
+    "10": "J1708_DE",
+    "11": "J1708_RX",
+    "12": "SDA_3V3",
+    "13": "USB_DN",
+    "14": "USB_DP",
+    "17": "SCL_3V3",
+    "25": "LED_DIO",
+    "27": "IO0",
+    "39": "KEY_SENSE",
+    "40": "GND",
+    "41": "GND"
+   }
+  },
+  "D5": {
+   "value": "PESD1CAN,215",
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "uuid": "d7ec993a-d8cb-4b2d-ac0b-b64576a265af",
+   "unit": 1,
+   "pins": {
+    "1": "CANH",
+    "2": "CANL",
+    "3": "GND"
+   }
+  },
+  "R17": {
+   "value": "1k",
+   "footprint": "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
+   "uuid": "d9fb537f-f234-402d-8f57-a59eccf0411c",
+   "unit": 1,
+   "pins": {
+    "1": "DAC_B",
+    "2": "AIR_REAR"
+   }
+  },
+  "C10": {
+   "value": "100nF",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder",
+   "uuid": "db6637df-0010-4cee-8523-15e11a0f4ca9",
+   "unit": 1,
+   "pins": {
+    "1": "+3V3",
+    "2": "GND"
+   }
+  },
+  "R20": {
+   "value": "100k",
+   "footprint": "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
+   "uuid": "dbd603ca-06e4-4415-bafa-481731cb14d9",
+   "unit": 1,
+   "pins": {
+    "1": "KEY_RAW",
+    "2": "KEY_SENSE"
+   }
+  },
+  "C7": {
+   "value": "1uF",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder",
+   "uuid": "e0323446-f331-45da-9f4f-a50e3ddf5c46",
+   "unit": 1,
+   "pins": {
+    "1": "+5V",
+    "2": "GND"
+   }
+  },
+  "R4": {
+   "value": "5.1k",
+   "footprint": "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
+   "uuid": "e6c93193-b1ff-4b50-80c8-4812168e5cd5",
+   "unit": 1,
+   "pins": {
+    "1": "CC2",
+    "2": "GND"
+   }
+  },
+  "C17": {
+   "value": "10nF",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder",
+   "uuid": "ec8c19f6-a9de-40e6-87bb-9f6a23f0a712",
+   "unit": 1,
+   "pins": {
+    "1": "FUEL",
+    "2": "SGND"
+   }
+  },
+  "R18": {
+   "value": "100",
+   "footprint": "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
+   "uuid": "ed3b9750-6bce-479d-9e3f-a2dab5577590",
+   "unit": 1,
+   "pins": {
+    "1": "FUEL_OPOUT",
+    "2": "FUEL_GATE"
+   }
+  },
+  "R22": {
+   "value": "1k 1206",
+   "footprint": "Resistor_SMD:R_1206_3216Metric_Pad1.30x1.75mm_HandSolder",
+   "uuid": "f130b079-c90d-4832-9c9a-3e242449271c",
+   "unit": 1,
+   "pins": {
+    "1": "STALK_K1",
+    "2": "STALK_UP"
+   }
+  },
+  "D7": {
+   "value": "BZT52C3V3-7-F",
+   "footprint": "Diode_SMD:D_SOD-123",
+   "uuid": "f940346e-a95e-4d4b-b710-2bd245eca315",
+   "unit": 1,
+   "pins": {
+    "1": "KEY_SENSE",
+    "2": "GND"
+   }
+  }
+ }
+}
