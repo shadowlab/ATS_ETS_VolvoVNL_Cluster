@@ -26,7 +26,7 @@ flowchart LR
   KS["Key 12 V in<br/>(A:3 line)"] --> MCU
   KS --> STALK["Stalk passthrough<br/>4× 1 kΩ"]
   STALK --> JA
-  MCU --> LED["RGB status LED"]
+  MCU --> LED["RGBW status LED"]
   CANX --> JA["J1A/J1B Cluster A"]
   J17 --> JA
   KS --- JA
@@ -80,7 +80,7 @@ From the bench ([plan.md](plan.md#3-esp32-s3-firmware-stage-1-done),
 | Fuel out | Decided | MCP6002 at 5 V, B:3 on +in, DAC C on −in, drives 2N7002 gate; drain B:3, source B:1 | Polarity per PR #16. DAC D spare |
 | Terminals | Decided | 3.81 mm pluggable, right-angle PCB headers + plugs | Labels = cluster pin numbers |
 | Seat belt | Decided | C:3 tied to ground (belt latched), always | Lamp off at any speed; GND position on J2 |
-| Status LED | Decided | WS2812 on GPIO48 | Bus status, as in current firmware |
+| Status LED | Decided | OPSCO SKC6812RGBW-WS (5050, RGBW, on hand) on GPIO48, VDD = 5 V rail through a 1N4148W (~4.4 V) | 32-bit GRBW frames: firmware needs the RGBW mode (e.g. NeoPixel `NEO_GRBW`). Check the pin order against its datasheet |
 | Input | Decided | 12 V in: 0.5 A polyfuse, series Schottky (reverse protection), SMBJ18A TVS | Board draws ~0.1 A at 12 V, so a diode is simpler than a P-FET |
 | Power | Decided | Adjustable buck set to ~5.4 V, Schottky OR with USB VBUS, 3.3 V LDO (600 mA) | 5 V rail ≈ 5.1 V after the diode, so the DAC still reaches 4.89 V (180 psi). On USB alone ≈ 4.7 V, about 170 psi max, fine for flashing |
 | CAN | Decided | SN65HVD230 (3.3 V), Rs pin on a GPIO, 120 Ω + jumper, CAN TVS | Rs high = standby: hardware "CAN quiet" |
@@ -205,7 +205,7 @@ Order from DigiKey.
 | Stalk | Polyfuse 0.12 A hold | Bourns MF-NSMF012-2 | 1206 | 1 |
 | Stalk | Series resistors 1 kΩ, 0.25 W | 1 kΩ | 1206 | 4 |
 | Stalk | Header to 4-button board | 1×5, 2.54 mm | THT | 1 |
-| Status | RGB LED, VDD from 5 V via a diode so 3.3 V data is valid | Inolux IN-PI554FCH + Vishay 1N4148W-E3-08 | 5050 | 1 |
+| Status | RGBW LED (on hand, not ordered), VDD from 5 V via a diode so 3.3 V data is valid | OPSCO SKC6812RGBW-WS + Vishay 1N4148W-E3-08 | 5050 | 1 |
 | Terminals | 3.81 mm right-angle header + plug, 4-pos (J1A, J1B, J3) | Phoenix 1803293 + 1803594 | THT | 3 |
 | Terminals | Same series, 5-pos (J2) | Phoenix 1803303 + 1803604 | THT | 1 |
 
