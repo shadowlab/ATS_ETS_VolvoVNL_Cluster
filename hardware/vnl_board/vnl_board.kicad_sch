@@ -2928,7 +2928,7 @@
 					)
 				)
 			)
-			(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+			(property "Footprint" "vnl_board:SOT-23"
 				(at 0 -8.89 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -3159,7 +3159,7 @@
 					(justify right)
 				)
 			)
-			(property "Footprint" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
+			(property "Footprint" "vnl_board:SOIC-8_3.9x4.9mm_P1.27mm"
 				(at 0 -12.7 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -3402,7 +3402,7 @@
 					(justify left)
 				)
 			)
-			(property "Footprint" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
+			(property "Footprint" "vnl_board:SOIC-8_3.9x4.9mm_P1.27mm"
 				(at 0 -22.86 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -4037,7 +4037,7 @@
 					(justify left top)
 				)
 			)
-			(property "Footprint" "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm"
+			(property "Footprint" "vnl_board:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm"
 				(at 1.27 -7.62 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -4308,7 +4308,7 @@
 					(justify left)
 				)
 			)
-			(property "Footprint" "Package_TO_SOT_SMD:SOT-23-6"
+			(property "Footprint" "vnl_board:SOT-23-6"
 				(at 1.27 -6.35 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -5633,7 +5633,7 @@
 					(justify left)
 				)
 			)
-			(property "Footprint" "Package_TO_SOT_SMD:SOT-23-5"
+			(property "Footprint" "vnl_board:SOT-23-5"
 				(at 0 8.255 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -5824,7 +5824,7 @@
 					(justify left)
 				)
 			)
-			(property "Footprint" "Package_TO_SOT_SMD:SOT-23-6"
+			(property "Footprint" "vnl_board:SOT-23-6"
 				(at 1.27 -8.89 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -6201,7 +6201,7 @@
 					(justify left)
 				)
 			)
-			(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+			(property "Footprint" "vnl_board:SOT-23"
 				(at 5.08 -1.905 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -6516,7 +6516,7 @@
 					(justify left)
 				)
 			)
-			(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+			(property "Footprint" "vnl_board:SOT-23"
 				(at 5.08 -1.905 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -11898,7 +11898,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
+		(property "Footprint" "vnl_board:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
 			(at 48.26 342.9 0)
 			(hide yes)
 			(show_name no)
@@ -12054,7 +12054,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+		(property "Footprint" "vnl_board:SOT-23"
 			(at 76.2 358.14 0)
 			(hide yes)
 			(show_name no)
@@ -12289,7 +12289,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
+		(property "Footprint" "vnl_board:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
 			(at 256.54 426.72 0)
 			(hide yes)
 			(show_name no)
@@ -12369,7 +12369,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
+		(property "Footprint" "vnl_board:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
 			(at 162.56 518.16 0)
 			(hide yes)
 			(show_name no)
@@ -12449,7 +12449,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_1206_3216Metric_Pad1.33x1.80mm_HandSolder"
+		(property "Footprint" "vnl_board:C_1206_3216Metric_Pad1.33x1.80mm_HandSolder"
 			(at 261.62 71.12 0)
 			(hide yes)
 			(show_name no)
@@ -12605,7 +12605,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical"
+		(property "Footprint" "vnl_board:PinHeader_1x05_P2.54mm_Vertical"
 			(at 675.64 378.46 0)
 			(hide yes)
 			(show_name no)
@@ -12846,7 +12846,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_Phoenix_MC:PhoenixContact_MC_1,5_4-G-3.81_1x04_P3.81mm_Horizontal"
+		(property "Footprint" "vnl_board:PhoenixContact_MC_1,5_4-G-3.81_1x04_P3.81mm_Horizontal"
 			(at 38.1 71.12 0)
 			(hide yes)
 			(show_name no)
@@ -12932,7 +12932,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
+		(property "Footprint" "vnl_board:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
 			(at 462.28 259.08 0)
 			(hide yes)
 			(show_name no)
@@ -13012,7 +13012,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
+		(property "Footprint" "vnl_board:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
 			(at 571.5 238.76 0)
 			(hide yes)
 			(show_name no)
@@ -13245,7 +13245,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_1206_3216Metric_Pad1.30x1.75mm_HandSolder"
+		(property "Footprint" "vnl_board:R_1206_3216Metric_Pad1.30x1.75mm_HandSolder"
 			(at 723.9 378.46 0)
 			(hide yes)
 			(show_name no)
@@ -13325,7 +13325,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
+		(property "Footprint" "vnl_board:SOIC-8_3.9x4.9mm_P1.27mm"
 			(at 302.26 210.82 0)
 			(hide yes)
 			(show_name no)
@@ -13423,7 +13423,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_1206_3216Metric_Pad1.30x1.75mm_HandSolder"
+		(property "Footprint" "vnl_board:R_1206_3216Metric_Pad1.30x1.75mm_HandSolder"
 			(at 736.6 378.46 0)
 			(hide yes)
 			(show_name no)
@@ -13577,7 +13577,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_SOD-123"
+		(property "Footprint" "vnl_board:D_SOD-123"
 			(at 86.36 497.84 0)
 			(hide yes)
 			(show_name no)
@@ -13755,7 +13755,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Button_Switch_SMD:SW_SPST_TL3342"
+		(property "Footprint" "vnl_board:SW_SPST_TL3342"
 			(at 203.2 182.88 0)
 			(hide yes)
 			(show_name no)
@@ -13835,7 +13835,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Fuse:Fuse_1812_4532Metric_Pad1.30x3.40mm_HandSolder"
+		(property "Footprint" "vnl_board:Fuse_1812_4532Metric_Pad1.30x3.40mm_HandSolder"
 			(at 71.12 71.12 0)
 			(hide yes)
 			(show_name no)
@@ -13991,7 +13991,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_1206_3216Metric_Pad1.33x1.80mm_HandSolder"
+		(property "Footprint" "vnl_board:C_1206_3216Metric_Pad1.33x1.80mm_HandSolder"
 			(at 276.86 71.12 0)
 			(hide yes)
 			(show_name no)
@@ -14299,7 +14299,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
+		(property "Footprint" "vnl_board:SOIC-8_3.9x4.9mm_P1.27mm"
 			(at 307.34 370.84 0)
 			(hide yes)
 			(show_name no)
@@ -14550,7 +14550,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+		(property "Footprint" "vnl_board:SOT-23"
 			(at 604.52 215.9 0)
 			(hide yes)
 			(show_name no)
@@ -15013,7 +15013,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_1206_3216Metric_Pad1.30x1.75mm_HandSolder"
+		(property "Footprint" "vnl_board:R_1206_3216Metric_Pad1.30x1.75mm_HandSolder"
 			(at 363.22 210.82 0)
 			(hide yes)
 			(show_name no)
@@ -15169,7 +15169,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm"
+		(property "Footprint" "vnl_board:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm"
 			(at 127 518.16 0)
 			(hide yes)
 			(show_name no)
@@ -15331,7 +15331,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
+		(property "Footprint" "vnl_board:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
 			(at 238.76 378.46 0)
 			(hide yes)
 			(show_name no)
@@ -15411,7 +15411,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
+		(property "Footprint" "vnl_board:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
 			(at 556.26 195.58 0)
 			(hide yes)
 			(show_name no)
@@ -15567,7 +15567,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_Phoenix_MC:PhoenixContact_MC_1,5_4-G-3.81_1x04_P3.81mm_Horizontal"
+		(property "Footprint" "vnl_board:PhoenixContact_MC_1,5_4-G-3.81_1x04_P3.81mm_Horizontal"
 			(at 784.86 378.46 0)
 			(hide yes)
 			(show_name no)
@@ -15729,7 +15729,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_1206_3216Metric_Pad1.33x1.80mm_HandSolder"
+		(property "Footprint" "vnl_board:C_1206_3216Metric_Pad1.33x1.80mm_HandSolder"
 			(at 414.02 71.12 0)
 			(hide yes)
 			(show_name no)
@@ -16037,7 +16037,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Button_Switch_SMD:SW_SPST_TL3342"
+		(property "Footprint" "vnl_board:SW_SPST_TL3342"
 			(at 203.2 231.14 0)
 			(hide yes)
 			(show_name no)
@@ -16117,7 +16117,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
+		(property "Footprint" "vnl_board:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
 			(at 538.48 71.12 0)
 			(hide yes)
 			(show_name no)
@@ -16273,7 +16273,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-6"
+		(property "Footprint" "vnl_board:SOT-23-6"
 			(at 591.82 76.2 0)
 			(hide yes)
 			(show_name no)
@@ -16363,7 +16363,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_SMA_Handsoldering"
+		(property "Footprint" "vnl_board:D_SMA_Handsoldering"
 			(at 304.8 58.42 0)
 			(hide yes)
 			(show_name no)
@@ -16443,7 +16443,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_1206_3216Metric_Pad1.30x1.75mm_HandSolder"
+		(property "Footprint" "vnl_board:R_1206_3216Metric_Pad1.30x1.75mm_HandSolder"
 			(at 751.84 378.46 0)
 			(hide yes)
 			(show_name no)
@@ -16523,7 +16523,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Jumper:SolderJumper-2_P1.3mm_Bridged_Pad1.0x1.5mm"
+		(property "Footprint" "vnl_board:SolderJumper-2_P1.3mm_Bridged_Pad1.0x1.5mm"
 			(at 363.22 246.38 0)
 			(hide yes)
 			(show_name no)
@@ -16907,7 +16907,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
+		(property "Footprint" "vnl_board:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
 			(at 530.86 182.88 0)
 			(hide yes)
 			(show_name no)
@@ -17139,7 +17139,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
+		(property "Footprint" "vnl_board:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
 			(at 104.14 342.9 0)
 			(hide yes)
 			(show_name no)
@@ -17219,7 +17219,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+		(property "Footprint" "vnl_board:SOT-23"
 			(at 378.46 378.46 0)
 			(hide yes)
 			(show_name no)
@@ -17378,7 +17378,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
+		(property "Footprint" "vnl_board:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
 			(at 233.68 71.12 0)
 			(hide yes)
 			(show_name no)
@@ -17610,7 +17610,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
+		(property "Footprint" "vnl_board:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
 			(at 220.98 342.9 0)
 			(hide yes)
 			(show_name no)
@@ -17764,7 +17764,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_SMA_Handsoldering"
+		(property "Footprint" "vnl_board:D_SMA_Handsoldering"
 			(at 91.44 55.88 0)
 			(hide yes)
 			(show_name no)
@@ -17996,7 +17996,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_1206_3216Metric_Pad1.33x1.80mm_HandSolder"
+		(property "Footprint" "vnl_board:C_1206_3216Metric_Pad1.33x1.80mm_HandSolder"
 			(at 119.38 71.12 0)
 			(hide yes)
 			(show_name no)
@@ -18227,7 +18227,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_SMB_Handsoldering"
+		(property "Footprint" "vnl_board:D_SMB_Handsoldering"
 			(at 91.44 91.44 0)
 			(hide yes)
 			(show_name no)
@@ -18383,7 +18383,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_Phoenix_MC:PhoenixContact_MC_1,5_5-G-3.81_1x05_P3.81mm_Horizontal"
+		(property "Footprint" "vnl_board:PhoenixContact_MC_1,5_5-G-3.81_1x05_P3.81mm_Horizontal"
 			(at 474.98 370.84 0)
 			(hide yes)
 			(show_name no)
@@ -18472,7 +18472,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
+		(property "Footprint" "vnl_board:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
 			(at 518.16 370.84 0)
 			(hide yes)
 			(show_name no)
@@ -18552,7 +18552,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
+		(property "Footprint" "vnl_board:SOIC-8_3.9x4.9mm_P1.27mm"
 			(at 497.84 215.9 0)
 			(hide yes)
 			(show_name no)
@@ -18650,7 +18650,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Inductor_SMD:L_Bourns_SRN6045TA"
+		(property "Footprint" "vnl_board:L_Bourns_SRN6045TA"
 			(at 213.36 71.12 0)
 			(hide yes)
 			(show_name no)
@@ -18730,7 +18730,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
+		(property "Footprint" "vnl_board:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
 			(at 335.28 182.88 0)
 			(hide yes)
 			(show_name no)
@@ -18962,7 +18962,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
+		(property "Footprint" "vnl_board:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
 			(at 271.78 248.92 0)
 			(hide yes)
 			(show_name no)
@@ -19167,7 +19167,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
+		(property "Footprint" "vnl_board:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
 			(at 43.18 518.16 0)
 			(hide yes)
 			(show_name no)
@@ -19247,7 +19247,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_Phoenix_MC:PhoenixContact_MC_1,5_4-G-3.81_1x04_P3.81mm_Horizontal"
+		(property "Footprint" "vnl_board:PhoenixContact_MC_1,5_4-G-3.81_1x04_P3.81mm_Horizontal"
 			(at 685.8 210.82 0)
 			(hide yes)
 			(show_name no)
@@ -19333,7 +19333,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+		(property "Footprint" "vnl_board:SOT-23"
 			(at 76.2 401.32 0)
 			(hide yes)
 			(show_name no)
@@ -19416,7 +19416,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-5"
+		(property "Footprint" "vnl_board:SOT-23-5"
 			(at 386.08 71.12 0)
 			(hide yes)
 			(show_name no)
@@ -19505,7 +19505,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
+		(property "Footprint" "vnl_board:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
 			(at 160.02 182.88 0)
 			(hide yes)
 			(show_name no)
@@ -19737,7 +19737,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
+		(property "Footprint" "vnl_board:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
 			(at 566.42 396.24 0)
 			(hide yes)
 			(show_name no)
@@ -20453,7 +20453,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
+		(property "Footprint" "vnl_board:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
 			(at 160.02 231.14 0)
 			(hide yes)
 			(show_name no)
@@ -20533,7 +20533,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
+		(property "Footprint" "vnl_board:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
 			(at 132.08 71.12 0)
 			(hide yes)
 			(show_name no)
@@ -20613,7 +20613,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
+		(property "Footprint" "vnl_board:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
 			(at 119.38 342.9 0)
 			(hide yes)
 			(show_name no)
@@ -20693,7 +20693,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
+		(property "Footprint" "vnl_board:SOIC-8_3.9x4.9mm_P1.27mm"
 			(at 307.34 426.72 0)
 			(hide yes)
 			(show_name no)
@@ -20791,7 +20791,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
+		(property "Footprint" "vnl_board:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
 			(at 175.26 182.88 0)
 			(hide yes)
 			(show_name no)
@@ -21099,7 +21099,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
+		(property "Footprint" "vnl_board:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
 			(at 619.76 378.46 0)
 			(hide yes)
 			(show_name no)
@@ -21255,7 +21255,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
+		(property "Footprint" "vnl_board:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
 			(at 233.68 104.14 0)
 			(hide yes)
 			(show_name no)
@@ -21409,7 +21409,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_SMA_Handsoldering"
+		(property "Footprint" "vnl_board:D_SMA_Handsoldering"
 			(at 304.8 86.36 0)
 			(hide yes)
 			(show_name no)
@@ -21489,7 +21489,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
+		(property "Footprint" "vnl_board:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
 			(at 35.56 342.9 0)
 			(hide yes)
 			(show_name no)
@@ -21873,7 +21873,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
+		(property "Footprint" "vnl_board:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
 			(at 205.74 342.9 0)
 			(hide yes)
 			(show_name no)
@@ -21953,7 +21953,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Fuse:Fuse_1206_3216Metric_Pad1.42x1.75mm_HandSolder"
+		(property "Footprint" "vnl_board:Fuse_1206_3216Metric_Pad1.42x1.75mm_HandSolder"
 			(at 645.16 358.14 0)
 			(hide yes)
 			(show_name no)
@@ -22261,7 +22261,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_1206_3216Metric_Pad1.33x1.80mm_HandSolder"
+		(property "Footprint" "vnl_board:C_1206_3216Metric_Pad1.33x1.80mm_HandSolder"
 			(at 426.72 71.12 0)
 			(hide yes)
 			(show_name no)
@@ -22417,7 +22417,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
+		(property "Footprint" "vnl_board:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
 			(at 248.92 71.12 0)
 			(hide yes)
 			(show_name no)
@@ -22497,7 +22497,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-6"
+		(property "Footprint" "vnl_board:SOT-23-6"
 			(at 167.64 71.12 0)
 			(hide yes)
 			(show_name no)
@@ -22665,7 +22665,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
+		(property "Footprint" "vnl_board:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
 			(at 198.12 53.34 0)
 			(hide yes)
 			(show_name no)
@@ -23398,7 +23398,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+		(property "Footprint" "vnl_board:SOT-23"
 			(at 398.78 210.82 0)
 			(hide yes)
 			(show_name no)
@@ -23481,7 +23481,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
+		(property "Footprint" "vnl_board:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
 			(at 251.46 378.46 0)
 			(hide yes)
 			(show_name no)
@@ -23637,7 +23637,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
+		(property "Footprint" "vnl_board:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
 			(at 441.96 71.12 0)
 			(hide yes)
 			(show_name no)
@@ -23717,7 +23717,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
+		(property "Footprint" "vnl_board:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
 			(at 566.42 358.14 0)
 			(hide yes)
 			(show_name no)
@@ -23873,7 +23873,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
+		(property "Footprint" "vnl_board:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
 			(at 353.06 71.12 0)
 			(hide yes)
 			(show_name no)
@@ -24029,7 +24029,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
+		(property "Footprint" "vnl_board:SOIC-8_3.9x4.9mm_P1.27mm"
 			(at 276.86 426.72 0)
 			(hide yes)
 			(show_name no)
@@ -24127,7 +24127,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
+		(property "Footprint" "vnl_board:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
 			(at 553.72 71.12 0)
 			(hide yes)
 			(show_name no)
@@ -24283,7 +24283,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
+		(property "Footprint" "vnl_board:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
 			(at 408.94 378.46 0)
 			(hide yes)
 			(show_name no)
@@ -24363,7 +24363,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
+		(property "Footprint" "vnl_board:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
 			(at 342.9 370.84 0)
 			(hide yes)
 			(show_name no)
@@ -24595,7 +24595,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_1206_3216Metric_Pad1.30x1.75mm_HandSolder"
+		(property "Footprint" "vnl_board:R_1206_3216Metric_Pad1.30x1.75mm_HandSolder"
 			(at 708.66 378.46 0)
 			(hide yes)
 			(show_name no)
@@ -25053,7 +25053,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_SOD-123"
+		(property "Footprint" "vnl_board:D_SOD-123"
 			(at 594.36 378.46 0)
 			(hide yes)
 			(show_name no)
@@ -25577,7 +25577,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_1206_3216Metric_Pad1.30x1.75mm_HandSolder"
+		(property "Footprint" "vnl_board:R_1206_3216Metric_Pad1.30x1.75mm_HandSolder"
 			(at 38.1 96.52 0)
 			(hide yes)
 			(show_name no)
