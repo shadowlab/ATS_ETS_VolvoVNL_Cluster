@@ -20,7 +20,7 @@ flowchart LR
   LDO --> MCU
   MCU["ESP32-S3-WROOM-1"] -- "TWAI + Rs" --> CANX["CAN xcvr<br/>+120 Ω jumper"]
   MCU -- "UART1 (TX = DE)" --> J17["J1708 xcvr<br/>bias, filter, TVS"]
-  MCU -- "I2C (shifted)" --> DAC["MCP4728 @ 5 V"]
+  MCU -- "I2C (shifted)" --> DAC["3× MCP4725 @ 5 V"]
   DAC -- "A, B" --> AIR["Air outputs<br/>1 kΩ series"]
   DAC -- "C" --> FUEL["Fuel sink<br/>MCP6002 + 2N7002"]
   KS["Key 12 V in<br/>(A:3 line)"] --> MCU
@@ -75,9 +75,9 @@ From the bench ([plan.md](plan.md#3-esp32-s3-firmware-stage-1-done),
 |---|---|---|---|
 | MCU | Decided | ESP32-S3-WROOM-1 (N8 or N16R2; any R8 = octal PSRAM, GPIO35-37 unusable). BOOT and RESET buttons | Buttons only for recovery if a bad image stops USB |
 | USB | Decided | One USB-C on native USB (GPIO19/20): PC link and firmware updates. ESD array, 5.1 kΩ CC pull-downs, no USB-UART chip | Flashing over USB Serial/JTAG, as now |
-| Analog | Decided | MCP4728 at VDD 5 V (VREF = VDD), BSS138 I2C shifter, LDAC to GPIO | [analog.md](analog.md#drive-hardware) |
-| Air out | Decided | DAC A → 1 kΩ → B:13 front air, DAC B → 1 kΩ → B:14 rear air | Drives the two air needles from the game |
-| Fuel out | Decided | MCP6002 at 5 V, B:3 on +in, DAC C on −in, drives 2N7002 gate; drain B:3, source B:1 | Polarity per PR #16. DAC D spare |
+| Analog | Decided | 3× MCP4725 (SOT-23-6) at VDD 5 V (ref = VDD), BSS138 I2C shifter. U7 0x60 (A0T, A0 low), U9 0x61 (A0T, A0 high), U10 0x62 (A1T, A0 low) | [analog.md](analog.md#drive-hardware) |
+| Air out | Decided | U7 → 1 kΩ → B:13 front air, U9 → 1 kΩ → B:14 rear air | Drives the two air needles from the game |
+| Fuel out | Decided | MCP6002 at 5 V, B:3 on +in, U10 on −in, drives 2N7002 gate; drain B:3, source B:1 | Polarity per PR #16 |
 | Terminals | Decided | 3.81 mm pluggable, right-angle PCB headers + plugs | Labels = cluster pin numbers |
 | Seat belt | Decided | C:3 tied to ground (belt latched), always | Lamp off at any speed; GND position on J2 |
 | Status LED | Decided | OPSCO SKC6812RGBW-WS (5050, RGBW, on hand) on GPIO48, VDD = 5 V rail through a 1N4148W (~4.4 V) | 32-bit GRBW frames: firmware needs the RGBW mode (e.g. NeoPixel `NEO_GRBW`). Check the pin order against its datasheet. Shows: running/no game data, all good, key off (CAN quiet), fault (bus-off, cluster silent, PC link lost) |
@@ -127,7 +127,6 @@ CAN and J1708 RX keep the current firmware pins.
 | 5 | CAN_RX | CAN |
 | 8 | I2C_SDA (3.3 V side) | Analog |
 | 9 | I2C_SCL (3.3 V side) | Analog |
-| 10 | DAC_LDAC | Analog |
 | 15 | CAN_RS (high = standby) | CAN |
 | 17 | J1708_DE (UART1 TX, inverted) | J1708 |
 | 18 | J1708_RX (UART1 RX) | J1708 |
@@ -146,9 +145,8 @@ firmware hears its own frames for collision checks.
   trace/space, 10 mil drill, 5 mil annular ring, 1.6 mm, 1 oz
   ([OSH Park services](https://docs.oshpark.com/services)). $5/sq in for
   3 boards, so ~70 × 50 mm (5.4 sq in) is ~$27.
-- Hand-solderable packages: 0805 passives, SOT-23, SOIC-8. Two exceptions:
-  MCP4728 (MSOP-10 only) and the USB-C receptacle (fine pitch, flux and
-  drag solder). The ESP32 module's bottom ground pad needs hot air, or a
+- Hand-solderable packages: 0805 passives, SOT-23, SOIC-8. One exception:
+  the USB-C receptacle (fine pitch, flux and drag solder). The ESP32 module's bottom ground pad needs hot air, or a
   ring of vias so it can be soldered from the back.
 - Keep the ESP32 antenna at a board edge with no copper under it (Wi-Fi
   unused, but the module expects it).
@@ -197,7 +195,8 @@ Order from DigiKey.
 | J1708 | Bus TVS (−7/+12 V) | Semtech/Littelfuse SM712 | SOT-23 | 1 |
 | J1708 | Bias A up to 5 V / B down to GND | 4.7 kΩ | 0805 | 2 |
 | J1708 | DE pull-down | 10 kΩ | 0805 | 1 |
-| Analog | 4-ch 12-bit I2C DAC | Microchip MCP4728-E/UN | MSOP-10 | 1 |
+| Analog | 12-bit I2C DAC (0x60/0x61) | Microchip MCP4725A0T-E/CH | SOT-23-6 | 2 |
+| Analog | 12-bit I2C DAC (0x62) | Microchip MCP4725A1T-E/CH | SOT-23-6 | 1 |
 | Analog | I2C level shift + pull-ups | BSS138 + 4× 10 kΩ | SOT-23 | 2 |
 | Analog | Air series resistors | 1 kΩ | 0805 | 2 |
 | Analog | Dual op-amp (fuel sink) | Microchip MCP6002-I/SN | SOIC-8 | 1 |

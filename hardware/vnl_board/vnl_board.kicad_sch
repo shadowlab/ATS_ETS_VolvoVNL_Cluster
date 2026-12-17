@@ -11,6 +11,61 @@
 		(company "ATS_ETS_VolvoVNL_Cluster")
 	)
 	(lib_symbols
+		(symbol "Analog_DAC:MCP4725xxx-xCH" (in_bom yes) (on_board yes)
+    (property "Reference" "U" (at -6.35 6.35 0)
+      (effects (font (size 1.27 1.27)))
+    )
+    (property "Value" "MCP4725xxx-xCH" (at 8.89 6.35 0)
+      (effects (font (size 1.27 1.27)))
+    )
+    (property "Footprint" "Package_TO_SOT_SMD:SOT-23-6" (at 0 -6.35 0)
+      (effects (font (size 1.27 1.27)) hide)
+    )
+    (property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/22039d.pdf" (at 0 0 0)
+      (effects (font (size 1.27 1.27)) hide)
+    )
+    (property "ki_keywords" "dac twi" (at 0 0 0)
+      (effects (font (size 1.27 1.27)) hide)
+    )
+    (property "ki_description" "12-bit Digital-to-Analog Converter, integrated EEPROM, I2C interface, SOT-23-6" (at 0 0 0)
+      (effects (font (size 1.27 1.27)) hide)
+    )
+    (property "ki_fp_filters" "SOT?23*" (at 0 0 0)
+      (effects (font (size 1.27 1.27)) hide)
+    )
+    (symbol "MCP4725xxx-xCH_0_1"
+      (rectangle (start -7.62 5.08) (end 7.62 -5.08)
+        (stroke (width 0.254) (type default))
+        (fill (type background))
+      )
+    )
+    (symbol "MCP4725xxx-xCH_1_1"
+      (pin output line (at 10.16 0 180) (length 2.54)
+        (name "VOUT" (effects (font (size 1.27 1.27))))
+        (number "1" (effects (font (size 1.27 1.27))))
+      )
+      (pin power_in line (at 0 -7.62 90) (length 2.54)
+        (name "VSS" (effects (font (size 1.27 1.27))))
+        (number "2" (effects (font (size 1.27 1.27))))
+      )
+      (pin power_in line (at 0 7.62 270) (length 2.54)
+        (name "VDD" (effects (font (size 1.27 1.27))))
+        (number "3" (effects (font (size 1.27 1.27))))
+      )
+      (pin bidirectional line (at -10.16 0 0) (length 2.54)
+        (name "SDA" (effects (font (size 1.27 1.27))))
+        (number "4" (effects (font (size 1.27 1.27))))
+      )
+      (pin input line (at -10.16 2.54 0) (length 2.54)
+        (name "SCL" (effects (font (size 1.27 1.27))))
+        (number "5" (effects (font (size 1.27 1.27))))
+      )
+      (pin input line (at -10.16 -2.54 0) (length 2.54)
+        (name "A0" (effects (font (size 1.27 1.27))))
+        (number "6" (effects (font (size 1.27 1.27))))
+      )
+    )
+  )
 		(symbol "Amplifier_Operational:MCP6002-xSN"
 			(pin_names
 				(offset 0.127)
@@ -7788,10 +7843,6 @@
 		(uuid "8dc96c8a-cd4a-4252-82c6-cd03e8d86340")
 	)
 	(no_connect
-		(at 182.88 383.54)
-		(uuid "9234a8bf-103a-4860-ad67-258a5bd918f9")
-	)
-	(no_connect
 		(at 505.46 88.9)
 		(uuid "9249171f-0c18-4c0a-87a6-d9c3157c64c1")
 	)
@@ -7826,10 +7877,6 @@
 	(no_connect
 		(at 88.9 205.74)
 		(uuid "eb688703-e242-4510-9f1e-f7e2a4a9d2d6")
-	)
-	(no_connect
-		(at 152.4 383.54)
-		(uuid "eba59ba7-49ad-4ef8-9082-c7907de78a57")
 	)
 	(no_connect
 		(at 505.46 91.44)
@@ -8002,16 +8049,6 @@
 	)
 	(wire
 		(pts
-			(xy 182.88 378.46) (xy 185.42 378.46)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "0de36f48-57c6-4135-8642-c93b803adba6")
-	)
-	(wire
-		(pts
 			(xy 104.14 346.71) (xy 104.14 349.25)
 		)
 		(stroke
@@ -8159,16 +8196,6 @@
 			(type default)
 		)
 		(uuid "1ea212bc-153d-46f8-8270-f542e9e2f55d")
-	)
-	(wire
-		(pts
-			(xy 182.88 375.92) (xy 185.42 375.92)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "1fe4a63f-5c07-406d-9d40-7978973adc6e")
 	)
 	(wire
 		(pts
@@ -9018,16 +9045,6 @@
 	)
 	(wire
 		(pts
-			(xy 152.4 375.92) (xy 149.86 375.92)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "78b2e266-1be0-4722-aebc-e035fb8bb803")
-	)
-	(wire
-		(pts
 			(xy 157.48 68.58) (xy 154.94 68.58)
 		)
 		(stroke
@@ -9245,16 +9262,6 @@
 			(type default)
 		)
 		(uuid "8c81e33d-198d-4c4a-b7e6-c98c9bd060ed")
-	)
-	(wire
-		(pts
-			(xy 152.4 381) (xy 149.86 381)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "8c96d0ea-3cd6-4090-8d2e-2dbdb8f92c7a")
 	)
 	(wire
 		(pts
@@ -9557,16 +9564,6 @@
 			(type dash)
 		)
 		(uuid "a6a6af54-84a2-4587-878f-ecb4342981ff")
-	)
-	(wire
-		(pts
-			(xy 167.64 388.62) (xy 167.64 391.16)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "a6de7e3d-7f12-4fbc-abf6-f5647b76a7e3")
 	)
 	(wire
 		(pts
@@ -9880,16 +9877,6 @@
 	)
 	(wire
 		(pts
-			(xy 167.64 370.84) (xy 167.64 368.3)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "c3df8839-e0d0-4a2b-a3b0-ce1ffec25ef3")
-	)
-	(wire
-		(pts
 			(xy 518.16 367.03) (xy 518.16 364.49)
 		)
 		(stroke
@@ -10100,16 +10087,6 @@
 	)
 	(wire
 		(pts
-			(xy 152.4 378.46) (xy 149.86 378.46)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "d8a495bc-cefd-4cf0-9144-158bd471bcde")
-	)
-	(wire
-		(pts
 			(xy 256.54 422.91) (xy 256.54 420.37)
 		)
 		(stroke
@@ -10268,16 +10245,6 @@
 			(type default)
 		)
 		(uuid "ead771f5-6a84-4003-9a37-d8cae2ccbe51")
-	)
-	(wire
-		(pts
-			(xy 182.88 381) (xy 185.42 381)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "eb1121d6-53bb-493a-a2ee-4a6d544023be")
 	)
 	(polyline
 		(pts
@@ -10649,16 +10616,6 @@
 		)
 		(uuid "1787d499-c276-4b8f-8629-5ef7d559e155")
 	)
-	(label "DAC_A"
-		(at 185.42 375.92 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "17e68888-7e4e-42f1-8ad3-c1f20a51586f")
-	)
 	(label "SGND"
 		(at 518.16 364.49 90)
 		(effects
@@ -10899,16 +10856,6 @@
 			(justify right bottom)
 		)
 		(uuid "41577abc-3a12-4f38-87a0-cfebc384ea0e")
-	)
-	(label "SDA_5V"
-		(at 149.86 378.46 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "41aa1a1f-2e0b-42d0-883f-4ebdf2a2e64b")
 	)
 	(label "KEY_RAW"
 		(at 566.42 351.79 90)
@@ -11191,16 +11138,6 @@
 		)
 		(uuid "79fc9cf4-2248-4bc2-9ee6-9b8ca9c6a7b1")
 	)
-	(label "DAC_B"
-		(at 185.42 378.46 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "7b7070b5-1ae4-4c53-94a5-857a13749280")
-	)
 	(label "STALK_K2"
 		(at 668.02 378.46 180)
 		(effects
@@ -11340,16 +11277,6 @@
 			(justify right bottom)
 		)
 		(uuid "93740a61-4a52-4ba7-a1ab-c906b332320e")
-	)
-	(label "FUEL_SET"
-		(at 185.42 381 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "96321062-08be-41b9-a1ea-71bfef77890e")
 	)
 	(label "J1708_DE"
 		(at 121.92 198.12 0)
@@ -11753,16 +11680,6 @@
 			(justify left bottom)
 		)
 		(uuid "f20e281e-4c52-4bee-91ce-e8eeccbe0c54")
-	)
-	(label "SCL_5V"
-		(at 149.86 375.92 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "f351035f-7bb5-4a18-b33d-ad51cfb7a1e1")
 	)
 	(label "STALK_COM"
 		(at 645.16 364.49 270)
@@ -17031,82 +16948,6 @@
 		)
 	)
 	(symbol
-		(lib_id "power:+5V")
-		(at 167.64 368.3 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "4fc9f057-56ec-40f6-912d-1f3008bb5c39")
-		(property "Reference" "#PWR132"
-			(at 167.64 368.3 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "+5V"
-			(at 167.64 364.8 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 167.64 368.3 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 167.64 368.3 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"+5V\""
-			(at 167.64 368.3 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "105b1c83-306d-45b5-a2d7-94381697740f")
-		)
-		(instances
-			(project "vnl_board"
-				(path "/a4a5c8bd-7a5c-42a4-abdc-64bbae9dd258"
-					(reference "#PWR132")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Device:R")
 		(at 104.14 342.9 0)
 		(unit 1)
@@ -19785,82 +19626,6 @@
 		)
 	)
 	(symbol
-		(lib_id "power:GND")
-		(at 167.64 391.16 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "87b3277d-43d5-433f-8928-f3cfc70310af")
-		(property "Reference" "#PWR134"
-			(at 167.64 391.16 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 167.64 394.66 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 167.64 391.16 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 167.64 391.16 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 167.64 391.16 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "f2dcc181-c31d-48e0-bf41-bf3ad7b6f7ad")
-		)
-		(instances
-			(project "vnl_board"
-				(path "/a4a5c8bd-7a5c-42a4-abdc-64bbae9dd258"
-					(reference "#PWR134")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "power:+3V3")
 		(at 271.78 242.57 0)
 		(unit 1)
@@ -20311,110 +20076,6 @@
 			(project "vnl_board"
 				(path "/a4a5c8bd-7a5c-42a4-abdc-64bbae9dd258"
 					(reference "#PWR057")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Analog_DAC:MCP4728")
-		(at 167.64 378.46 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "8fce36d3-d895-4975-acd5-622aec622ded")
-		(property "Reference" "U7"
-			(at 173.64 376.46 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "MCP4728-E/UN"
-			(at 173.64 378.96 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "vnl_board:MSOP-10_3x3mm_P0.5mm"
-			(at 167.64 378.46 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/22187E.pdf"
-			(at 167.64 378.46 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "12-bit digital to analog converter, quad output, 2.048V internal reference, integrated EEPROM, I2C interface"
-			(at 167.64 378.46 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "de09bf70-97c8-4fc9-846c-01bd30055800")
-		)
-		(pin "10"
-			(uuid "bbc28427-46c5-4575-9536-b6cdee1b1447")
-		)
-		(pin "2"
-			(uuid "1a4ae4a5-cc93-4929-b517-e8b3b9178e0f")
-		)
-		(pin "3"
-			(uuid "d91ebd7a-2ef5-4964-8de3-bcc5fb013437")
-		)
-		(pin "4"
-			(uuid "3c787bdf-7202-4031-beb3-f80e664ec07a")
-		)
-		(pin "5"
-			(uuid "b2c43537-5562-4956-ba8b-f0cefd69b9c3")
-		)
-		(pin "6"
-			(uuid "a74204a5-ed34-4865-8075-15539d2bd397")
-		)
-		(pin "7"
-			(uuid "57bfc73c-cd45-4379-8ea7-4933b52c58f0")
-		)
-		(pin "8"
-			(uuid "c2c4c3f4-92f5-4c36-ab5d-45f60fe66fff")
-		)
-		(pin "9"
-			(uuid "b707d7b8-a02c-4439-adf8-c86452c39504")
-		)
-		(instances
-			(project "vnl_board"
-				(path "/a4a5c8bd-7a5c-42a4-abdc-64bbae9dd258"
-					(reference "U7")
 					(unit 1)
 				)
 			)
@@ -22783,82 +22444,6 @@
 			(project "vnl_board"
 				(path "/a4a5c8bd-7a5c-42a4-abdc-64bbae9dd258"
 					(reference "#PWR029")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 149.86 381 270)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "cd27d9c0-cb8a-4075-955f-f1e344a29849")
-		(property "Reference" "#PWR136"
-			(at 149.86 381 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 149.86 384.5 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 149.86 381 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 149.86 381 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 149.86 381 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "918a64d8-25df-4d42-be52-9e0bad4e7666")
-		)
-		(instances
-			(project "vnl_board"
-				(path "/a4a5c8bd-7a5c-42a4-abdc-64bbae9dd258"
-					(reference "#PWR136")
 					(unit 1)
 				)
 			)
@@ -25673,6 +25258,1748 @@
 			(justify right bottom)
 		)
 		(uuid "401224d9-1d9b-4caa-bd9b-b1b784479051")
+	)
+	(symbol
+		(lib_id "Analog_DAC:MCP4725xxx-xCH")
+		(at 167.64 378.46 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "aa0ad71b-21c4-4332-8c2c-b7f9b5750f06")
+		(property "Reference" "U7"
+			(at 170.18 368.3 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "MCP4725A0T-E/CH"
+			(at 170.18 388.62 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "vnl_board:SOT-23-6"
+			(at 167.64 372.11 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/22039d.pdf"
+			(at 167.64 378.46 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "12-bit I2C DAC, 5 V, ref = VDD"
+			(at 167.64 378.46 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "6df8f854-9b76-4770-add1-5c1db275fbba")
+		)
+		(pin "2"
+			(uuid "20d87c22-5a98-48a9-9932-26ba1e10b3cf")
+		)
+		(pin "3"
+			(uuid "aae91019-080b-4b07-a909-048e2694a5c6")
+		)
+		(pin "4"
+			(uuid "b570e8e8-88ec-441b-8f37-dc238b4852eb")
+		)
+		(pin "5"
+			(uuid "40cbaee9-c3c0-45c6-a53a-1b828354d2ad")
+		)
+		(pin "6"
+			(uuid "d7e51822-587d-491a-83d9-29c36521be15")
+		)
+		(instances
+			(project "vnl_board"
+				(path "/a4a5c8bd-7a5c-42a4-abdc-64bbae9dd258"
+					(reference "U7")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 177.79999999999998 378.46) (xy 180.33999999999997 378.46)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d329294c-2c3e-423f-8a6d-86790910c66d")
+	)
+	(label "DAC_A"
+		(at 180.33999999999997 378.46 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "ec2d2ad1-c23e-4353-88eb-90e9558ffada")
+	)
+	(wire
+		(pts
+			(xy 157.48 378.46) (xy 154.94 378.46)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f8dce99a-7a58-442e-af5f-1360db8aa15a")
+	)
+	(label "SDA_5V"
+		(at 154.94 378.46 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "0e6ae87e-51d5-4cc6-a856-8a4735ce94cf")
+	)
+	(wire
+		(pts
+			(xy 157.48 375.91999999999996) (xy 154.94 375.91999999999996)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "22b50a30-2159-4e05-b8e8-5fb870964f5e")
+	)
+	(label "SCL_5V"
+		(at 154.94 375.91999999999996 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "f4e3e263-edba-4f23-bb4f-2f4a67506fd2")
+	)
+	(wire
+		(pts
+			(xy 157.48 381.0) (xy 154.94 381.0)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5f686ae7-dde5-4504-9d77-664f0a7f3019")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 154.94 381.0 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "e4f6fb8e-4567-4de4-b55b-bbd9334d849e")
+		(property "Reference" "#PWR201"
+			(at 154.94 381.0 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 154.94 384.5 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 154.94 381.0 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 154.94 381.0 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 154.94 381.0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "fc1c1e45-4f35-4c1b-b9ec-03c8600cc7aa")
+		)
+		(instances
+			(project "vnl_board"
+				(path "/a4a5c8bd-7a5c-42a4-abdc-64bbae9dd258"
+					(reference "#PWR201")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 167.64 370.84) (xy 167.64 368.29999999999995)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "78c4140b-21ef-4043-970e-e95d0b74d15b")
+	)
+	(symbol
+		(lib_id "power:+5V")
+		(at 167.64 368.3 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "000f5f24-6e59-4f21-92bc-22c1a268eab7")
+		(property "Reference" "#PWR202"
+			(at 167.64 368.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+5V"
+			(at 167.64 364.8 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 167.64 368.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 167.64 368.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+5V\""
+			(at 167.64 368.3 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "2f9d61af-9c62-46ed-9005-6e02a27bee72")
+		)
+		(instances
+			(project "vnl_board"
+				(path "/a4a5c8bd-7a5c-42a4-abdc-64bbae9dd258"
+					(reference "#PWR202")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 167.64 386.08) (xy 167.64 388.62)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "16b9b1bd-1a88-4cce-b907-54f257c4cf34")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 167.64 388.62 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "215a2745-ea12-41f9-adf1-54218d76acd3")
+		(property "Reference" "#PWR203"
+			(at 167.64 388.62 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 167.64 392.12 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 167.64 388.62 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 167.64 388.62 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 167.64 388.62 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "ea0aa9b6-6b53-4765-a2af-2f5194661181")
+		)
+		(instances
+			(project "vnl_board"
+				(path "/a4a5c8bd-7a5c-42a4-abdc-64bbae9dd258"
+					(reference "#PWR203")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Analog_DAC:MCP4725xxx-xCH")
+		(at 167.64 414.02 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "e9896e8a-22f4-4d83-a3c8-56b6b098e211")
+		(property "Reference" "U9"
+			(at 170.18 403.86 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "MCP4725A0T-E/CH"
+			(at 170.18 424.18 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "vnl_board:SOT-23-6"
+			(at 167.64 407.67 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/22039d.pdf"
+			(at 167.64 414.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "12-bit I2C DAC, 5 V, ref = VDD"
+			(at 167.64 414.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "5d694012-bf99-4840-aa2a-4b541ef11a16")
+		)
+		(pin "2"
+			(uuid "8d8e3a44-08ad-4245-905b-120d23f3f672")
+		)
+		(pin "3"
+			(uuid "c249fcaf-1383-4db4-8205-d2b4d1f44832")
+		)
+		(pin "4"
+			(uuid "03e17f65-6763-4740-abf8-5e4fe8b14359")
+		)
+		(pin "5"
+			(uuid "98e77a54-3c11-4ca7-8f98-aa024bfbf8e6")
+		)
+		(pin "6"
+			(uuid "54456773-57c4-4929-a4c9-0c16895789b5")
+		)
+		(instances
+			(project "vnl_board"
+				(path "/a4a5c8bd-7a5c-42a4-abdc-64bbae9dd258"
+					(reference "U9")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 177.79999999999998 414.02) (xy 180.33999999999997 414.02)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00397b4c-26de-4d09-af1d-0a3e31008793")
+	)
+	(label "DAC_B"
+		(at 180.33999999999997 414.02 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "bb7a32e8-00f3-4274-80be-f918f8bc7493")
+	)
+	(wire
+		(pts
+			(xy 157.48 414.02) (xy 154.94 414.02)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9e0dc107-2120-4e32-acef-593862c5549a")
+	)
+	(label "SDA_5V"
+		(at 154.94 414.02 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "ddcccbc2-f7d7-46fa-9341-4b968f9b7191")
+	)
+	(wire
+		(pts
+			(xy 157.48 411.47999999999996) (xy 154.94 411.47999999999996)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "828b04b4-7be9-41e2-9937-80f14a2ab8eb")
+	)
+	(label "SCL_5V"
+		(at 154.94 411.47999999999996 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "7ca73a21-bc19-448e-9655-bc8bf596417f")
+	)
+	(wire
+		(pts
+			(xy 157.48 416.56) (xy 154.94 416.56)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "09d5b969-5a7b-471e-ba3c-ab66dc7d0877")
+	)
+	(symbol
+		(lib_id "power:+5V")
+		(at 154.94 416.56 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "c64eab8b-e4c8-4c9a-b18b-ce6a74394c94")
+		(property "Reference" "#PWR204"
+			(at 154.94 416.56 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+5V"
+			(at 154.94 413.06 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 154.94 416.56 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 154.94 416.56 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+5V\""
+			(at 154.94 416.56 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "17a0238c-0483-47f0-95b2-648638cec85d")
+		)
+		(instances
+			(project "vnl_board"
+				(path "/a4a5c8bd-7a5c-42a4-abdc-64bbae9dd258"
+					(reference "#PWR204")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 167.64 406.4) (xy 167.64 403.85999999999996)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0af17e70-b1aa-49c5-9ad7-0b23a7a9a970")
+	)
+	(symbol
+		(lib_id "power:+5V")
+		(at 167.64 403.86 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "0fd97ff8-1dfa-476d-ad6a-0298ff3687e8")
+		(property "Reference" "#PWR205"
+			(at 167.64 403.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+5V"
+			(at 167.64 400.36 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 167.64 403.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 167.64 403.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+5V\""
+			(at 167.64 403.86 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "0f72ab89-9826-4807-963f-5f9d8e7ecf9e")
+		)
+		(instances
+			(project "vnl_board"
+				(path "/a4a5c8bd-7a5c-42a4-abdc-64bbae9dd258"
+					(reference "#PWR205")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 167.64 421.64) (xy 167.64 424.18)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2c821ca0-62ed-4533-9faf-0b7627617311")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 167.64 424.18 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "ceadb374-3c53-4bbc-b272-fca4f6d93eff")
+		(property "Reference" "#PWR206"
+			(at 167.64 424.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 167.64 427.68 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 167.64 424.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 167.64 424.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 167.64 424.18 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "ef6ecdd5-5cdb-45d2-b8e9-b738559b36f5")
+		)
+		(instances
+			(project "vnl_board"
+				(path "/a4a5c8bd-7a5c-42a4-abdc-64bbae9dd258"
+					(reference "#PWR206")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Analog_DAC:MCP4725xxx-xCH")
+		(at 167.64 449.58 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "ab248d4b-0ca7-4664-b9c6-12deed800b10")
+		(property "Reference" "U10"
+			(at 170.18 439.42 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "MCP4725A1T-E/CH"
+			(at 170.18 459.74 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "vnl_board:SOT-23-6"
+			(at 167.64 443.23 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/22039d.pdf"
+			(at 167.64 449.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "12-bit I2C DAC, 5 V, ref = VDD"
+			(at 167.64 449.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "5f88d651-80a5-4e4e-a264-1375e98ed6e6")
+		)
+		(pin "2"
+			(uuid "9074cb17-1f37-460f-a2f0-442497242ec3")
+		)
+		(pin "3"
+			(uuid "6c03e798-d5a9-4a6a-8e48-e54437f05e3f")
+		)
+		(pin "4"
+			(uuid "9fb5ee97-bd87-4c5d-885a-a3b32330c0d5")
+		)
+		(pin "5"
+			(uuid "ed55f4d3-79b2-445d-b2f8-a4547640b8b2")
+		)
+		(pin "6"
+			(uuid "597f5069-b500-4265-b2da-3541769b9bfa")
+		)
+		(instances
+			(project "vnl_board"
+				(path "/a4a5c8bd-7a5c-42a4-abdc-64bbae9dd258"
+					(reference "U10")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 177.79999999999998 449.58) (xy 180.33999999999997 449.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "aa9ffa75-8e97-4a80-be22-cfc969075081")
+	)
+	(label "FUEL_SET"
+		(at 180.33999999999997 449.58 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "78d5146e-4ea2-4992-89a0-0a36d8dceb8c")
+	)
+	(wire
+		(pts
+			(xy 157.48 449.58) (xy 154.94 449.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f0d44430-050c-4bfc-a838-bea4284987fc")
+	)
+	(label "SDA_5V"
+		(at 154.94 449.58 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "a8783f5e-a7d7-49dc-b12b-919ae6ac001d")
+	)
+	(wire
+		(pts
+			(xy 157.48 447.03999999999996) (xy 154.94 447.03999999999996)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3cb84dff-4244-4fba-9fcb-303a446ac57b")
+	)
+	(label "SCL_5V"
+		(at 154.94 447.03999999999996 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "bf67ab91-51a9-4617-af11-b9ae3e83f613")
+	)
+	(wire
+		(pts
+			(xy 157.48 452.12) (xy 154.94 452.12)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "42b1ea2f-4192-4f4b-b7c7-6a1d96569cdc")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 154.94 452.12 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "6dcfa749-09a3-470d-af72-fb74bcc493a7")
+		(property "Reference" "#PWR207"
+			(at 154.94 452.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 154.94 455.62 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 154.94 452.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 154.94 452.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 154.94 452.12 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "c412afc0-8c9b-4aa4-b112-d95b1d990c1f")
+		)
+		(instances
+			(project "vnl_board"
+				(path "/a4a5c8bd-7a5c-42a4-abdc-64bbae9dd258"
+					(reference "#PWR207")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 167.64 441.96) (xy 167.64 439.41999999999996)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8cfe2188-40a3-460c-993a-33e6ee40a418")
+	)
+	(symbol
+		(lib_id "power:+5V")
+		(at 167.64 439.42 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "38b3313c-1f1a-482b-877f-ea3970617ed0")
+		(property "Reference" "#PWR208"
+			(at 167.64 439.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+5V"
+			(at 167.64 435.92 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 167.64 439.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 167.64 439.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+5V\""
+			(at 167.64 439.42 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "2d8f0e2e-ac6d-4b17-a248-63a9a8addc0a")
+		)
+		(instances
+			(project "vnl_board"
+				(path "/a4a5c8bd-7a5c-42a4-abdc-64bbae9dd258"
+					(reference "#PWR208")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 167.64 457.2) (xy 167.64 459.74)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b5b53cda-7246-4a00-b622-a9725db5ad04")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 167.64 459.74 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "324849d5-56bf-413b-85b6-acc0f0714444")
+		(property "Reference" "#PWR209"
+			(at 167.64 459.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 167.64 463.24 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 167.64 459.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 167.64 459.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 167.64 459.74 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "60414c6b-a4de-4231-b244-b62c54aa79ce")
+		)
+		(instances
+			(project "vnl_board"
+				(path "/a4a5c8bd-7a5c-42a4-abdc-64bbae9dd258"
+					(reference "#PWR209")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 190.5 414.02 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "983ae858-8564-4072-8299-165b324d0c11")
+		(property "Reference" "C20"
+			(at 192.7 413.02 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100nF"
+			(at 192.7 415.52 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "vnl_board:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
+			(at 190.5 414.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 190.5 414.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 190.5 414.02 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "e6e28c5e-1a2e-46fe-86f1-f7dfe7992ade")
+		)
+		(pin "2"
+			(uuid "d0bd101f-d57e-4025-88a6-0054a417ce79")
+		)
+		(instances
+			(project "vnl_board"
+				(path "/a4a5c8bd-7a5c-42a4-abdc-64bbae9dd258"
+					(reference "C20")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 190.5 410.21) (xy 190.5 407.66999999999996)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ad121434-f4c9-4941-8c0a-e194fc2b20a7")
+	)
+	(symbol
+		(lib_id "power:+5V")
+		(at 190.5 407.67 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "90408416-ea02-4ff2-96d2-c4b36fca48bd")
+		(property "Reference" "#PWR210"
+			(at 190.5 407.67 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+5V"
+			(at 190.5 404.17 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 190.5 407.67 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 190.5 407.67 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+5V\""
+			(at 190.5 407.67 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "cdd6c5dd-14b9-4527-a86f-ba99451878a1")
+		)
+		(instances
+			(project "vnl_board"
+				(path "/a4a5c8bd-7a5c-42a4-abdc-64bbae9dd258"
+					(reference "#PWR210")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 190.5 417.83) (xy 190.5 420.37)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "89964fca-de9e-42c5-ade1-e02d50506466")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 190.5 420.37 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "7f3a5a34-613e-47f3-b43c-6729f3942e31")
+		(property "Reference" "#PWR211"
+			(at 190.5 420.37 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 190.5 423.87 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 190.5 420.37 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 190.5 420.37 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 190.5 420.37 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "8cdca0ab-34fb-450c-95d3-6d234863dedc")
+		)
+		(instances
+			(project "vnl_board"
+				(path "/a4a5c8bd-7a5c-42a4-abdc-64bbae9dd258"
+					(reference "#PWR211")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 190.5 449.58 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "9c2ebcdb-89ae-435d-8ed7-a7b0c0a2c363")
+		(property "Reference" "C21"
+			(at 192.7 448.58 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100nF"
+			(at 192.7 451.08 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "vnl_board:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
+			(at 190.5 449.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 190.5 449.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 190.5 449.58 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "ad87823a-7b52-4d6e-ad48-4456060c40b0")
+		)
+		(pin "2"
+			(uuid "d70b8ff8-a753-4b79-a467-45c21b300ba1")
+		)
+		(instances
+			(project "vnl_board"
+				(path "/a4a5c8bd-7a5c-42a4-abdc-64bbae9dd258"
+					(reference "C21")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 190.5 445.77) (xy 190.5 443.22999999999996)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "edc95919-8e29-4070-a737-5bc0acaf8e13")
+	)
+	(symbol
+		(lib_id "power:+5V")
+		(at 190.5 443.23 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "620d5d65-848c-4b1f-97ac-4d6cc896232c")
+		(property "Reference" "#PWR212"
+			(at 190.5 443.23 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+5V"
+			(at 190.5 439.73 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 190.5 443.23 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 190.5 443.23 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+5V\""
+			(at 190.5 443.23 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "911c7aed-d87f-4a4c-982d-2c200599dd0c")
+		)
+		(instances
+			(project "vnl_board"
+				(path "/a4a5c8bd-7a5c-42a4-abdc-64bbae9dd258"
+					(reference "#PWR212")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 190.5 453.39) (xy 190.5 455.93)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "dc4dad68-f638-4705-b53c-17f74c9fa374")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 190.5 455.93 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "93744571-2e21-4a6e-a06f-bb83c5e75b2c")
+		(property "Reference" "#PWR213"
+			(at 190.5 455.93 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 190.5 459.43 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 190.5 455.93 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 190.5 455.93 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 190.5 455.93 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "fe009231-32b5-4b3e-be38-19657a2cacd1")
+		)
+		(instances
+			(project "vnl_board"
+				(path "/a4a5c8bd-7a5c-42a4-abdc-64bbae9dd258"
+					(reference "#PWR213")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(text "U7 0x60 front air, U9 0x61 rear air (A0 high), U10 0x62 fuel (A1T part)"
+		(exclude_from_sim no)
+		(at 154.94 467.36 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "6380565c-ed8f-4f55-a002-4df392d667a3")
 	)
 	(sheet_instances
 		(path "/"

@@ -16,7 +16,7 @@ Parts: [docs/board_bom.csv](../../docs/board_bom.csv).
   silkscreen overlaps left. Review the routing before ordering.
 - `vnl_board.kicad_pro`: rules and net classes (Power = VIN_RAW, VIN_F,
   +12V, BUCK_SW, BUCK_OUT).
-- `vnl_board.pretty/` + `fp-lib-table`: every footprint the board uses, frozen from KiCad 7's library so a KiCad 10 "Update footprints" can't move pads under the routing. Changed from stock: ESP32 thermal vias 0.3 mm drill (OSH Park minimum), MSOP-10 without its 0.2 mm local clearance, USB-C shield pads numbered SH (KiCad 10 symbol) with solid ground.
+- `vnl_board.pretty/` + `fp-lib-table`: every footprint the board uses, frozen from KiCad 7's library so a KiCad 10 "Update footprints" can't move pads under the routing. Changed from stock: ESP32 thermal vias 0.3 mm drill (OSH Park minimum), USB-C shield pads numbered SH (KiCad 10 symbol) with solid ground.
 - `vnl_board.kicad_dru`: pads of the same part may sit 0.15 mm apart (fine-pitch ICs).
 - `renders/`: top and bottom copper.
 - `gen/`: scripts that wrote the first schematic and layout. Don't

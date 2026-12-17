@@ -13,7 +13,8 @@ Qty,Manufacturer,MPN,Description,Alternate MPN,Note
 1,Nexperia,"PESD1CAN,215",CAN bus TVS SOT-23,Littelfuse SM24CANB-02HTG,Mouser lists PESD1CAN as NRND (still stocked)
 1,Texas Instruments,THVD1450DR,RS-485 transceiver 3-5.5 V SOIC-8 (J1708),MAX3485ESA+,
 1,Semtech,SM712.TCT,TVS -7/+12 V SOT-23 (J1708),Littelfuse SM712-02HTG,
-1,Microchip,MCP4728-E/UN,4-ch 12-bit I2C DAC MSOP-10,,Only package
+2,Microchip,MCP4725A0T-E/CH,12-bit I2C DAC SOT-23-6 (U7 0x60; U9 0x61 A0 high),,
+1,Microchip,MCP4725A1T-E/CH,12-bit I2C DAC SOT-23-6 (U10 0x62),,
 2,onsemi,BSS138,N-MOSFET I2C level shift SOT-23,,
 1,Microchip,MCP6002-I/SN,Dual op-amp SOIC-8 (fuel sink),,
 1,onsemi,2N7002LT1G,N-MOSFET SOT-23 (fuel sink),,
@@ -37,7 +38,7 @@ Qty,Manufacturer,MPN,Description,Alternate MPN,Note
 1,Yageo,RC0805JR-070RL,R 0 ohm 0805 (R19 SGND star),,
 1,Yageo,RC1206FR-07120RL,R 120 1% 1206 (R8 CAN term),,
 5,Yageo,RC1206FR-071KL,R 1k 1% 1206 (R22-R25 stalk; R27 C:7 battery lamp),,
-9,Samsung,CL21B104KBCNNNC,C 100nF 50V X7R 0805,,
+11,Samsung,CL21B104KBCNNNC,C 100nF 50V X7R 0805,,
 3,KEMET,C0805C105K3RACTU,C 1uF 25V X7R 0805 (C7 C11 C15),Samsung CL21B105KAFNNNE,Samsung was 0 stock
 1,Samsung,CL21B103KBANNNC,C 10nF 50V X7R 0805 (C17),,
 1,KEMET,C0805C750J5GACTU,C 75pF 50V C0G 0805 (C4 buck feed-forward),,Samsung MPN not found at DigiKey
