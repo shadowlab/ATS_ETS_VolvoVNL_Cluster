@@ -46,7 +46,7 @@ Single bits (2026-11-30, each cleared with `00`):
 | PID | Bits that light a lamp | Lamp | Nothing |
 |---|---|---|---|
 | 70 (`46`) | `80` (bit 8; J1587 parking brake set) | P | `01`-`40` |
-| 71 (`47`) | `01`, `02`, `04` (any of bits 1-3) | White "i" | `08`-`80` |
+| 71 (`47`, J1587 idle shutdown timer status) | `01`, `02`, `04` (any of bits 1-3) | White "i" + LCD: `01` "Idle Shutdown", `02` "Idle Shutdown Occurred", `04` "Idle Shutdown Cancelled" | `08`-`80` |
 | 72 (`48`) | none | | `01`-`80` |
 
 DM1 from SA 00 (2026-11-30), byte 1 lamp bits, every 1 s, air inputs at
@@ -84,9 +84,9 @@ the standard, not checked). Each holds its last value; `00` clears.
 | MID, PID | Data | Effect |
 |---|---|---|
 | 136 ABS, 49 (`31`) ABS control status | bits 2-1 = `01` | ABS lamp on; other bits/`00`/`FF` off. On from power-up until PID 49 is heard (telltale_step.py sends `88 31 00`) |
-| 136 ABS, 151 (`97`) ATC control status | byte 1 `01` | TCS lamp |
+| 136 ABS, 151 (`97`) ATC control status | byte 1 bits 2-1 = `01` with any other bit set (`01 01`, `11 00`, `41 00`); `01 00` alone: nothing (2026-12-16) | TCS lamp |
 | | byte 1 `04` | White "i", LCD "Traction" message |
-| 136 ABS, 209 (`D1`) trailer ABS status | `02` + byte 1 bits 2-1 = `01` | Trailer ABS lamp |
+| 136 ABS, 209 (`D1`) trailer ABS status | `02` + byte 1 bits 2-1 = `01` with any other bit set (`02 01 01`, `02 05 00`); `02 01 00`: nothing (2026-12-16) | Trailer ABS lamp |
 | 128 engine, 45 (`2D`) inlet air heater status | `01` / `04` | Glow plug (wait to start) lamp (heater 1 / heater 2) |
 | | `02` / `08` | LCD "Inlet air heater #1 / #2 error" |
 | 144 VECU, 40 (`28`) engine retarder switches | bits 5-3 = level 1-7 (`04`=1, `08`=2, `10`=4) | LCD engine brake "(OFF) (level)" |
