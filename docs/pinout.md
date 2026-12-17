@@ -60,7 +60,7 @@ with a meter before wiring a switch to it.
 |---|---|---|---|
 | C:3 | HC3A1 | Seat belt switch (S61A, normally open, closes to ground when the belt is latched) | Optional: tie to ground for "belted"; open shows the seat belt warning (bench: lamp comes on once road speed > 0) |
 | C:5 | HC5A1 | Air filter restriction switch (B39) | Optional: switch to sensor ground |
-| C:7 | HC7A1 | Alternator G02 "I" (charge indicator) terminal, via engine harness (Volvo X11:9 / Cummins FCEN:D), sheets AD/BB. Likely drives the battery lamp | Battery lamp test: +12 V through 1 kΩ (`telltale_step.py --plan charge`) |
+| C:7 | HC7A1 | Alternator G02 "I" (charge indicator) terminal, via engine harness (Volvo X11:9 / Cummins FCEN:D), sheets AD/BB. Battery lamp: +12 V through 1 kΩ = lamp off (bench 2026-12-16) | +12 V (A:3) through 1 kΩ: battery lamp off |
 | C:8 | F63E1 | Fifth wheel / lift axle circuit (switch S93) | Optional: likely +12 V when active (fused F circuit), check |
 | C:10 | F27E1 | Interaxle diff lock switch (S09) | Optional: likely +12 V when active (fused F circuit), check |
 | C:11 | HC11A1 | Diff lock engaged indicator (S45x / S047 / S048) | Optional: switch to ground (diff switches go to chassis ground) |
