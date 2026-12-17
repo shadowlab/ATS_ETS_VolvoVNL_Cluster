@@ -21921,82 +21921,6 @@
 		)
 	)
 	(symbol
-		(lib_id "power:GND")
-		(at 30.48 76.2 270)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "b4462c1d-d1dc-4036-97d6-928c189b62a4")
-		(property "Reference" "#PWR003"
-			(at 30.48 76.2 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 30.48 79.7 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 30.48 76.2 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 30.48 76.2 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 30.48 76.2 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "db1be27a-08c1-47d1-b4ae-6a838457381f")
-		)
-		(instances
-			(project "vnl_board"
-				(path "/a4a5c8bd-7a5c-42a4-abdc-64bbae9dd258"
-					(reference "#PWR003")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Device:Polyfuse")
 		(at 645.16 358.14 0)
 		(unit 1)
@@ -25619,6 +25543,136 @@
 			(justify left bottom)
 		)
 		(uuid "f495c8ba-239f-4cca-8af7-d2b48534fed0")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 38.1 96.52 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "397a35d4-8e04-42c3-8f79-8c7d700da65c")
+		(property "Reference" "R27"
+			(at 40.300000000000004 95.52 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "1k 1206"
+			(at 40.300000000000004 98.02 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_1206_3216Metric_Pad1.30x1.75mm_HandSolder"
+			(at 38.1 96.52 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 38.1 96.52 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 38.1 96.52 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "e310d84b-9453-4818-9a97-fe90d9d5ed42")
+		)
+		(pin "2"
+			(uuid "eb75c30f-5879-464b-bca2-35fd46a50e27")
+		)
+		(instances
+			(project "vnl_board"
+				(path "/a4a5c8bd-7a5c-42a4-abdc-64bbae9dd258"
+					(reference "R27")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 38.1 92.71) (xy 38.1 90.17)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4f3da6d6-1357-476d-98ef-7fd1d522b82a")
+	)
+	(wire
+		(pts
+			(xy 38.1 100.33) (xy 38.1 102.86999999999999)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "383e957c-e722-474f-ac7a-78a3f2363731")
+	)
+	(label "KEY_RAW"
+		(at 38.1 90.17 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "e593b353-9677-4027-b1b8-349dd53c2871")
+	)
+	(label "BATT_LAMP"
+		(at 38.1 102.86999999999999 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "9a0dd186-c8b4-4eb8-a17b-7d96db8898b7")
+	)
+	(label "BATT_LAMP"
+		(at 30.48 76.2 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "401224d9-1d9b-4caa-bd9b-b1b784479051")
 	)
 	(sheet_instances
 		(path "/"

@@ -86,6 +86,7 @@ From the bench ([plan.md](plan.md#3-esp32-s3-firmware-stage-1-done),
 | CAN | Decided | SN65HVD230 (3.3 V), Rs pin on a GPIO, 120 Ω + jumper, CAN TVS | Rs high = standby: hardware "CAN quiet" |
 | J1708 | Decided | 3.3 V RS-485 xcvr (THVD1450 / MAX3485 class), DI = GND, RE = GND, DE = UART TX inverted; 4.7 kΩ bias A up / B down; SAE J1708 RC filter; SM712 TVS | Replaces the CD4069 auto-direction chip. Pull-down on DE keeps the bus free at boot |
 | Key sense | Decided | KEY_12V terminal (A:3 line): divider + clamp into an ADC pin | Firmware knows key on/off |
+| Battery lamp | Decided | C:7 (alternator "I") pulled to KEY_12V through 1 kΩ, fixed (not game-controlled) | Lamp off whenever the key is on (PR #33) |
 | Stalk | Decided | 5-pin header for the 4-button board: common = KEY_12V through a 100 mA polyfuse, KEY1-4 → 1 kΩ each → A:6 / A:7 / A:5 / A:4 | Passive, no MCU ([stalk.md](stalk.md#bench-stalk-board)). Buttons dead with key off, as on the bench |
 
 Dropped: key/ACC switches (Lab has a key switch), third air output on B:2,
@@ -98,7 +99,7 @@ seat belt FET, debug headers and test points.
 | J1A Power (4) | 1 | VIN_12V | A:1 feed | Board power in (always-on 12 V) |
 | | 2 | GND | A:2 | Board ground (also the 12 V supply −) |
 | | 3 | KEY_12V | A:3 line | Key sense + stalk common |
-| | 4 | GND | | Spare ground |
+| | 4 | BATT_LAMP | C:7 | 1 kΩ (R27) to KEY_12V: battery lamp off with key on |
 | J1B Data (4) | 1 | CAN1_H | A:15 | CAN |
 | | 2 | CAN1_L | A:16 | CAN |
 | | 3 | J1708_A | A:17 | J1708 |
@@ -202,6 +203,7 @@ Order from DigiKey.
 | Analog | Dual op-amp (fuel sink) | Microchip MCP6002-I/SN | SOIC-8 | 1 |
 | Analog | Fuel sink MOSFET | 2N7002 | SOT-23 | 1 |
 | Key sense | Divider 100 kΩ / 22 kΩ, 3.3 V zener clamp, 100 nF | BZT52C3V3 | SOD-123 | 1 set |
+| Battery lamp | C:7 pull-up | 1 kΩ | 1206 | 1 |
 | Stalk | Polyfuse 0.12 A hold | Bourns MF-NSMF012-2 | 1206 | 1 |
 | Stalk | Series resistors 1 kΩ, 0.25 W | 1 kΩ | 1206 | 4 |
 | Stalk | Header to 4-button board | 1×5, 2.54 mm | THT | 1 |

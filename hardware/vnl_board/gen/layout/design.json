@@ -74,7 +74,7 @@
     "1": "VIN_RAW",
     "2": "GND",
     "3": "KEY_RAW",
-    "4": "GND"
+    "4": "BATT_LAMP"
    }
   },
   "R9": {
@@ -847,6 +847,16 @@
    "pins": {
     "1": "KEY_SENSE",
     "2": "GND"
+   }
+  },
+  "R27": {
+   "value": "1k 1206",
+   "footprint": "Resistor_SMD:R_1206_3216Metric_Pad1.30x1.75mm_HandSolder",
+   "uuid": "397a35d4-8e04-42c3-8f79-8c7d700da65c",
+   "unit": 1,
+   "pins": {
+    "1": "KEY_RAW",
+    "2": "BATT_LAMP"
    }
   }
  }
