@@ -5,7 +5,7 @@ cd /tmp/chk
 /usr/bin/python3 - <<'P'
 import re
 s=open('vnl.dsn').read()
-pw=['VIN_RAW','VIN_F','+12V','BUCK_SW','BUCK_OUT']
+pw=['/VIN_RAW','/VIN_F','+12V','/BUCK_SW','/BUCK_OUT']
 m=re.search(r'\(class kicad_default "" (.*?)\n\s*\(circuit',s,re.S)
 names=m.group(1).split()
 s=s[:m.start(1)]+' '.join(n for n in names if n not in pw)+'\n    '+s[m.end(1):]

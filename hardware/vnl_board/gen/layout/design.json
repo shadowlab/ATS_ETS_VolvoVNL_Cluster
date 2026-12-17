@@ -478,7 +478,7 @@
   },
   "J5": {
    "value": "USB4105-GF-A",
-   "footprint": "Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal",
+   "footprint": "vnl_board:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal",
    "uuid": "7f61c7d2-7bc2-4485-8423-2500817cb1c9",
    "unit": 1,
    "pins": {
@@ -566,7 +566,7 @@
   },
   "U7": {
    "value": "MCP4728-E/UN",
-   "footprint": "Package_SO:MSOP-10_3x3mm_P0.5mm",
+   "footprint": "vnl_board:MSOP-10_3x3mm_P0.5mm",
    "uuid": "8fce36d3-d895-4975-acd5-622aec622ded",
    "unit": 1,
    "pins": {
@@ -725,7 +725,7 @@
   },
   "U4": {
    "value": "ESP32-S3-WROOM-1-N8",
-   "footprint": "RF_Module:ESP32-S3-WROOM-1",
+   "footprint": "vnl_board:ESP32-S3-WROOM-1",
    "uuid": "d542af83-3c0b-4f3f-8fce-60b416a7e522",
    "unit": 1,
    "pins": {

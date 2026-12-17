@@ -1,6 +1,8 @@
 import pcbnew,json,sys
 D=json.load(open('design.json'))
 FP='/usr/share/kicad/footprints/'
+PRJ='/home/user/ats_ets_volvovnl_cluster/hardware/vnl_board/vnl_board'
+SYMNETS={'GND','+3V3','+5V','+12V'}
 MM=pcbnew.FromMM
 B=pcbnew.BOARD()
 # ---- rules (OSH Park 2-layer: 6/6 mil, 10 mil drill, 5 mil ring) ----
@@ -16,7 +18,7 @@ POWER=['VIN_RAW','VIN_F','+12V','BUCK_SW','BUCK_OUT','+5V','VBUS','+3V3','GND','
 nets={}
 def net(n):
     if n not in nets:
-        ni=pcbnew.NETINFO_ITEM(B,n); B.Add(ni); nets[n]=ni
+        ni=pcbnew.NETINFO_ITEM(B,n if n in SYMNETS else '/'+n); B.Add(ni); nets[n]=ni
         if n in POWER: ni.SetNetClass(pw)
     return nets[n]
 # ---- placement (x,y mm, rotation deg) board 100..200 x 100..180 ----
@@ -27,7 +29,7 @@ P={
 'J5':(104.5, 114, -90),'U3':(113, 114, 0),'R3':(110, 121.5, 90),'R4':(113, 121.5, 90),'D4':(120, 114, 0),
 # power input + buck (left middle)
 'F1':(106,158,90),'D1':(112,158,90),'D2':(106,150,90),'C1':(117,158,90),'C2':(120,158,90),
-'U1':(125,152,0),'C3':(128,146,0),'L1':(132,152,0),'R1':(139.5, 146, 0),'C4':(139.5, 148.5, 0),'R2':(139.5, 151, 0),
+'U1':(125,152,180),'C3':(128,146,0),'L1':(132,152,0),'R1':(139.5, 146, 0),'C4':(139.5, 148.5, 0),'R2':(139.5, 151, 0),
 'C5':(138,156,90),'C6':(141,156,90),'D3':(127,158,0),
 # LDO
 'U2':(125,126,0),'C7':(120,126,90),'C8':(130,126,90),'C9':(133,126,90),'C10':(136,126,90),
@@ -49,7 +51,7 @@ P={
 }
 for ref,c in D['comps'].items():
     lib,name=c['footprint'].split(':')
-    f=pcbnew.FootprintLoad(FP+lib+'.pretty',name)
+    f=pcbnew.FootprintLoad((PRJ if lib=='vnl_board' else FP+lib)+'.pretty',name)
     assert f, c['footprint']
     f.SetReference(ref); f.SetValue(c['value'])
     f.SetPath(pcbnew.KIID_PATH('/'+c['uuid']))
@@ -69,7 +71,7 @@ for ref,c in D['comps'].items():
     f.Reference().SetTextSize(pcbnew.VECTOR2I(MM(0.8),MM(0.8))); f.Reference().SetTextThickness(MM(0.12))
 # mounting holes
 for i,(x,y) in enumerate([(104,104),(196,176),(104,176),(196,112)]):
-    h=pcbnew.FootprintLoad(FP+'MountingHole.pretty','MountingHole_3.2mm_M3'); h.SetReference(f'H{i+1}'); B.Add(h); h.SetPosition(pcbnew.VECTOR2I(MM(x),MM(y)))
+    h=pcbnew.FootprintLoad(FP+'MountingHole.pretty','MountingHole_3.2mm_M3'); h.SetReference(f'H{i+1}'); h.SetAttributes(h.GetAttributes()|pcbnew.FP_BOARD_ONLY); B.Add(h); h.SetPosition(pcbnew.VECTOR2I(MM(x),MM(y)))
 # outline
 def line(a,b):
     s=pcbnew.PCB_SHAPE(B); s.SetShape(pcbnew.SHAPE_T_SEGMENT); s.SetStart(pcbnew.VECTOR2I(MM(a[0]),MM(a[1]))); s.SetEnd(pcbnew.VECTOR2I(MM(b[0]),MM(b[1]))); s.SetLayer(pcbnew.Edge_Cuts); s.SetWidth(MM(0.1)); B.Add(s)

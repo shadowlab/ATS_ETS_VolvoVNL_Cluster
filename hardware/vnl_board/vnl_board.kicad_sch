@@ -314,7 +314,7 @@
 					(justify right)
 				)
 			)
-			(property "Footprint" "Package_SO:MSOP-10_3x3mm_P0.5mm"
+			(property "Footprint" "vnl_board:MSOP-10_3x3mm_P0.5mm"
 				(at 0 -15.24 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -4740,7 +4740,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "RF_Module:ESP32-S3-WROOM-1"
+		(symbol "vnl_board:ESP32-S3-WROOM-1"
 			(exclude_from_sim no)
 			(in_bom yes)
 			(on_board yes)
@@ -4766,7 +4766,7 @@
 					)
 				)
 			)
-			(property "Footprint" "RF_Module:ESP32-S3-WROOM-1"
+			(property "Footprint" "vnl_board:ESP32-S3-WROOM-1"
 				(at 0 2.54 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -19042,7 +19042,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal"
+		(property "Footprint" "vnl_board:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal"
 			(at 490.22 76.2 0)
 			(hide yes)
 			(show_name no)
@@ -20349,7 +20349,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_SO:MSOP-10_3x3mm_P0.5mm"
+		(property "Footprint" "vnl_board:MSOP-10_3x3mm_P0.5mm"
 			(at 167.64 378.46 0)
 			(hide yes)
 			(show_name no)
@@ -23017,7 +23017,7 @@
 		)
 	)
 	(symbol
-		(lib_id "RF_Module:ESP32-S3-WROOM-1")
+		(lib_id "vnl_board:ESP32-S3-WROOM-1")
 		(at 104.14 215.9 0)
 		(unit 1)
 		(body_style 1)
@@ -23049,7 +23049,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "RF_Module:ESP32-S3-WROOM-1"
+		(property "Footprint" "vnl_board:ESP32-S3-WROOM-1"
 			(at 104.14 215.9 0)
 			(hide yes)
 			(show_name no)

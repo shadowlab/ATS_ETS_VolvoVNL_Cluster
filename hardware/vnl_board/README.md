@@ -16,6 +16,7 @@ Parts: [docs/board_bom.csv](../../docs/board_bom.csv).
   silkscreen overlaps left. Review the routing before ordering.
 - `vnl_board.kicad_pro`: rules and net classes (Power = VIN_RAW, VIN_F,
   +12V, BUCK_SW, BUCK_OUT).
+- `vnl_board.pretty/` + `fp-lib-table`: project footprint library. ESP32 (thermal vias 0.3 mm drill; KiCad's are 0.2 mm, below OSH Park's minimum), MSOP-10 (no 0.2 mm local clearance override), USB-C (solid ground pads). Keep them next to the project so "Update footprints" uses these.
 - `renders/`: top and bottom copper.
 - `gen/`: scripts that wrote the first schematic and layout. Don't
   regenerate: edit in KiCad from now on.
