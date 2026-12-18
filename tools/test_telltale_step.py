@@ -62,6 +62,12 @@ class TestPlan(unittest.TestCase):
         with self.assertRaises(ValueError):
             ts.parse_frame("C FF02/9:11:00")
 
+    def test_pdu1_destination(self):
+        self.assertEqual(ts.parse_frame("C 0103:05:7D").payload[0].arbitration_id, 0x18010305)
+        self.assertEqual(ts.parse_frame("C 0100:05:7D").payload[0].arbitration_id, 0x1801FF05)
+        self.assertEqual(ts.parse_frame("C EF17:03:00").payload[0].arbitration_id, 0x18EF1703)
+        self.assertEqual(ts.parse_frame("C FF17:03:00").payload[0].arbitration_id, 0x18FF1703)
+
     def test_bad_line(self):
         with self.assertRaises(ValueError):
             ts.parse_plan(["x | Q 12"])
