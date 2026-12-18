@@ -1,0 +1,5 @@
+(version 1)
+# Pads inside one IC sit at the part's own pin pitch (0.5 mm MSOP: 0.15-0.2 mm gaps).
+(rule "same footprint pads"
+  (condition "A.Type == 'Pad' && B.Type == 'Pad' && A.Parent == B.Parent")
+  (constraint clearance (min 0.15mm)))
