@@ -29,7 +29,7 @@ Qty,Manufacturer,MPN,Description,Alternate MPN,Note
 2,Stackpole,RMCF0805FT100K,R 100k 1% 0805 (R1 R20),Yageo RC0805FR-07100KL,Yageo was 0 stock
 1,Stackpole,RMCF0805FT12K4,R 12.4k 1% 0805 (R2),Yageo RC0805FR-0712K4L,Yageo was 0 stock
 2,Stackpole,RMCF0805FT5K10,R 5.1k 1% 0805 (R3 R4 USB CC),Yageo RC0805FR-075K1L,Yageo was 0 stock
-8,Yageo,RC0805FR-0710KL,R 10k 1% 0805 (R5 R6 R7 R9 R12-R15),,
+9,Yageo,RC0805FR-0710KL,R 10k 1% 0805 (R5 R6 R7 R9 R12-R15 R28),,
 2,Yageo,RC0805FR-074K7L,R 4.7k 1% 0805 (R10 R11 J1708 bias),,
 2,Yageo,RC0805FR-071KL,R 1k 1% 0805 (R16 R17 air),,
 1,Stackpole,RMCF0805FT100R,R 100 1% 0805 (R18 fuel gate),Yageo RC0805FR-07100RL,Yageo was 0 stock
@@ -44,4 +44,5 @@ Qty,Manufacturer,MPN,Description,Alternate MPN,Note
 1,KEMET,C0805C750J5GACTU,C 75pF 50V C0G 0805 (C4 buck feed-forward),,Samsung MPN not found at DigiKey
 2,Samsung,CL31A106KAHNNNE,C 10uF 25V X5R 1206 (C1 C8),,
 3,Samsung,CL31A226KAHNNNE,C 22uF 25V X5R 1206 (C5 C6 C9),,
-1,Sullins,PRPC040SAAN-RC,Pin header 1x40 2.54 mm breakaway (J6 stalk 1x5),,
+1,Sullins,PRPC040SAAN-RC,Pin header 1x40 2.54 mm breakaway (J6 stalk 1x5, JP2 1x2),,
+1,Sullins,QPC02SXGN-RC,Jumper shunt 2.54 mm (JP2 air link),,JP2 header pins: break 2 off the PRPC040SAAN-RC strip

@@ -78,6 +78,7 @@ From the bench ([plan.md](plan.md#3-esp32-s3-firmware-stage-1-done),
 | Analog | Decided | 3× MCP4725 (SOT-23-6) at VDD 5 V (ref = VDD), BSS138 I2C shifter. U7 0x60 (A0T, A0 low), U9 0x61 (A0T, A0 high), U10 0x62 (A1T, A0 low) | [analog.md](analog.md#drive-hardware) |
 | Air out | Decided | U7 → 1 kΩ → B:13 front air, U9 → 1 kΩ → B:14 rear air | Drives the two air needles from the game |
 | Fuel out | Decided | MCP6002 at 5 V, B:3 on +in, U10 on −in, drives 2N7002 gate; drain B:3, source B:1 | Polarity per PR #16 |
+| Air link | Decided | JP2 2-pin header + shunt on GPIO10 (10 kΩ pull-up, shunt to GND) | Shunt on: firmware writes the front air value to both air DACs (ATS has one air value). Open: each gauge gets its own value |
 | Terminals | Decided | 3.81 mm pluggable, right-angle PCB headers + plugs | Labels = cluster pin numbers |
 | Seat belt | Decided | C:3 tied to ground (belt latched), always | Lamp off at any speed; GND position on J2 |
 | Status LED | Decided | OPSCO SKC6812RGBW-WS (5050, RGBW, on hand) on GPIO48, VDD = 5 V rail through a 1N4148W (~4.4 V) | 32-bit GRBW frames: firmware needs the RGBW mode (e.g. NeoPixel `NEO_GRBW`). Check the pin order against its datasheet. Shows: running/no game data, all good, key off (CAN quiet), fault (bus-off, cluster silent, PC link lost) |
@@ -127,6 +128,7 @@ CAN and J1708 RX keep the current firmware pins.
 | 5 | CAN_RX | CAN |
 | 8 | I2C_SDA (3.3 V side) | Analog |
 | 9 | I2C_SCL (3.3 V side) | Analog |
+| 10 | AIR_LINK (JP2, low = front air drives both) | Analog |
 | 15 | CAN_RS (high = standby) | CAN |
 | 17 | J1708_DE (UART1 TX, inverted) | J1708 |
 | 18 | J1708_RX (UART1 RX) | J1708 |

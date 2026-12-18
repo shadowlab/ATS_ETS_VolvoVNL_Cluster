@@ -13,7 +13,7 @@
   },
   "Q1": {
    "value": "BSS138",
-   "footprint": "vnl_board:SOT-23",
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
    "uuid": "0233286a-0724-42fb-a992-3e0fba50c0c1",
    "unit": 1,
    "pins": {
@@ -109,7 +109,7 @@
   },
   "U5": {
    "value": "SN65HVD230DR",
-   "footprint": "vnl_board:SOIC-8_3.9x4.9mm_P1.27mm",
+   "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
    "uuid": "1b3d8ba6-5b7f-45f7-ad6d-a59b5256251c",
    "unit": 1,
    "pins": {
@@ -190,7 +190,7 @@
   },
   "D6": {
    "value": "SM712.TCT",
-   "footprint": "vnl_board:SOT-23",
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
    "uuid": "30d46920-d9a5-4f5f-8484-0aa5c0332e10",
    "unit": 1,
    "pins": {
@@ -209,9 +209,19 @@
     "2": "CAN_TERM"
    }
   },
+  "R27": {
+   "value": "1k 1206",
+   "footprint": "vnl_board:R_1206_3216Metric_Pad1.30x1.75mm_HandSolder",
+   "uuid": "397a35d4-8e04-42c3-8f79-8c7d700da65c",
+   "unit": 1,
+   "pins": {
+    "1": "KEY_RAW",
+    "2": "BATT_LAMP"
+   }
+  },
   "D9": {
    "value": "SKC6812RGBW-WS",
-   "footprint": "vnl_board:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm",
+   "footprint": "LED_SMD:LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm",
    "uuid": "3989007f-d062-4684-98a4-a5d1c1cc5756",
    "unit": 1,
    "pins": {
@@ -284,7 +294,7 @@
   },
   "U3": {
    "value": "USBLC6-2SC6",
-   "footprint": "vnl_board:SOT-23-6",
+   "footprint": "Package_TO_SOT_SMD:SOT-23-6",
    "uuid": "468f771b-0ec7-4db7-bdc0-d40d012d3044",
    "unit": 1,
    "pins": {
@@ -348,7 +358,7 @@
   },
   "Q3": {
    "value": "2N7002LT1G",
-   "footprint": "vnl_board:SOT-23",
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
    "uuid": "54a3ec50-9f6a-4be2-8292-74402cab3d0b",
    "unit": 1,
    "pins": {
@@ -432,7 +442,7 @@
   },
   "U6": {
    "value": "THVD1450DR",
-   "footprint": "vnl_board:SOIC-8_3.9x4.9mm_P1.27mm",
+   "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
    "uuid": "788406ee-cfcc-4c00-858c-2cb0d468cfa7",
    "unit": 1,
    "pins": {
@@ -523,7 +533,7 @@
   },
   "Q2": {
    "value": "BSS138",
-   "footprint": "vnl_board:SOT-23",
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
    "uuid": "80a2f8a5-9897-4c1f-8239-e7acfb71c78c",
    "unit": 1,
    "pins": {
@@ -534,7 +544,7 @@
   },
   "U2": {
    "value": "AP2112K-3.3TRG1",
-   "footprint": "vnl_board:SOT-23-5",
+   "footprint": "Package_TO_SOT_SMD:SOT-23-5",
    "uuid": "8145b4d3-8784-414c-a728-9778c33f2670",
    "unit": 1,
    "pins": {
@@ -604,6 +614,26 @@
     "2": "GND"
    }
   },
+  "C20": {
+   "value": "100nF",
+   "footprint": "vnl_board:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder",
+   "uuid": "983ae858-8564-4072-8299-165b324d0c11",
+   "unit": 1,
+   "pins": {
+    "1": "+5V",
+    "2": "GND"
+   }
+  },
+  "C21": {
+   "value": "100nF",
+   "footprint": "vnl_board:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder",
+   "uuid": "9c2ebcdb-89ae-435d-8ed7-a7b0c0a2c363",
+   "unit": 1,
+   "pins": {
+    "1": "+5V",
+    "2": "GND"
+   }
+  },
   "C18": {
    "value": "100nF",
    "footprint": "vnl_board:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder",
@@ -634,6 +664,20 @@
     "2": "VBUS"
    }
   },
+  "U7": {
+   "value": "MCP4725A0T-E/CH",
+   "footprint": "Package_TO_SOT_SMD:SOT-23-6",
+   "uuid": "aa0ad71b-21c4-4332-8c2c-b7f9b5750f06",
+   "unit": 1,
+   "pins": {
+    "1": "DAC_A",
+    "2": "GND",
+    "3": "+5V",
+    "4": "SDA_5V",
+    "5": "SCL_5V",
+    "6": "GND"
+   }
+  },
   "R12": {
    "value": "10k",
    "footprint": "vnl_board:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
@@ -642,6 +686,20 @@
    "pins": {
     "1": "+3V3",
     "2": "SDA_3V3"
+   }
+  },
+  "U10": {
+   "value": "MCP4725A1T-E/CH",
+   "footprint": "Package_TO_SOT_SMD:SOT-23-6",
+   "uuid": "ab248d4b-0ca7-4664-b9c6-12deed800b10",
+   "unit": 1,
+   "pins": {
+    "1": "FUEL_SET",
+    "2": "GND",
+    "3": "+5V",
+    "4": "SDA_5V",
+    "5": "SCL_5V",
+    "6": "GND"
    }
   },
   "C14": {
@@ -686,7 +744,7 @@
   },
   "U1": {
    "value": "TPS54202DDCR",
-   "footprint": "vnl_board:SOT-23-6",
+   "footprint": "Package_TO_SOT_SMD:SOT-23-6",
    "uuid": "c3971411-f0c9-443c-be1a-4354c1b09311",
    "unit": 1,
    "pins": {
@@ -725,6 +783,7 @@
     "13": "USB_DN",
     "14": "USB_DP",
     "17": "SCL_3V3",
+    "18": "AIR_LINK",
     "25": "LED_DIO",
     "27": "IO0",
     "39": "KEY_SENSE",
@@ -734,7 +793,7 @@
   },
   "D5": {
    "value": "PESD1CAN,215",
-   "footprint": "vnl_board:SOT-23",
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
    "uuid": "d7ec993a-d8cb-4b2d-ac0b-b64576a265af",
    "unit": 1,
    "pins": {
@@ -793,6 +852,20 @@
     "2": "GND"
    }
   },
+  "U9": {
+   "value": "MCP4725A0T-E/CH",
+   "footprint": "Package_TO_SOT_SMD:SOT-23-6",
+   "uuid": "e9896e8a-22f4-4d83-a3c8-56b6b098e211",
+   "unit": 1,
+   "pins": {
+    "1": "DAC_B",
+    "2": "GND",
+    "3": "+5V",
+    "4": "SDA_5V",
+    "5": "SCL_5V",
+    "6": "+5V"
+   }
+  },
   "C17": {
    "value": "10nF",
    "footprint": "vnl_board:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder",
@@ -833,75 +906,23 @@
     "2": "GND"
    }
   },
-  "R27": {
-   "value": "1k 1206",
-   "footprint": "vnl_board:R_1206_3216Metric_Pad1.30x1.75mm_HandSolder",
-   "uuid": "397a35d4-8e04-42c3-8f79-8c7d700da65c",
+  "R28": {
+   "value": "10k",
+   "footprint": "vnl_board:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
+   "uuid": "993c512e-08e0-4790-8ced-3220d87b225d",
    "unit": 1,
    "pins": {
-    "1": "KEY_RAW",
-    "2": "BATT_LAMP"
+    "1": "+3V3",
+    "2": "AIR_LINK"
    }
   },
-  "U7": {
-   "value": "MCP4725A0T-E/CH",
-   "footprint": "vnl_board:SOT-23-6",
-   "uuid": "aa0ad71b-21c4-4332-8c2c-b7f9b5750f06",
+  "JP2": {
+   "value": "AIR LINK",
+   "footprint": "vnl_board:PinHeader_1x02_P2.54mm_Vertical",
+   "uuid": "6aedddcb-0b73-4880-ad1b-b3da008851dd",
    "unit": 1,
    "pins": {
-    "1": "DAC_A",
-    "2": "GND",
-    "3": "+5V",
-    "4": "SDA_5V",
-    "5": "SCL_5V",
-    "6": "GND"
-   }
-  },
-  "U9": {
-   "value": "MCP4725A0T-E/CH",
-   "footprint": "vnl_board:SOT-23-6",
-   "uuid": "e9896e8a-22f4-4d83-a3c8-56b6b098e211",
-   "unit": 1,
-   "pins": {
-    "1": "DAC_B",
-    "2": "GND",
-    "3": "+5V",
-    "4": "SDA_5V",
-    "5": "SCL_5V",
-    "6": "+5V"
-   }
-  },
-  "U10": {
-   "value": "MCP4725A1T-E/CH",
-   "footprint": "vnl_board:SOT-23-6",
-   "uuid": "ab248d4b-0ca7-4664-b9c6-12deed800b10",
-   "unit": 1,
-   "pins": {
-    "1": "FUEL_SET",
-    "2": "GND",
-    "3": "+5V",
-    "4": "SDA_5V",
-    "5": "SCL_5V",
-    "6": "GND"
-   }
-  },
-  "C20": {
-   "value": "100nF",
-   "footprint": "vnl_board:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder",
-   "uuid": "983ae858-8564-4072-8299-165b324d0c11",
-   "unit": 1,
-   "pins": {
-    "1": "+5V",
-    "2": "GND"
-   }
-  },
-  "C21": {
-   "value": "100nF",
-   "footprint": "vnl_board:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder",
-   "uuid": "9c2ebcdb-89ae-435d-8ed7-a7b0c0a2c363",
-   "unit": 1,
-   "pins": {
-    "1": "+5V",
+    "1": "AIR_LINK",
     "2": "GND"
    }
   }

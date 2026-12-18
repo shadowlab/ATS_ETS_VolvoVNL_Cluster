@@ -11,6 +11,51 @@
 		(company "ATS_ETS_VolvoVNL_Cluster")
 	)
 	(lib_symbols
+		(symbol "Connector_Generic:Conn_01x02" (pin_names (offset 1.016) hide) (in_bom yes) (on_board yes)
+    (property "Reference" "J" (at 0 2.54 0)
+      (effects (font (size 1.27 1.27)))
+    )
+    (property "Value" "Conn_01x02" (at 0 -5.08 0)
+      (effects (font (size 1.27 1.27)))
+    )
+    (property "Footprint" "" (at 0 0 0)
+      (effects (font (size 1.27 1.27)) hide)
+    )
+    (property "Datasheet" "~" (at 0 0 0)
+      (effects (font (size 1.27 1.27)) hide)
+    )
+    (property "ki_keywords" "connector" (at 0 0 0)
+      (effects (font (size 1.27 1.27)) hide)
+    )
+    (property "ki_description" "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)" (at 0 0 0)
+      (effects (font (size 1.27 1.27)) hide)
+    )
+    (property "ki_fp_filters" "Connector*:*_1x??_*" (at 0 0 0)
+      (effects (font (size 1.27 1.27)) hide)
+    )
+    (symbol "Conn_01x02_1_1"
+      (rectangle (start -1.27 -2.413) (end 0 -2.667)
+        (stroke (width 0.1524) (type default))
+        (fill (type none))
+      )
+      (rectangle (start -1.27 0.127) (end 0 -0.127)
+        (stroke (width 0.1524) (type default))
+        (fill (type none))
+      )
+      (rectangle (start -1.27 1.27) (end 1.27 -3.81)
+        (stroke (width 0.254) (type default))
+        (fill (type background))
+      )
+      (pin passive line (at -5.08 0 0) (length 3.81)
+        (name "Pin_1" (effects (font (size 1.27 1.27))))
+        (number "1" (effects (font (size 1.27 1.27))))
+      )
+      (pin passive line (at -5.08 -2.54 0) (length 3.81)
+        (name "Pin_2" (effects (font (size 1.27 1.27))))
+        (number "2" (effects (font (size 1.27 1.27))))
+      )
+    )
+  )
 		(symbol "Amplifier_Operational:MCP6002-xSN"
 			(pin_names
 				(offset 0.127)
@@ -7987,10 +8032,6 @@
 	(no_connect
 		(at 88.9 203.2)
 		(uuid "54413480-e32b-4d58-9ff4-d17c4a2b0d53")
-	)
-	(no_connect
-		(at 88.9 223.52)
-		(uuid "60bcd6d7-5f91-4a6f-88ef-ddbd7970e5c0")
 	)
 	(no_connect
 		(at 391.16 71.12)
@@ -27256,6 +27297,416 @@
 				)
 			)
 		)
+	)
+	(wire
+		(pts
+			(xy 88.9 223.52) (xy 86.36 223.52)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f18b1b81-be7b-4a6e-9d52-b5825fb8fc04")
+	)
+	(label "AIR_LINK"
+		(at 86.36 223.52 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "46b6106e-1f3a-4b82-8c72-82267d0e7df8")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 160.02 462.28 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "993c512e-08e0-4790-8ced-3220d87b225d")
+		(property "Reference" "R28"
+			(at 162.22 461.28 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "10k"
+			(at 162.22 463.78 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "vnl_board:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
+			(at 160.02 462.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 160.02 462.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 160.02 462.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "f629e32d-4c40-411b-a10c-4f8d6f45e68a")
+		)
+		(pin "2"
+			(uuid "f919f511-6695-45ef-95d0-8cf95235127d")
+		)
+		(instances
+			(project "vnl_board"
+				(path "/a4a5c8bd-7a5c-42a4-abdc-64bbae9dd258"
+					(reference "R28")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 160.02 458.46999999999997) (xy 160.02 455.92999999999995)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "65d60b11-b3ab-44b1-baea-2b9069e88988")
+	)
+	(symbol
+		(lib_id "power:+3V3")
+		(at 160.02 455.93 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "10471598-83f5-4323-814d-cf76a26c45b3")
+		(property "Reference" "#PWR231"
+			(at 160.02 455.93 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+3V3"
+			(at 160.02 452.43 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 160.02 455.93 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 160.02 455.93 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+3V3\""
+			(at 160.02 455.93 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "1c11e202-859c-4c37-be04-fea0628f667f")
+		)
+		(instances
+			(project "vnl_board"
+				(path "/a4a5c8bd-7a5c-42a4-abdc-64bbae9dd258"
+					(reference "#PWR231")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 160.02 466.09) (xy 160.02 468.63)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "39766d36-5a36-4c8e-9e7b-d27ea27aa3c1")
+	)
+	(label "AIR_LINK"
+		(at 160.02 468.63 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "f179f146-cc7d-4970-91d2-49bf27cc5224")
+	)
+	(symbol
+		(lib_id "Connector_Generic:Conn_01x02")
+		(at 172.72 469.9 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "6aedddcb-0b73-4880-ad1b-b3da008851dd")
+		(property "Reference" "JP2"
+			(at 175.26 469.9 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "AIR LINK"
+			(at 175.26 472.44 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "vnl_board:PinHeader_1x02_P2.54mm_Vertical"
+			(at 172.72 469.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Datasheet" ""
+			(at 172.72 469.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Description" "Shunt on = front air value drives both air gauges"
+			(at 172.72 469.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "1"
+			(uuid "9a7ffe5e-187a-4383-946c-031d302e055d")
+		)
+		(pin "2"
+			(uuid "4645fc78-235a-447d-95f7-8b73f454d9df")
+		)
+		(instances
+			(project "vnl_board"
+				(path "/a4a5c8bd-7a5c-42a4-abdc-64bbae9dd258"
+					(reference "JP2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 167.64 469.9) (xy 165.1 469.9)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fe7f6554-3a06-4858-b9ed-98c6c6117b6b")
+	)
+	(label "AIR_LINK"
+		(at 165.1 469.9 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "1b7900da-8188-437d-b67b-3a7fbaa00cf6")
+	)
+	(wire
+		(pts
+			(xy 167.64 472.44) (xy 165.1 472.44)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e5c41eaf-7a3e-4234-b8ba-f86dc9f214cc")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 165.1 472.44 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "f960c73d-522f-4170-ae8f-c8ab8c24b6a7")
+		(property "Reference" "#PWR232"
+			(at 165.1 472.44 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 165.1 475.94 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 165.1 472.44 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 165.1 472.44 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 165.1 472.44 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "d1364186-53da-43fc-9c94-04115c60448b")
+		)
+		(instances
+			(project "vnl_board"
+				(path "/a4a5c8bd-7a5c-42a4-abdc-64bbae9dd258"
+					(reference "#PWR232")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(text "AIR LINK: shunt on JP2 = firmware copies the front air value to both air gauges (GPIO10 low). Open = each gauge on its own value."
+		(exclude_from_sim no)
+		(at 152.4 480.06 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "0fe84b52-964a-48b0-97b6-2e7eb3d4f348")
 	)
 	(sheet_instances
 		(path "/"
