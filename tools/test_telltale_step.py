@@ -120,6 +120,13 @@ class TestRunner(unittest.TestCase):
         self.assertGreater(times[-1] - times[0], 0.9)
         self.r.stop()
 
+    def test_spread_across_lines(self):
+        self.r.step([ts.parse_frame(f"C EF17:03,05:{b:02X} 00 @1") for b in range(32)])
+        times = sorted(e[1] for e in self.can.sched.entries if e[0].startswith("step"))
+        self.assertEqual(len(times), 64)
+        self.assertGreater(times[-1] - times[0], 0.9)
+        self.r.stop()
+
     def test_frames_written(self):
         self.r.step([ts.parse_frame("J 90 46 80")])
         time.sleep(0.3)

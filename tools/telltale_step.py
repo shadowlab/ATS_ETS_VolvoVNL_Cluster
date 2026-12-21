@@ -240,6 +240,7 @@ class Runner:
             self._start_locked(frames, tag)
 
     def _start_locked(self, frames, tag):
+        by_period = {}   # all CAN frames of a step with the same period are spread together, not line by line
         for i, f in enumerate(frames):
             if f.kind == "J":
                 for b in self.background:
@@ -255,8 +256,10 @@ class Runner:
                 names = [f"{tag} {i}.{k}" for k in range(len(f.payload))]
                 for name, m in zip(names, f.payload):
                     self.can.set(name, f.period, m)
-                self._spread(names, f.period)
+                by_period.setdefault(f.period, []).extend(names)
             self.active.append((f, tag, i))
+        for period, names in by_period.items():
+            self._spread(names, period)
 
     def _spread(self, names, period):
         """Spread many frames of one period evenly over it, so the adapter never gets a burst of hundreds."""
