@@ -29,7 +29,8 @@ per line:
 J is a J1708 frame (MID then data, hex, checksum added). C is a CAN frame
 PGN:SA:DATA; PGN and SA may be lists and ranges (FF00-FF3F:00,03,0B:55) to
 send every combination at once, spread over the period. PGN/3 sends at priority 3
-(default 6; the real VECU sends FF02, FF2B and FF3C at 3, IDs 0CFFxx11). @seconds sets the period. A step frame with the same
+(default 6; the real VECU sends FF02, FF2B and FF3C at 3, IDs 0CFFxx11). A PDU1 PGN (below F000) with a
+nonzero low byte goes to that address (0103 = TC1 to 03, EF17 = to 17); with 00 it goes to FF. @seconds sets the period. A step frame with the same
 MID+PID, or the same PGN+SA, as a background frame replaces it during the step.
 
     after: J 90 46 00          frames sent for --after seconds (or one full round) after each step
@@ -99,11 +100,20 @@ def parse_frame(text, default_period=0.1):
             payload = can_send.parse_hex(data)
         except ValueError:
             raise ValueError(f"expected PGN[/priority]:SA:DATA in hex (PGN and SA may be lists and ranges), got {text!r}")
-        msgs = [can_wake.build_message(pgn, sa, payload, priority=priority) for pgn in pgns for sa in sas]
+        # PDU1 PGN (PF below F0) with a nonzero low byte: that byte is the destination (0103 = TC1 to SA 03).
+        msgs = [can_wake.build_message(pgn, sa, payload, da=pdu1_dest(pgn), priority=priority)
+                for pgn in pgns for sa in sas]
         if not msgs:
             raise ValueError(f"no frames in {text!r}")
         return Frame("C", ("C", tuple(pgns), tuple(sas)), msgs, period, text)
     raise ValueError(f"frame must start with J or C: {text!r}")
+
+
+def pdu1_dest(pgn):
+    """Destination for a PDU1 PGN written with its DA in the low byte (EF17 = to 17); global otherwise."""
+    if (pgn >> 8) & 0xFF < 0xF0 and pgn & 0xFF:
+        return pgn & 0xFF
+    return j1939.GLOBAL
 
 
 def hex_list(text):
@@ -230,6 +240,7 @@ class Runner:
             self._start_locked(frames, tag)
 
     def _start_locked(self, frames, tag):
+        by_period = {}   # all CAN frames of a step with the same period are spread together, not line by line
         for i, f in enumerate(frames):
             if f.kind == "J":
                 for b in self.background:
@@ -245,8 +256,10 @@ class Runner:
                 names = [f"{tag} {i}.{k}" for k in range(len(f.payload))]
                 for name, m in zip(names, f.payload):
                     self.can.set(name, f.period, m)
-                self._spread(names, f.period)
+                by_period.setdefault(f.period, []).extend(names)
             self.active.append((f, tag, i))
+        for period, names in by_period.items():
+            self._spread(names, period)
 
     def _spread(self, names, period):
         """Spread many frames of one period evenly over it, so the adapter never gets a burst of hundreds."""

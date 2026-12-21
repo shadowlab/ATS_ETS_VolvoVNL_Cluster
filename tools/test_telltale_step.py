@@ -62,6 +62,12 @@ class TestPlan(unittest.TestCase):
         with self.assertRaises(ValueError):
             ts.parse_frame("C FF02/9:11:00")
 
+    def test_pdu1_destination(self):
+        self.assertEqual(ts.parse_frame("C 0103:05:7D").payload[0].arbitration_id, 0x18010305)
+        self.assertEqual(ts.parse_frame("C 0100:05:7D").payload[0].arbitration_id, 0x1801FF05)
+        self.assertEqual(ts.parse_frame("C EF17:03:00").payload[0].arbitration_id, 0x18EF1703)
+        self.assertEqual(ts.parse_frame("C FF17:03:00").payload[0].arbitration_id, 0x18FF1703)
+
     def test_bad_line(self):
         with self.assertRaises(ValueError):
             ts.parse_plan(["x | Q 12"])
@@ -111,6 +117,13 @@ class TestRunner(unittest.TestCase):
         self.r.step([ts.parse_frame("C FF00-FF3F:00,03:55 @1")])
         times = sorted(e[1] for e in self.can.sched.entries if e[0].startswith("step"))
         self.assertEqual(len(times), 128)
+        self.assertGreater(times[-1] - times[0], 0.9)
+        self.r.stop()
+
+    def test_spread_across_lines(self):
+        self.r.step([ts.parse_frame(f"C EF17:03,05:{b:02X} 00 @1") for b in range(32)])
+        times = sorted(e[1] for e in self.can.sched.entries if e[0].startswith("step"))
+        self.assertEqual(len(times), 64)
         self.assertGreater(times[-1] - times[0], 0.9)
         self.r.stop()
 

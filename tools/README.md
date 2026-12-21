@@ -20,7 +20,8 @@ PC-side scripts for the bench. Install with `pip install -r requirements.txt`
 | `telltale_step.py` | Hand test of lamps: heartbeat with the engine FEC0-FEFF fill, `80/90/E8 2C C0` and `88 31 00` in the background (keeps SID 200/201/235 and the ABS lamp clear), sends one plan step at a time (`telltale_plans/`; CAN steps take PGN and SA lists, e.g. `can_groups`, and `PGN/3` for priority 3; `--no-heartbeat` for CAN3), you type what lit; answers in `telltales/<plan>.csv`, resumable |
 | `sweep_watch.py` | J1939 or J1587 sweep, with engine heartbeat and a bus check first; the bus watch and the GPIO41 button catch changes; logs hits ([Sweeps](#sweeps)) |
 | `canbus.py`, `j1939.py`, `j1587.py` | Shared helpers; `canbus.py` opens the CAN adapter, including candleLight on Windows |
-| `test_*.py` | Offline checks: `python -m unittest test_tools test_canbus test_selftest test_j1708_selftest test_la_capture test_sweep_watch test_sweep_crosscheck test_button test_telltale_step test_test_panel` |
+| `tp_probe.py` | Unattended J1939 transport-protocol probe: sends an RTS (EC00) to the cluster per SA and PGN (default FF00-FFFF, EF00, FE00-FEFF; `PDU1` adds PF 00-EE) and logs its answer (CTS + EOM ack, abort reason, or none) to `telltales/tp_probe.csv`; `--bam` broadcasts instead, for watching the dash. Same heartbeat and J1708 background as telltale_step |
+| `test_*.py` | Offline checks: `python -m unittest test_tools test_canbus test_selftest test_j1708_selftest test_la_capture test_sweep_watch test_sweep_crosscheck test_button test_telltale_step test_test_panel test_tp_probe` |
 
 ## Test panel
 
