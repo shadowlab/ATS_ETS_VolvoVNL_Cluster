@@ -18,7 +18,7 @@ Results in [messages.md](messages.md) (bus) and [analog.md](analog.md)
 |---|---|
 | Tach, oil pressure, coolant (engine heartbeat, SA 00) | RNDM gear box: parked, needs a real I-Shift TECU log |
 | Speedometer (FF02 from SA 11, bytes 5-6) | Low-DEF lamp |
-| LCD engine brake level (FF2B from SA 11, byte 2) | Odometer: check whether it counts with FF02 speed |
+| LCD engine brake level (FF2B from SA 11, byte 2) | Odometer: confirm it counts with FF02 speed (the trip meter does) |
 | DEF gauge (FE56 from SA 00) | |
 | Turn signals, high beam, dash lighting (FF25 from SA 37, LCM) | |
 | Fuel and both brake air gauges (analog, ranges measured) | |

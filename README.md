@@ -14,7 +14,8 @@ Simulator   ──────► SimHub     ────► bridge    ───
 > high beam, the LCD engine brake level and most telltales and LCD
 > warnings follow the bus; fuel and air follow analog inputs; the battery lamp
 > is a wired input ([messages.md](docs/messages.md)). Not found: RNDM gear box
-> (parked; needs a real I-Shift TECU log), low-DEF lamp. Odometer unchecked. Out of scope: diff
+> (parked; needs a real I-Shift TECU log), low-DEF lamp. Odometer should
+> count with speed (the trip meter does). Out of scope: diff
 > locks and other wired telltales, hill start assist, reverse lamps.
 
 ## The vehicle ECU

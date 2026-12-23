@@ -13,8 +13,8 @@ against the paid SAE documents.
 | Speedometer | Volvo FF02 (0x0CFF0211) from SA 0x11, bytes 5-6, 1/256 km/h LE; **confirmed** (below). CCVS1 SPN 84 ignored | 84 ignored | Yes |
 | Coolant temperature | ET1 65262 (0xFEEE), SPN 110 | 110 | Yes |
 | Oil pressure | EFL/P1 65263 (0xFEEF), SPN 100 | 100 | Yes |
-| Battery voltage | VEP1 65271 (0xFEF7), SPN 168; LCD readout exists, source (VEP1 or own supply) unconfirmed | 168 | Yes |
-| Odometer | The cluster keeps its own and sends VDHR (0xFEC1) itself; not checked whether it counts with FF02 speed | 245 (sent by the cluster) | Yes |
+| Battery voltage (LCD) | Not a message: the reading matches the bench supply, so the cluster measures its own | n/a | Yes, but the bus can't set it |
+| Odometer | The cluster keeps its own and sends VDHR (0xFEC1) itself. The trip meter counts with FF02 speed (Lab), so the odometer should too | 245 (sent by the cluster) | Yes |
 | DEF level | AT1T1I 65110 (0xFE56), SPN 1761, byte 1 0.4 %/bit; **confirmed, from SA 00 alone** | n/a | Yes (AdBlue) |
 | Parking brake, cruise | Cruise: CCVS1 65265 from SA 0x11, **confirmed** (below) | Parking brake: MID 144 PID 70, **confirmed** (below) | Yes |
 | Check engine / stop lamps | DM1 65226 (0xFECA) from SA 00, lamp bits, **confirmed** (below) | n/a | Partly |
@@ -170,8 +170,7 @@ FF2B byte 2 bits 8-6 (replay, rest of byte 00), 2026-12-07: `010` = "(1)", `011`
 
 - RNDM gear box: PARKED. Blank for every VECU byte (FF2B bytes 1-3, 5, 6; FF3C bytes 1, 5-7), ETC2/ETC1/ETC7 with fills and with real values from SA 03/05/06 (`gear`, `gear2`; `gear6` 2026-12-22), FF00-FFFF and EF17/EFFF from 03/05/06 (fills 00/01/11/44/55/AA), MID 223 (GSCM) and MID 130 presence, PIDs 162/163, all J1587 PIDs pages 1+2 of both, PID 254 to MID 140, TC1 from 05/06 (`gear3`), EF00 to DA 17/FF (`gear4`), every PDU1 PGN to DA 17 (`gear5`), TP RTS/CTS and BAM (`tp_probe.py`, no answer). The cluster never asks MID 130 for anything and logs no transmission-lost fault. Only hit: MID 130 PIDs 00-7F `FF` = retarder temperature (PID 120). Volvo bulletin 431-03 lists "gear selector display information" between the TCM (MID 130) and the cluster ([data_links.md](data_links.md#signals-per-ecu)). Only option left: log a real I-Shift TECU.
 - Low-DEF lamp: not from FE56 levels or SPNs 5245/5246, nor DM1 SPN 1761.
-- Odometer: CCVS1 speed doesn't move it. Check whether it counts with FF02 speed running.
-- Supply voltage: the LCD can show it (Lab, 2026-12-23); whether it reads VEP1 or its own supply is unconfirmed.
+- Odometer: confirm it counts with FF02 speed (the trip meter does). CCVS1 speed doesn't move it.
 - Ask the cluster for Component ID (PGN 0xFEEB) and Software ID (0xFEDA): `can_send.py --pgn EA00 --sa F9 --da 17 --data "EB FE 00" --period 0`.
 
 Out of scope (Lab): wired telltales (diff locks C:10/C:11, switch S08/S09; fifth wheel/lift axle B:28/C:8; air filter C:5; A:21), hill start assist, reverse lamps.
