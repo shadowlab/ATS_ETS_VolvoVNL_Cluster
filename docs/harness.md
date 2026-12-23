@@ -1,15 +1,24 @@
 # Harness connectors
 
-Photos of the mating harness for cluster 21844839-P01, annotated against
-[pinout.md](pinout.md). All three views are from the **wire side** (the
-side the wires enter), with cavity 1 at the top right. The molded cavity
-numbers on connector C agree with this numbering.
+Annotated connector photos for the three modules used on the bench:
+
+- [Cluster](#cluster-harness) 21844839-P01: connectors A, B, C
+- [VECU](#vecu-harness) 21720493-P02: connectors A, B, C
+- [LCM](#lcm-connectors) 20976406-03: connectors A, B, C, D
+
+The cluster and VECU photos show the harness plugs from the **wire side** (the
+side the wires enter). The LCM photos show the pins on the **module side**.
+
+## Cluster harness
+
+Annotated against [pinout.md](pinout.md), with cavity 1 at the top right.
+The molded cavity numbers on connector C agree with this numbering.
 
 Every cavity that the wiring diagram uses has a wire, and every wire sits in
 a cavity the diagram uses. The only surprise was B:23, which turned out to be
 the ACC feed (see below).
 
-## Identifying wires
+### Identifying wires
 
 Nearly every wire is **white with an orange stripe**, so color doesn't tell
 you which pin a wire is. The only exceptions are the CAN pairs on connector A,
@@ -19,7 +28,7 @@ To identify any other wire, read the circuit code printed on its insulation
 (for example `F20A3`, `HB3A1`), or ring it out with a meter from the cavity.
 Do this for A:1, A:2, A:3 and B:23 before the first power-up.
 
-## Connector A (A03A): green, 22 cavities
+### Cluster connector A (A03A): green, 22 cavities
 
 ![Connector A, annotated](images/harness/connector_A.jpg)
 
@@ -43,7 +52,7 @@ Do this for A:1, A:2, A:3 and B:23 before the first power-up.
 
 Empty: A:8, 9, 11, 13, 14, 19, 20.
 
-## Connector B (A03B): green, 30 cavities
+### Cluster connector B (A03B): green, 30 cavities
 
 ![Connector B, annotated](images/harness/connector_B.jpg)
 
@@ -72,7 +81,7 @@ B:23 was missing from the first read of the diagram. Its printed code was
 worn down to the last digits, so it was traced on the diagram: it comes from
 the ACC rail through F02. See "Key position" in [pinout.md](pinout.md).
 
-## Connector C (A03C): blue, 30 cavities
+### Cluster connector C (A03C): blue, 30 cavities
 
 ![Connector C, annotated](images/harness/connector_C.jpg)
 
@@ -94,3 +103,65 @@ Empty: C:1, 2, 4, 6, 9, 12–21, 23, 24, 26–28.
 
 The codes in these tables come from the wiring diagram, not from the photos.
 Most of the printed codes on this harness are worn and hard to read.
+
+## VECU harness
+
+Wire side, cavity 1 at the top right, 15 at the bottom right on the 30-pin
+plugs. Pin functions come from the wiring diagram; the full bench pin table is
+in [vecu_bench.md](vecu_bench.md#vecu-pins).
+
+### VECU connector A: green, 30 cavities
+
+Power, key feeds and ground.
+
+![VECU connector A, annotated](images/harness/vecu_A.jpg)
+
+Empty: A:4, 9, 10, 15, 16, 19, 22, 25, 26, 28.
+
+### VECU connector B: blue, 30 cavities
+
+Speed sensor. B:25 is the ~8 V sensor supply: leave it open, never ground it.
+
+![VECU connector B, annotated](images/harness/vecu_B.jpg)
+
+Empty: B:2, 12, 13, 14, 18, 20, 21, 28, 29, 30.
+
+### VECU connector C: green, 5 cavities
+
+CAN1 (yellow = H, green = L) and J1708 (both wires white/orange).
+
+![VECU connector C, annotated](images/harness/vecu_C.jpg)
+
+Empty: C:3. The green wire is in cavity 5; the white "4" beside the plug in
+the photo is off by one because of the empty cavity.
+
+## LCM connectors
+
+Module side, pins numbered as molded. The harness plug is the mirror image, so
+match each wire by its printed code. The full bench pin table is in
+[lcm_bench.md](lcm_bench.md#lcm-pins).
+
+### LCM connector A
+
+Battery feeds, F58 key feed and ground. On this harness A16 is F17A1 (the
+diagram says F05A1); it is still a battery feed.
+
+![LCM connector A, annotated](images/harness/lcm_A.jpg)
+
+### LCM connector B
+
+Headlamp switch and stalk inputs.
+
+![LCM connector B, annotated](images/harness/lcm_B.jpg)
+
+### LCM connector C
+
+Key feed, CAN1, J1587 and the stalk beam input.
+
+![LCM connector C, annotated](images/harness/lcm_C.jpg)
+
+### LCM connector D
+
+Battery feeds, ground and the output to cluster A:21.
+
+![LCM connector D, annotated](images/harness/lcm_D.jpg)
