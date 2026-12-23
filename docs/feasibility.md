@@ -1,9 +1,9 @@
 # Feasibility
 
-**Short answer: doable.** Getting the main needles moving is the easy part;
-warning lights, turn signals and the driver display are the hard part.
-Expect a moderate-to-hard hobby project: a weekend to get RPM, speed and
-temperature moving, then several weeks of trial and error for the rest.
+**Short answer: doable.** On the bench every needle, the turn signals, high
+beam and most lamps and LCD messages work without the truck's other modules.
+The standard engine gauges were easy; road speed, turn signals and high beam
+are Volvo messages that took logging a real VECU and LCM.
 
 ## Status (December 2026)
 
@@ -12,14 +12,16 @@ temperature moving, then several weeks of trial and error for the rest.
 | Power and ground | A:1 battery (always on), A:2 the only ground, A:3 key-switch feed; A:1 + A:3 wake it, A:3 acts as the key | — |
 | J1939 CAN1 | A:15/A:16, 250 kbit/s; cluster is SA 0x17; bench needs the CANable's 120 Ω | — |
 | J1708/J1587 | A:17/A:18, 9600 baud; cluster is MID 140; VECU, engine and airbag "present" via PID 44 | — |
-| Gauges on the bus | Tach, oil pressure, coolant from SA 00; DEF from FE56; speedometer from VECU FF02 (SA 11) | Odometer, gear display (FF2B byte 2, in progress) |
-| Analog gauges | Fuel and both brake air gauges mapped ([analog.md](analog.md)) | Build the MCP4728 drive |
-| Telltales and display | Most lamps and LCD warnings mapped ([messages.md](messages.md)) | Turn signals, high beam, battery, low-DEF, diff locks |
+| Gauges on the bus | Tach, oil pressure, coolant from SA 00; DEF from FE56; speedometer from VECU FF02 (SA 11) | Odometer (trip meter seems to count with speed; not confirmed) |
+| Analog gauges | Fuel and both brake air gauges mapped ([analog.md](analog.md)) | Build the drive (driver board, PR #32) |
+| Telltales and display | Turn signals, high beam, dash lighting (LCM FF25, SA 37), LCD engine brake level (FF2B), battery lamp (wired, C:7), most other lamps and LCD warnings ([messages.md](messages.md)) | Low-DEF lamp; RNDM gear box (parked) |
 | CAN3 | Radio, LECM, steering wheel module | Not needed for gauges |
 
-What's left survived every J1587 and blind J1939 sweep. A real VECU was
-logged and its frames replayed with one byte swept at a time; that found road
-speed and the gear/PTO LCD field, and is the method for the rest.
+Blind sweeps found the standard lamps; logging a real module found the
+rest: the VECU gave road speed and the LCD engine brake level, the LCM gave
+turn signals and high beam. The RNDM gear box would need the same with a real
+I-Shift TECU, which costs too much for this project. Diff locks and other
+wired telltales, hill start assist and reverse lamps are out of scope.
 
 Full pin tables: [pinout.md](pinout.md). Parts: [parts.md](parts.md).
 
@@ -59,8 +61,8 @@ the 2011–2013 VNL wiring diagram (bridgeplan 21849527, sheets BA and BB).
   (ESP32 + CAN + SimHub), and a VW Constellation truck cluster on xsimulator
   that drives the steppers directly.
 - **No real truck to capture from.** Messages are found by listening first,
-  then sweeping; VECU frames by logging a used VECU on the bench and
-  replaying them. See [sweep_plan.md](sweep_plan.md).
+  then sweeping; VECU and LCM frames by logging used modules on the bench
+  and replaying them. See [sweep_plan.md](sweep_plan.md).
 
 ## Hardware
 
@@ -70,14 +72,14 @@ the 2011–2013 VNL wiring diagram (bridgeplan 21849527, sheets BA and BB).
 | CAN1 transceiver | SN65HVD230 module |
 | J1708 transceiver | XY-485 (auto direction, 4.7 kΩ bias already fitted; remove R9) |
 | Sniffing | CANable 2.0 with python-can; 8-channel logic analyzer for J1708 |
-| Reference | Used VECU 21720493-P02, logged once; not needed to drive the cluster |
+| Reference | Used VECU 21720493-P02 and LCM 20976406-03, logged once; not needed to drive the cluster |
 | Spare | ESP32-CAN-X2, for CAN3 or as a second sniffer |
-| Analog stand-ins | MCP4728 DAC; op-amp + MOSFET sink buffer for fuel |
+| Analog stand-ins | DAC (3× MCP4725 on the driver board); op-amp + MOSFET sink buffer for fuel |
 
 **Cost so far:** about $241 for the cluster and harness, plus about $60 for
-the transceivers, CANable and logic analyzer, plus the used VECU. Only the DAC and fuel buffer
-(about $12) remain, so the whole build lands around **$310 to $320**, well
-under the original $360 to $650 estimate.
+the transceivers, CANable and logic analyzer, plus the used VECU and LCM
+(prices not recorded). Left to pay for: the driver board and its parts
+(PR #32).
 
 ## ATS side
 
@@ -93,18 +95,16 @@ beams and backlight.
 |---|---|---|---|
 | 1. Bench power | Cluster wakes | Easy | Done |
 | 2. Listen | Log what the cluster sends on CAN1 and J1708, including requests | Easy | Done |
-| 3. Standard J1939 | Tach, speedo, coolant, oil, voltage move | Moderate | Done; speedo needed Volvo FF02 |
+| 3. Standard J1939 | Tach, speedo, coolant, oil move | Moderate | Done; speedo needed Volvo FF02 |
 | 4. J1587 and VECU | VECU lost fault (SID 201) cleared | Moderate to hard | Done (`90 2C C0`) |
 | 5. Analog gauges | Fuel and air pressure needles | Moderate | Mapped; drive hardware to build |
-| 6. Telltales and display | Blinkers, high beam, warnings, display pages | Hard | Most mapped; gear display in progress; blinkers, high beam and a few lamps open |
-| 7. ESP32-S3 bridge | Drives the cluster on its own | Moderate | Stage 1 (J1708 bridge) done |
+| 6. Telltales and display | Blinkers, high beam, warnings, display pages | Hard | Done except the low-DEF lamp and RNDM box |
+| 7. ESP32-S3 bridge | Drives the cluster on its own | Moderate | Stage 1 (J1708 bridge) done; driver board in design (PR #32) |
 | 8. ATS link | SimHub feeding everything | Easy | Not started |
 
 ## Risks and fallbacks
 
-- **Proprietary messages for lights and the display may not crack by
-  sweeping.** Fallback: drive those LEDs and the clip-in stepper motors
-  directly and accept a dark display.
+- **The RNDM gear box stays blank** unless a real I-Shift TECU log turns up.
 - **Used clusters age badly** (cracked solder joints, dead steppers). The 10
   steppers clip in and cost about $14 each.
 - **The XY-485 runs a MAX485 below its rated 5 V.** Common at 9600 baud; if

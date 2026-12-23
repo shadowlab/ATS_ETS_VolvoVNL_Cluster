@@ -6,6 +6,7 @@
 |---|---|---|
 | Volvo VNL cluster 21844839-P01 (2012) | 144 | Arrived 2026-10-29 |
 | Used VECU 21720493-P02 with harness pigtails | | Arrived 2026-12-03. Logged and replayed to find road speed (FF02); not needed to drive the cluster ([vecu_bench.md](vecu_bench.md)) |
+| Used LCM 20976406-03 with harness pigtails | | Logged to find turn signals and high beam (FF25); not needed to drive the cluster ([lcm_bench.md](lcm_bench.md)) |
 | Matching harness set | ~97 | Separate source |
 | SN65HVD230 CAN transceiver module | ~5 | The S3 has a CAN controller but no transceiver |
 | XY-485 RS-485 module (TVS, 3–30 V, auto direction) | ~8 | J1708. Remove R9 ("121", 120 Ω). Bias R1/R2 ("472", 4.7 kΩ) are already right for J1708 |
@@ -28,10 +29,8 @@
 
 ## Still to buy
 
-| Part | Approx. cost | Use |
-|---|---|---|
-| MCP4728 DAC + BSS138 I2C level shifter | $10 | Both brake air gauges and fuel ([analog.md](analog.md)) |
-| MCP6002 op-amp + 2N7002 MOSFET | $2 | Fuel sink buffer: the MCP4728 can't sink the fuel input's ~20 mA |
+The driver board and its parts (3× MCP4725 DAC for air and fuel, MCP6002 +
+2N7002 fuel sink buffer, transceivers, connectors): parts list in PR #32.
 
 ## Notes on the J1708 transceiver
 

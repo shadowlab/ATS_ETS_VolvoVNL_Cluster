@@ -74,6 +74,9 @@ Fuel, front air, rear air and DEF. Measured on the bench 2026-11-04 with
 
 ## Drive hardware
 
+The driver board (PR #32) uses three single-channel MCP4725 (5 V, VREF = VDD)
+instead of the MCP4728 below; the circuits are the same.
+
 | MCP4728 channel | Gauge | Drive |
 |---|---|---|
 | A | Front air, B:13 | DAC direct, 1 kΩ series |
@@ -93,7 +96,7 @@ Fuel, front air, rear air and DEF. Measured on the bench 2026-11-04 with
 
 ## Left
 
-- Build and check: MCP4728 at 4.89 V on the air pins; sink buffer holding
+- Build and check: DAC at 4.89 V on the air pins; sink buffer holding
   B:3 at the fuel voltages.
 - Firmware: FE56 from 00; air and fuel lookup tables; decide how to handle fuel fast fill (key cycle through the A:3
   relay, or accept the slow track).

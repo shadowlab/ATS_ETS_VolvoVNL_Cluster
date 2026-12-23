@@ -1,4 +1,4 @@
-# Data links (Volvo service bulletin 371-44)
+# Data links (Volvo service bulletins 371-44 and 431-03)
 
 Notes from Volvo Trucks North America service bulletin 371-44, "Data Links,
 Fault Tracing" (12.2004, VN/VHD version 2 from build date 11.2002). Lab
@@ -36,11 +36,37 @@ display probably arrive there.
 | 206 | Radio |
 | 216 | Lighting control module |
 | 219 | VORAD / adaptive cruise |
+| 223 | Gear selector control module (GSCM, I-Shift) |
 | 232 | Airbag |
 | 249 | Body builder module |
 | 250 | Steering wheel module |
 
 The bulletin gives no J1939 source addresses; the ones found on the bench are below.
+
+## Signals per ECU
+
+Volvo bulletin 431-03 (4.2010, pages 36-38), the I-Shift transmission
+control module's (TCM, MID 130) links to the other ECUs. All of them sit on J1939-1
+and J1587; the engine and TCM also share a private link, J1939-7.
+
+| ECU | Wired to it | Signals listed |
+|---|---|---|
+| Engine, SA 0 / MID 128 (A14) | Crankshaft sensor B04, compression brake Y39 | Engine speed, torque |
+| TCM, MID 130 (A13) | Transmission | |
+| GSCM, MID 223 (A109) | Gear selector S171 | Gear selector input |
+| VECU, MID 144 (A17) | Brake pedal S59, accelerator B25, road speed (output shaft) B12, parking brake S43, PTO S28, cruise stalk S25, engine brake stalk S24 | Accelerator incl. kickdown, cruise, PTO, brake pedal, parking brake, engine brake stalk, hill start assist |
+| Cluster, MID 140 (A3) | Differential / wheel lock switch S08/S09 | Gear selector display information, DID warnings, TCM and GSCM fault codes |
+| ABS, MID 136 (A12) | Wheel speed sensors B13-20 | Wheel speed, ABS, traction control, stability (VEST), hill start assist |
+| LCM, MID 216 (A27) | Trailer parking brake switch S43C | Trailer parking brake (trailer connected), reverse lights |
+
+What it means here:
+
+- Road speed, parking brake, cruise and engine brake come from the VECU, as
+  found on the bench.
+- The diff lock switch is wired to the cluster, which fits no bus message
+  ever lighting its lamp.
+- The RNDM gear box is most likely the TCM's "gear selector display information". The
+  bulletin gives no message for it.
 
 ## The cluster depends on the VECU
 
@@ -94,7 +120,8 @@ FEC0-FEFF and then stopped (keep that fill running, all FF, 1 s).
 
 J1939 source addresses the cluster responds to: 0x00 engine (heartbeat,
 DM1, FE56, DPFC1), 0x03 transmission (TRF1), 0x11 VECU (FF02 road speed,
-FF2B LCD gear/PTO field, CCVS1 cruise).
+FF2B LCD engine brake level, CCVS1 cruise), 0x37 LCM (FF25 turn signals,
+high beam, dash lighting).
 Details in [messages.md](messages.md).
 
 ## Electrical
