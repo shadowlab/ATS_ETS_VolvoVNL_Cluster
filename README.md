@@ -40,7 +40,7 @@ logged and replayed to find this ([vecu_bench.md](docs/vecu_bench.md)).
 | [`docs/feasibility.md`](docs/feasibility.md) | Can it be done, what it costs, phases and risks |
 | [`docs/pinout.md`](docs/pinout.md) | Connector A/B/C pins confirmed so far, and what still needs a meter |
 | [`docs/wiring.md`](docs/wiring.md) | Bench wiring: power and the A:3 key relay, CAN1, J1708, ESP32-S3, logic analyzer, VECU, stalk board |
-| [`docs/harness.md`](docs/harness.md) | Annotated photos of the harness connectors, with wire colors and codes per cavity |
+| [`docs/harness.md`](docs/harness.md) | Annotated photos of the cluster, VECU and LCM connectors, with cluster wire colors and codes per cavity |
 | [`docs/parts.md`](docs/parts.md) | Parts list: bought, on hand, still to buy |
 | [`docs/sweep_plan.md`](docs/sweep_plan.md) | How messages are found without a real truck, sweep status, what is left |
 | [`docs/messages.md`](docs/messages.md) | Confirmed J1939 PGNs and J1587 PIDs per gauge and lamp, what was tried, what's left |
