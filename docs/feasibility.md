@@ -12,7 +12,7 @@ are Volvo messages that took logging a real VECU and LCM.
 | Power and ground | A:1 battery (always on), A:2 the only ground, A:3 key-switch feed; A:1 + A:3 wake it, A:3 acts as the key | — |
 | J1939 CAN1 | A:15/A:16, 250 kbit/s; cluster is SA 0x17; bench needs the CANable's 120 Ω | — |
 | J1708/J1587 | A:17/A:18, 9600 baud; cluster is MID 140; VECU, engine and airbag "present" via PID 44 | — |
-| Gauges on the bus | Tach, oil pressure, coolant from SA 00; DEF from FE56; speedometer from VECU FF02 (SA 11) | Odometer (trip meter counts with speed; odometer expected to) |
+| Gauges on the bus | Tach, oil pressure, coolant from SA 00; DEF from FE56; speedometer from VECU FF02 (SA 11) | Odometer (trip meter seems to count with speed; not confirmed) |
 | Analog gauges | Fuel and both brake air gauges mapped ([analog.md](analog.md)) | Build the drive (driver board, PR #32) |
 | Telltales and display | Turn signals, high beam, dash lighting (LCM FF25, SA 37), LCD engine brake level (FF2B), battery lamp (wired, C:7), most other lamps and LCD warnings ([messages.md](messages.md)) | Low-DEF lamp; RNDM gear box (parked) |
 | CAN3 | Radio, LECM, steering wheel module | Not needed for gauges |

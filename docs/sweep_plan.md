@@ -31,7 +31,7 @@ Not found: RNDM gear box, low-DEF lamp. What was tried:
 
 - RNDM gear box: log a real I-Shift TECU (no purchase planned).
 - FF02 byte 2 status field, value by value.
-- Odometer: confirm it counts with FF02 speed (the trip meter does).
+- Odometer: confirm it counts with FF02 speed (the trip meter seems to).
 
 ## Rules that keep sweeps clean
 
