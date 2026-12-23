@@ -1,0 +1,48 @@
+Qty,Manufacturer,MPN,Description,Alternate MPN,Note
+1,Espressif,ESP32-S3-WROOM-1-N8,ESP32-S3 module 8 MB flash no PSRAM,ESP32-S3-WROOM-1-N16,
+2,E-Switch,TL3342F160QG,Tactile switch SMD (BOOT RESET),,
+1,GCT,USB4105-GF-A,USB-C receptacle USB 2.0 16-pin,,
+1,STMicroelectronics,USBLC6-2SC6,USB ESD array SOT-23-6,,
+1,Littelfuse,1812L050PR,Polyfuse 0.5 A hold 1812 (12 V in),Bourns MF-MSMF050-2,15 V rating; fine on a 13.8 V supply
+1,Vishay,SS24-E3/52T,Schottky 40 V 2 A SMA (reverse protection),onsemi SS24,
+1,Vishay,SMBJ18A-E3/52,TVS 18 V standoff SMB,Littelfuse SMBJ18A,
+1,Texas Instruments,TPS54202DDCR,Buck 4.5-28 V 2 A adjustable SOT-23-6,Diodes AP63200WU-7,Set to ~5.4 V. AP63200 was 0 stock at DigiKey until Feb 2027
+2,Vishay,SS14-E3/61T,Schottky 40 V 1 A SMA (5 V OR),onsemi SS14,
+1,Diodes Inc,AP2112K-3.3TRG1,LDO 3.3 V 600 mA SOT-23-5,,
+1,Texas Instruments,SN65HVD230DR,CAN transceiver 3.3 V with Rs SOIC-8,TCAN334DR,TCAN334 has a STB pin instead of Rs: same use
+1,Nexperia,"PESD1CAN,215",CAN bus TVS SOT-23,Littelfuse SM24CANB-02HTG,Mouser lists PESD1CAN as NRND (still stocked)
+1,Texas Instruments,THVD1450DR,RS-485 transceiver 3-5.5 V SOIC-8 (J1708),MAX3485ESA+,
+1,Semtech,SM712.TCT,TVS -7/+12 V SOT-23 (J1708),Littelfuse SM712-02HTG,
+2,Microchip,MCP4725A0T-E/CH,12-bit I2C DAC SOT-23-6 (U7 0x60; U9 0x61 A0 high),,
+1,Microchip,MCP4725A1T-E/CH,12-bit I2C DAC SOT-23-6 (U10 0x62),,
+2,onsemi,BSS138,N-MOSFET I2C level shift SOT-23,,
+1,Microchip,MCP6002-I/SN,Dual op-amp SOIC-8 (fuel sink),,
+1,onsemi,2N7002LT1G,N-MOSFET SOT-23 (fuel sink),,
+1,Diodes Inc,BZT52C3V3-7-F,Zener 3.3 V SOD-123 (key sense clamp),,
+1,Vishay,1N4148W-E3-08,Diode SOD-123 (LED supply drop),Diodes 1N4148W-7-F,1N4148W-7-F was 0 stock
+1,Bourns,MF-NSMF012-2,Polyfuse 0.12 A hold 1206 (stalk common),,
+1,Phoenix Contact,1803303,MC 1.5/5-G-3.81 header right angle (J2),,
+1,Phoenix Contact,1803604,MC 1.5/5-ST-3.81 plug (J2),,
+3,Phoenix Contact,1803293,MC 1.5/4-G-3.81 header right angle (J1A J1B J3),,
+3,Phoenix Contact,1803594,MC 1.5/4-ST-3.81 plug (J1A J1B J3),,7-pos 1803329/1803620 were backordered: J1 split into two 4-pos
+1,Bourns,SRN6045TA-150M,Inductor 15 uH 6x6 mm (L1 buck),,
+2,Stackpole,RMCF0805FT100K,R 100k 1% 0805 (R1 R20),Yageo RC0805FR-07100KL,Yageo was 0 stock
+1,Stackpole,RMCF0805FT12K4,R 12.4k 1% 0805 (R2),Yageo RC0805FR-0712K4L,Yageo was 0 stock
+2,Stackpole,RMCF0805FT5K10,R 5.1k 1% 0805 (R3 R4 USB CC),Yageo RC0805FR-075K1L,Yageo was 0 stock
+9,Yageo,RC0805FR-0710KL,R 10k 1% 0805 (R5 R6 R7 R9 R12-R15 R28),,
+2,Yageo,RC0805FR-074K7L,R 4.7k 1% 0805 (R10 R11 J1708 bias),,
+2,Yageo,RC0805FR-071KL,R 1k 1% 0805 (R16 R17 air),,
+1,Stackpole,RMCF0805FT100R,R 100 1% 0805 (R18 fuel gate),Yageo RC0805FR-07100RL,Yageo was 0 stock
+1,Yageo,RC0805FR-0722KL,R 22k 1% 0805 (R21 key sense),,
+1,Yageo,RC0805FR-07330RL,R 330 1% 0805 (R26 LED data),,
+1,Yageo,RC0805JR-070RL,R 0 ohm 0805 (R19 SGND star),,
+1,Yageo,RC1206FR-07120RL,R 120 1% 1206 (R8 CAN term),,
+5,Yageo,RC1206FR-071KL,R 1k 1% 1206 (R22-R25 stalk; R27 C:7 battery lamp),,
+11,Samsung,CL21B104KBCNNNC,C 100nF 50V X7R 0805,,
+3,KEMET,C0805C105K3RACTU,C 1uF 25V X7R 0805 (C7 C11 C15),Samsung CL21B105KAFNNNE,Samsung was 0 stock
+1,Samsung,CL21B103KBANNNC,C 10nF 50V X7R 0805 (C17),,
+1,KEMET,C0805C750J5GACTU,C 75pF 50V C0G 0805 (C4 buck feed-forward),,Samsung MPN not found at DigiKey
+2,Samsung,CL31A106KAHNNNE,C 10uF 25V X5R 1206 (C1 C8),,
+3,Samsung,CL31A226KAHNNNE,C 22uF 25V X5R 1206 (C5 C6 C9),,
+1,Sullins,PRPC040SAAN-RC,Pin header 1x40 2.54 mm breakaway (J6 stalk 1x5, JP2 1x2),,
+1,Sullins,QPC02SXGN-RC,Jumper shunt 2.54 mm (JP2 air link),,JP2 header pins: break 2 off the PRPC040SAAN-RC strip
