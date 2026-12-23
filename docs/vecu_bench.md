@@ -77,7 +77,7 @@ VECU only reports speed with the engine running.
   from SA 11 plus J1708 `90 2C C0` is enough; `can_wake.py --kmh` sends it.
   Seat belt lamp comes on with speed (C:3 unwired).
 - Also found by the sweep: FF02 byte 2 (status field, unmapped) and FF2B
-  byte 2 (LCD PTO and gear numbers, being mapped).
+  byte 2 (LCD engine brake level, mapped in [messages.md](messages.md)).
 
 Frame table and the full list of what was tried: [messages.md](messages.md).
 Replay options: [tools README](../tools/README.md#vecu-replay).
@@ -86,4 +86,4 @@ Replay options: [tools README](../tools/README.md#vecu-replay).
 
 - Minimum frame set: which other SA 11 frames (TSC1, FF2B, FF3C, FFA1,
   FFBA, AMB) the cluster needs at all (`--replay-skip`).
-- FF2B byte 2 map (gear display / RNDM box), FF02 byte 2, FF3C.
+- FF02 byte 2 (status field).

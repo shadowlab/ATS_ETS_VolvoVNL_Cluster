@@ -21,7 +21,7 @@ A, B, C below).
 | A:16 | DL1LN3 | J1939 CAN1 L | CAN transceiver CANL |
 | A:17 | DL4HN15 | J1708/J1587 A (+) | XY-485 A |
 | A:18 | DL4LN15 | J1708/J1587 B (−) | XY-485 B |
-| A:21 | PD21A1 | Output D:21 of A27, the Light Control Module. The diagram doesn't label its function. The LCM reads the dash dimmer (S01 pin 13), so dimming is the likeliest guess | Leave open; try it only if a lamp or backlight won't respond over CAN |
+| A:21 | PD21A1 | Output D:21 of A27, the Light Control Module. The diagram doesn't label its function. The LCM reads the dash dimmer (S01 pin 13), so dimming is the likeliest guess | Leave open; the backlight follows FF25 on CAN ([messages.md](messages.md)) |
 
 ## Connector B
 
@@ -54,7 +54,8 @@ Connector C is optional for the gauges and adds no grounds: **A:2 is the
 cluster's only ground**. The inputs are not all the same polarity: C:5 (B39)
 switches to sensor ground, C:3 and C:11 to chassis ground, while C:8 and C:10 are
 fused F circuits, so they most likely see +12 V when active. Check each one
-with a meter before wiring a switch to it.
+with a meter before wiring a switch to it. The diff lock, fifth wheel / lift
+axle and air filter inputs are out of scope for this project.
 
 | Pin | Wire | Function | Bench hookup |
 |---|---|---|---|

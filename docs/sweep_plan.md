@@ -1,8 +1,8 @@
 # Sweep plan
 
 No real VN truck to record from, so messages are found by sweeping and, for
-VECU frames, by logging a real VECU and replaying its frames with one byte
-swept. Results go in [messages.md](messages.md#confirmed-on-the-bench).
+VECU and LCM frames, by logging the real module and replaying its frames
+with one byte swept. Results go in [messages.md](messages.md#confirmed-on-the-bench).
 
 Tools: CANable 2.0 (python-can), the ESP32 J1708 bridge on COM11, the logic
 analyzer, and in `tools/`: `telltale_step.py` (hand tests, one plan step at a
@@ -11,32 +11,27 @@ time), `can_wake.py --replay-sweep` (VECU frames) and `sweep_watch.py`
 watch (the cluster's own CAN/J1708 output) and the GPIO41 button (presses
 logged next to the value being sent).
 
-## Status (2026-12-05)
+## Status (2026-12-23)
 
 | Step | State |
 |---|---|
 | 1. Listen | Done. Cluster is SA 0x17 / MID 140; both buses work both ways |
 | 2. Standard J1939 PGNs | Done. Heartbeat moves tach, oil pressure, coolant; FE56 drives DEF; DM1, TRF1, DPFC1, CCVS1 (SA 11) mapped. FC00-FEFF from SAs 00, 03, 0B, 11, 1E, 21, 27, 31, 3D: no further lamp |
-| 3. CAN proprietary | Done, nothing found by blind fills. FF00-FFFF and EF17/EFFF from SAs 00, 03, 0B, 11, 1E, 21, 27, 31, fills 55, AA, FF. FF00-FF02 from SA 00 reboot the cluster |
-| 4. J1708/J1587 | Done. MIDs 128, 144 every PID; group tests on MIDs 130, 136, 142, 146, 216, 223, 232. Lamps found are in messages.md |
-| 5. VECU log + replay sweep | Real VECU logged (SA 11: FF02, FF2B, FF3C, FFA1, FFBA, CCVS1, TSC1). Replay sweep of every non-FF byte of FF02/FF2B/FF3C found road speed (FF02 bytes 5-6), an FF02 byte 2 status field and FF2B byte 2 (LCD PTO/gear numbers) |
-| 6. FF2B byte 2 map | In progress (`--sweep-ask`, PR #26) |
-| 7. CAN3 | Not needed so far |
+| 3. CAN proprietary | Done, nothing found by blind fills: FF00-FFFF and EF17/EFFF from every SA 01-FD (fill 55), and from the likely SAs with 55, AA, FF. FF00-FF02 from SA 00 reboot the cluster |
+| 4. J1708/J1587 | Done. MIDs 128, 144 every PID; group tests on MIDs 130, 136, 142, 146, 216, 223, 232; page 2 PIDs of 130, 144, 216, 223 |
+| 5. VECU log + replay sweep | Done. Road speed (FF02 bytes 5-6), LCD engine brake level (FF2B byte 2), "Neutral Secured" message (FF2B byte 5) |
+| 6. LCM log | Done. Turn signals, high beam and dash lighting = FF25 from SA 37 ([lcm_bench.md](lcm_bench.md)) |
+| 7. CAN3 | Done, nothing found. Only the cluster talks on it |
+| 8. RNDM gear box | Parked. `gear` to `gear6` and `tp_probe.py` all blank |
 
-Still not found: odometer, gear display / RNDM box, turn signals, high beam,
-battery lamp, low-DEF lamp, diff lock lamps.
+Not found: RNDM gear box, low-DEF lamp. What was tried:
+[messages.md](messages.md#left).
 
 ## Left to try
 
-- FF2B byte 2 values one by one for the gear display and RNDM box (PR #26).
+- RNDM gear box: log a real I-Shift TECU (no purchase planned).
 - FF02 byte 2 status field, value by value.
-- Bit-level sweeps of FF3C, FFBA and the other bytes of FF2B (the full
-  sweep stepped whole bytes at 0.3 s each).
 - Odometer: check whether it counts with FF02 speed running.
-- Other SA 11 PGNs the real VECU did not send (it had no switches, lights or
-  speed sensor input): FFxx from SA 11, value by value, for turn signals,
-  high beam, diff locks.
-- MID 216 PID 254 escape frames (lighting control), J1587 page-2 PIDs.
 
 ## Rules that keep sweeps clean
 
@@ -71,9 +66,10 @@ MIDs and PIDs are hex.
 
 ## CAN3
 
-CAN3 goes to the radio, LECM and steering wheel module. Skip unless something
-on the display needs it; then find its bitrate (250 or 500 kbit/s) and sweep
-it the same way.
+CAN3 goes to the radio, LECM and steering wheel module. On the bench the
+cluster sends its address claim, TD (FEE6, 1 s) and VI (FEEC, by BAM) there.
+The `can3` plan (lighting PGNs, FF00-FFFF, EF17/EFFF from every SA, fill 55)
+lit nothing.
 
 ## Cross-checking from logs
 

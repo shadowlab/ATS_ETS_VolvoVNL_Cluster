@@ -14,7 +14,7 @@ PC-side scripts for the bench. Install with `pip install -r requirements.txt`
 | `flash_ci.ps1` | Flashes the ESP32-S3 J1708 bridge from a CI build and logs J1708 for a few seconds ([firmware/](../firmware/README.md)) |
 | `button_test.py` | Checks the ESP32's GPIO41 "I saw a change" button reaches the PC once per press |
 | `sweep_crosscheck.py` | Finds sweep candidates that changed the cluster's own CAN/J1708 traffic, from the logs |
-| `can_wake.py` | Plays a simulated truck: engine and VECU heartbeats (FF02 road speed from SA 11 with `--kmh`), key-on, VECU address cycling; `--extra` adds frames (DEF: `--extra "FE56:00:7D 41"`); `--log` records the bus; `--replay`, `--replay-set`, `--replay-skip`, `--replay-sweep`, `--sweep-values` play back and sweep a logged VECU ([VECU replay](#vecu-replay)) |
+| `can_wake.py` | Plays a simulated truck: engine and VECU heartbeats (FF02 road speed from SA 11 with `--kmh`), key-on, VECU address cycling; `--engine-brake none\|off\|1\|2\|3\|b` sets the LCD level (FF2B); `--extra` adds frames (DEF: `--extra "FE56:00:7D 41"`); `--log` records the bus; `--replay`, `--replay-set`, `--replay-skip`, `--replay-sweep`, `--sweep-values` play back and sweep a logged VECU ([VECU replay](#vecu-replay)) |
 | `relay_latch_test.py` | Heartbeat on, latches the parking brake lamp (`90 46 FF`), key cycles A:3 through the USB relay, asks if it cleared: does a key cycle on A:3 clear latched lamps |
 | `test_panel.py` | Browser test panel ([below](#test-panel)): gauges, LCM lights, LCD, DM1 and J1708 lamps from a web page, heartbeat always on |
 | `telltale_step.py` | Hand test of lamps: heartbeat with the engine FEC0-FEFF fill, `80/90/E8 2C C0` and `88 31 00` in the background (keeps SID 200/201/235 and the ABS lamp clear), sends one plan step at a time (`telltale_plans/`; CAN steps take PGN and SA lists, e.g. `can_groups`, and `PGN/3` for priority 3; `--no-heartbeat` for CAN3), you type what lit; answers in `telltales/<plan>.csv`, resumable |
@@ -285,7 +285,8 @@ payload). `--replay-sa` picks another source.
   because the heartbeat already sends them).
 - `--replay-sweep FF2B:2` steps that byte through 00-FF, `--sweep-step` s per
   value, then restores it; `PGN:*` sweeps every byte that isn't FF.
-  `--sweep-values 00,20,40` sends only those values.
+  `--sweep-values 00,20,40` sends only those values. `--sweep-ask FILE.csv`
+  holds each value until you type what the cluster shows.
 
 Run `j1708_listen.py --port COM11 --log ... --send "90 2C C0" --send-period 0.5`
 alongside, and press the GPIO41 button when something changes; presses land

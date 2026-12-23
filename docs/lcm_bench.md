@@ -1,9 +1,13 @@
 # LCM bench
 
+**Result (2026-12-15):** turn signals, high beam and dash lighting are FF25
+(ID `0CFF2537`) from the LCM, SA 0x37. FF25 alone works without the LCM; byte
+map in [messages.md](messages.md).
+
 Goal: find the turn signal and high beam messages by logging what a real
 light control module sends to the cluster, as was done with the VECU
 ([vecu_bench.md](vecu_bench.md)). LCM = A27, MID 216, P/N 20976406-03
-(ordered 2026-12-09 with pigtails). Pins are from the Volvo VN wiring
+(with pigtails). Pins are from the Volvo VN wiring
 diagram 20758328 issue 07, sheets GA and GB (Lighting control 1/2 and 2/2).
 Match each pigtail wire by its printed code.
 

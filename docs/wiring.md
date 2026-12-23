@@ -31,6 +31,7 @@ as a monitor and show exactly what the firmware sends.
 | PSU + | F1 2 A, switch S1 BATT | A:1 battery +12 V | |
 | PSU + | F2 1 A, switch S2 KEY or the USB relay | A:3 F15 key-switch +12 V | The bench key; see below |
 | PSU + | F3 1 A, switch S3 ACC | B:23 ACC +12 V | Its own switch, so key off and key at ACC can be simulated |
+| PSU + (after F2, with KEY) | 1 kΩ | C:7 | Optional: battery lamp off |
 | PSU − | | A:2 ground | The cluster's only ground |
 
 A:1 stays live; only A:3 is switched. For scripted key cycles an LCUS-1 USB
@@ -97,7 +98,7 @@ and keep the 4.7 kΩ bias resistors R1/R2 ([parts.md](parts.md#notes-on-the-j170
 | GPIO17 | XY-485 TXD | UART1 TX |
 | GPIO18 | XY-485 RXD | UART1 RX |
 | GND | XY-485 GND, common ground | |
-| GPIO6 | logic analyzer CH4 only | Sweep marker, once firmware toggles it |
+| GPIO6 | logic analyzer CH4 only | Marker: high while the bridge sends a J1708 frame |
 | GPIO7 | VECU speed-sensor input (VECU bench only) | VSS square wave, see [vecu_bench.md](vecu_bench.md) |
 | GPIO48 | onboard RGB LED (no wiring) | J1708 status: red none, yellow partial, green cluster + VECU |
 | GPIO41 | push button to GND | "I saw a change" button; internal pull-up, reported to the PC (and clip analyzer CH5 here to see presses on the capture) |
@@ -159,7 +160,7 @@ the ESP32-S3. Details: [stalk.md](stalk.md#bench-stalk-board).
 | CH1 | GPIO5 / CRX (stage 2) | Everything on CAN1, including the cluster |
 | CH2 | GPIO17 / XY-485 TXD | J1708 bytes the ESP32 sends |
 | CH3 | GPIO18 / XY-485 RXD | J1708 bytes on the bus |
-| CH4 | GPIO6 (stage 2) | Sweep marker from the firmware, to line captures up with candidates |
+| CH4 | GPIO6 | High while the bridge sends a J1708 frame, to line captures up with candidates |
 | CH5–7 | spare | |
 | GND | common ground | |
 
